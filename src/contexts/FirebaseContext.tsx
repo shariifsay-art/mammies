@@ -62,10 +62,10 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   vodafoneCashNumber: '01100460241',
   instapayHandle: '01100460241',
   fawryServiceCode: '78890',
-  paymentInstructions: 'تحويل المحفظة الإلكترونية على رقم 01100460241 وتأكيد الدفع عبر واتساب الإدارة.',
+  paymentInstructions: 'تحويل المحفظة الإلكترونية على رقم 01100460241 وتأكيد الدفع عبر زر الواتساب.',
   customStoreUrl: '',
-  customerServiceWhatsapp: '201100460241',
-  customerServicePhone: '01100460241',
+  customerServiceWhatsapp: '201220711637',
+  customerServicePhone: '01220711637',
   customerServiceWelcomeMsg: 'أهلاً بكِ في خدمة عملاء ماميز! كيف يمكننا مساعدتك اليوم؟',
   customerServiceEnabled: true,
   activeServicesOrder: ['radar', 'clinic', 'kids', 'baby', 'quran'],
@@ -168,14 +168,30 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             customStoreUrl: String(data.customStoreUrl ?? DEFAULT_APP_CONFIG.customStoreUrl),
             customerServiceWhatsapp: (() => {
               const raw = String(data.customerServiceWhatsapp ?? '').trim();
-              if (!raw || raw === '201000000000' || raw === '01000000000' || raw === '201012345678' || raw === '01012345678') {
+              if (
+                !raw ||
+                raw === '201000000000' ||
+                raw === '01000000000' ||
+                raw === '201012345678' ||
+                raw === '01012345678' ||
+                raw === '201100460241' ||
+                raw === '01100460241'
+              ) {
                 return DEFAULT_APP_CONFIG.customerServiceWhatsapp;
               }
               return raw;
             })(),
             customerServicePhone: (() => {
               const raw = String(data.customerServicePhone ?? '').trim();
-              if (!raw || raw === '01000000000' || raw === '201000000000' || raw === '01012345678' || raw === '201012345678') {
+              if (
+                !raw ||
+                raw === '01000000000' ||
+                raw === '201000000000' ||
+                raw === '01012345678' ||
+                raw === '201012345678' ||
+                raw === '01100460241' ||
+                raw === '201100460241'
+              ) {
                 return DEFAULT_APP_CONFIG.customerServicePhone;
               }
               return raw;
@@ -259,17 +275,18 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           } else {
             const existing = configSnap.data();
             const patch: Record<string, unknown> = {};
-            const staleSet = new Set(['', '01000000000', '201000000000', '01012345678', '201012345678', 'mammies@instapay']);
-            if (staleSet.has(String(existing.vodafoneCashNumber ?? '').trim())) {
+            const staleWalletSet = new Set(['', '01000000000', '201000000000', '01012345678', '201012345678', 'mammies@instapay']);
+            const staleWaSet = new Set(['', '01000000000', '201000000000', '01012345678', '201012345678', '01100460241', '201100460241']);
+            if (staleWalletSet.has(String(existing.vodafoneCashNumber ?? '').trim())) {
               patch.vodafoneCashNumber = DEFAULT_APP_CONFIG.vodafoneCashNumber;
             }
-            if (staleSet.has(String(existing.instapayHandle ?? '').trim())) {
+            if (staleWalletSet.has(String(existing.instapayHandle ?? '').trim())) {
               patch.instapayHandle = DEFAULT_APP_CONFIG.instapayHandle;
             }
-            if (staleSet.has(String(existing.customerServiceWhatsapp ?? '').trim())) {
+            if (staleWaSet.has(String(existing.customerServiceWhatsapp ?? '').trim())) {
               patch.customerServiceWhatsapp = DEFAULT_APP_CONFIG.customerServiceWhatsapp;
             }
-            if (staleSet.has(String(existing.customerServicePhone ?? '').trim())) {
+            if (staleWaSet.has(String(existing.customerServicePhone ?? '').trim())) {
               patch.customerServicePhone = DEFAULT_APP_CONFIG.customerServicePhone;
             }
             if (Object.keys(patch).length > 0) {

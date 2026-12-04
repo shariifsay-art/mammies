@@ -113,7 +113,7 @@ if (rootEl) {
   );
 }
 
-const APP_CACHE_VERSION = '2026-12-03-v2';
+const APP_CACHE_VERSION = '2026-12-04-v3';
 
 // Service Worker & Cache Freshness Manager
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator && !isBypassSwActive()) {

@@ -23,17 +23,12 @@ export const Footer: React.FC<FooterProps> = ({
   const tapCountRef = useRef(0);
   const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const rawWhatsapp = appConfig.customerServiceWhatsapp || '201100460241';
+  const rawWhatsapp = appConfig.customerServiceWhatsapp || '201220711637';
   const digitsWhatsapp = rawWhatsapp.replace(/[^0-9]/g, '');
   const cleanWhatsapp =
     digitsWhatsapp.startsWith('01') && digitsWhatsapp.length === 11
       ? `2${digitsWhatsapp}`
-      : digitsWhatsapp || '201100460241';
-  const displayWhatsapp =
-    cleanWhatsapp.startsWith('20') && cleanWhatsapp.length === 12
-      ? cleanWhatsapp.slice(1)
-      : cleanWhatsapp;
-  const walletNumber = appConfig.vodafoneCashNumber || '01100460241';
+      : digitsWhatsapp || '201220711637';
 
   const handleTripleTapOwner = () => {
     if (!onOpenAdminPortal) return;
@@ -124,7 +119,7 @@ export const Footer: React.FC<FooterProps> = ({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition shadow-xs"
           >
             <MessageCircle className="w-3.5 h-3.5" strokeWidth={2.25} />
-            <span>واتساب والمحفظة: <span className="font-mono">{walletNumber === displayWhatsapp ? displayWhatsapp : `${displayWhatsapp} / ${walletNumber}`}</span></span>
+            <span>تواصل عبر واتساب</span>
           </a>
         </div>
         <div className="flex items-center gap-3">

@@ -15,6 +15,7 @@ import {
   MessageCircle,
   ShieldCheck,
   Clock,
+  Megaphone,
 } from 'lucide-react';
 import { Language, Theme } from '../utils/translations';
 import { DeviceInfo } from '../utils/pwa-utils';
@@ -86,9 +87,8 @@ export const HomeHub: React.FC<HomeHubProps> = ({
 
   const firstName = userProfile?.displayName?.split(' ')[0];
   const ArrowIcon = isAr ? ArrowUpLeft : ArrowUpRight;
-  const rawWa = (appConfig.customerServiceWhatsapp || '201100460241').replace(/[^0-9]/g, '');
-  const cleanWa = rawWa.startsWith('01') && rawWa.length === 11 ? `2${rawWa}` : rawWa || '201100460241';
-  const displayWa = cleanWa.startsWith('20') && cleanWa.length === 12 ? cleanWa.slice(1) : cleanWa;
+  const rawWa = (appConfig.customerServiceWhatsapp || '201220711637').replace(/[^0-9]/g, '');
+  const cleanWa = rawWa.startsWith('01') && rawWa.length === 11 ? `2${rawWa}` : rawWa || '201220711637';
   const isPaidPlan = Boolean(userProfile?.plan && userProfile.plan !== 'free');
 
   const handleInstallAction = async () => {
@@ -194,6 +194,23 @@ export const HomeHub: React.FC<HomeHubProps> = ({
 
   return (
     <section className="py-5 sm:py-8 px-3 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-6 sm:space-y-8 overflow-x-clip">
+      {/* Owner Live Announcement Card on Home Surface */}
+      {appConfig.announcementActive && (appConfig.announcementTitle || appConfig.announcementBody) && (
+        <div className="p-4 sm:px-6 rounded-2xl bg-gradient-to-r from-[#9A3412] via-[#C2410C] to-[#EA580C] text-white shadow-md border border-[#FF9E44]/40 flex items-start sm:items-center gap-3">
+          <span className="w-9 h-9 rounded-xl bg-black/25 flex items-center justify-center shrink-0">
+            <Megaphone className="w-5 h-5 text-[#FFBE7B]" strokeWidth={2.3} />
+          </span>
+          <div className="min-w-0 space-y-0.5">
+            {appConfig.announcementTitle && (
+              <div className="text-xs sm:text-sm font-black text-white">{appConfig.announcementTitle}</div>
+            )}
+            {appConfig.announcementBody && (
+              <p className="text-xs text-orange-50 leading-relaxed">{appConfig.announcementBody}</p>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Luxury Dark Orange Welcome Sanctuary Split */}
       <div className="rounded-3xl orange-luxury-card overflow-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
@@ -368,8 +385,6 @@ export const HomeHub: React.FC<HomeHubProps> = ({
               </span>
               <span>·</span>
               <span>{isAr ? `تبدأ الباقات بعد التجربة من ${appConfig.plan1DevicePriceEgp || 99} ج.م/شهر` : `Plans from ${appConfig.plan1DevicePriceEgp || 99} EGP/mo`}</span>
-              <span>·</span>
-              <span>{isAr ? `استفسار قبل الدفع: ${displayWa}` : `WhatsApp: ${displayWa}`}</span>
             </p>
           </div>
 
@@ -412,10 +427,10 @@ export const HomeHub: React.FC<HomeHubProps> = ({
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[44px] px-4 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 font-bold text-xs flex items-center gap-1.5 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition"
+              className="min-h-[44px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center gap-1.5 transition shadow-xs"
             >
               <MessageCircle className="w-4 h-4" />
-              <span>{isAr ? `واتساب (${displayWa})` : `WhatsApp (${displayWa})`}</span>
+              <span>{isAr ? 'تواصل عبر واتساب' : 'WhatsApp'}</span>
             </a>
           </div>
         </div>

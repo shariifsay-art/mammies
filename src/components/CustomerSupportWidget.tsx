@@ -34,15 +34,12 @@ export const CustomerSupportWidget: React.FC<CustomerSupportWidgetProps> = ({
     return null;
   }
 
-  const rawWhatsapp = appConfig.customerServiceWhatsapp || '201100460241';
+  const rawWhatsapp = appConfig.customerServiceWhatsapp || '201220711637';
   const digitsWhatsapp = rawWhatsapp.replace(/[^0-9]/g, '');
   const cleanWhatsapp = digitsWhatsapp.startsWith('01') && digitsWhatsapp.length === 11
     ? `2${digitsWhatsapp}`
-    : digitsWhatsapp || '201100460241';
-  const rawPhone = appConfig.customerServicePhone || '01100460241';
-  const displayWhatsapp = cleanWhatsapp.startsWith('20') && cleanWhatsapp.length === 12
-    ? cleanWhatsapp.slice(1)
-    : cleanWhatsapp;
+    : digitsWhatsapp || '201220711637';
+  const rawPhone = appConfig.customerServicePhone || '01220711637';
 
   const handleSendToWhatsApp = (customMsg?: string) => {
     const text = (customMsg || inquiryText).trim();
@@ -103,7 +100,7 @@ export const CustomerSupportWidget: React.FC<CustomerSupportWidgetProps> = ({
                   <div className="flex items-center gap-1.5 text-[10px] text-teal-100">
                     <span className="w-1.5 h-1.5 rounded-full bg-teal-300 inline-block"></span>
                     <span>
-                      {isAr ? `واتساب: ${displayWhatsapp}` : `WhatsApp: ${displayWhatsapp}`}
+                      {isAr ? 'خدمة العملاء متاحة الآن' : 'Customer Care Online'}
                     </span>
                   </div>
                 </div>
@@ -141,7 +138,7 @@ export const CustomerSupportWidget: React.FC<CustomerSupportWidgetProps> = ({
                   className="min-h-[42px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center justify-center gap-1.5 cursor-pointer transition text-[11px] shadow-xs"
                 >
                   <MessageCircle className="w-4 h-4 shrink-0" />
-                  <span>{isAr ? `واتساب (${displayWhatsapp})` : `WhatsApp`}</span>
+                  <span>{isAr ? 'تواصل عبر واتساب' : 'WhatsApp'}</span>
                 </button>
 
                 <a
@@ -149,13 +146,8 @@ export const CustomerSupportWidget: React.FC<CustomerSupportWidgetProps> = ({
                   className="min-h-[42px] px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-900 text-white font-bold flex items-center justify-center gap-1.5 text-[11px] transition"
                 >
                   <Phone className="w-3.5 h-3.5 shrink-0" />
-                  <span>{isAr ? `اتصال (${rawPhone})` : `Call (${rawPhone})`}</span>
+                  <span>{isAr ? 'اتصال هاتفي' : 'Call Support'}</span>
                 </a>
-              </div>
-
-              <div className="px-3 py-2 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 text-[11px] font-bold text-emerald-800 dark:text-emerald-200 flex items-center justify-between gap-2">
-                <span>{isAr ? 'واتساب خدمة العملاء والمحفظة:' : 'Support & Wallet:'}</span>
-                <span className="font-mono font-black">{displayWhatsapp}</span>
               </div>
 
               {/* Instant Smart Clinic Shortcut */}

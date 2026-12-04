@@ -89,14 +89,11 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
       ? 'باقة 3 هواتف (200 ج.م / شهرياً)'
       : 'Three Child Phones Plan (200 EGP)';
 
-  const rawWhatsapp = appConfig.customerServiceWhatsapp || '201100460241';
+  const rawWhatsapp = appConfig.customerServiceWhatsapp || '201220711637';
   const digitsWhatsapp = rawWhatsapp.replace(/[^0-9]/g, '');
   const cleanWhatsapp = digitsWhatsapp.startsWith('01') && digitsWhatsapp.length === 11
     ? `2${digitsWhatsapp}`
-    : digitsWhatsapp || '201100460241';
-  const displayWhatsapp = cleanWhatsapp.startsWith('20') && cleanWhatsapp.length === 12
-    ? cleanWhatsapp.slice(1)
-    : cleanWhatsapp;
+    : digitsWhatsapp || '201220711637';
   const vodafoneNumber = appConfig.vodafoneCashNumber || '01100460241';
   const instapayAddress = appConfig.instapayHandle || '01100460241';
   const fawryCode = appConfig.fawryServiceCode || '78890';
@@ -138,33 +135,13 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
       });
 
       setSubmitSuccess(true);
-
-      // 2. Open WhatsApp with prefilled formatted notification for instant activation
-      const waMsg = buildSubscriptionWhatsAppMessage({
-        planTitle: currentPlanName,
-        amountEgp: currentPrice,
-        email: emailToSend,
-        name: senderName.trim() || 'أم',
-        phone: senderPhone.trim() || 'المحفظة',
-        refNumber: transferRefNumber.trim(),
-      });
-
-      const encodedMsg = encodeURIComponent(waMsg);
-      const waUrl = `https://wa.me/${cleanWhatsapp}?text=${encodedMsg}`;
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
     } catch (err) {
       console.error('Error saving subscription request:', err);
-      // Even if Firestore fails, open WhatsApp so the mother does not lose her transfer
-      const fallbackWaMsg =
-        `السلام عليكم، قمت بتحويل ${currentPrice} ج.م لباقة ${currentPlanName}.\n` +
-        `البريد المسجل: ${emailToSend}\n` +
-        `أرجو التفعيل الفوري وشكراً!`;
-      window.open(
-        `https://wa.me/${cleanWhatsapp}?text=${encodeURIComponent(fallbackWaMsg)}`,
-        '_blank',
-        'noopener,noreferrer'
+      setSubmitError(
+        isAr
+          ? 'تعذر حفظ الطلب في السحابة حالياً — يمكنك إرسال صورة الإيصال مباشرة عبر زر الواتساب الأخضر بالأسفل.'
+          : 'Could not save order right now — please send receipt via WhatsApp button below.'
       );
-      setSubmitSuccess(true);
     } finally {
       setIsSubmitting(false);
     }
@@ -533,7 +510,7 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
             <span>جرّبي مجاناً أولاً أو اسألينا قبل الدفع مباشرة</span>
           </div>
           <p className="text-xs text-emerald-800 dark:text-emerald-300 leading-relaxed">
-            لديكِ 24 ساعة مجانية كاملة لتجربة ربط هاتف طفلكِ والتأكد من عمل الرادار. ولو عندك أي سؤال قبل التحويل، تحدثي معنا مباشرة على واتساب الإدارة ({displayWhatsapp}).
+            لديكِ 24 ساعة مجانية كاملة لتجربة ربط هاتف طفلكِ والتأكد من عمل الرادار. ولو عندك أي سؤال قبل الدفع، اضغطي على زر الواتساب المباشر.
           </p>
         </div>
         <a
@@ -545,7 +522,7 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
           className="min-h-[44px] px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center justify-center gap-2 transition shrink-0 shadow-sm"
         >
           <MessageCircle className="w-4 h-4" />
-          <span>اسألي الإدارة واتساب: {displayWhatsapp}</span>
+          <span>تواصل عبر واتساب</span>
         </a>
       </div>
 
@@ -600,8 +577,15 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
                 <span>{copiedField === 'vodafone' ? 'تم النسخ' : 'نسخ'}</span>
               </button>
             </div>
+            <a
+              href={`tel:*9*7*${vodafoneNumber.replace(/[^0-9]/g, '')}*${currentPrice}%23`}
+              className="w-full min-h-[38px] px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs flex items-center justify-center gap-1.5 transition shadow-xs"
+            >
+              <Smartphone className="w-3.5 h-3.5" />
+              <span>دفع فوري فودافون كاش ({currentPrice} ج.م)</span>
+            </a>
             <p className="text-[11px] text-stone-500 dark:text-stone-400 leading-relaxed">
-              حوّلي مبلغ ({currentPrice} ج.م) لرقم المحفظة أعلاه من تطبيق محفظتك أو كود التحويل.
+              اضغطي زر الدفع الفوري أو حوّلي مبلغ ({currentPrice} ج.م) لرقم المحفظة أعلاه.
             </p>
           </div>
 
@@ -684,11 +668,11 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h4 className="text-xs font-black text-stone-900 dark:text-stone-100 flex items-center gap-1.5">
-                <MessageCircle className="w-4 h-4 text-emerald-600" />
-                <span>تأكيد التحويل وإرسال الإيصال عبر واتساب الإدارة ({displayWhatsapp})</span>
+                <CreditCard className="w-4 h-4 text-[#1D4ED8]" />
+                <span>تأكيد عملية الدفع وتفعيل الباقة</span>
               </h4>
               <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">
-                بعد التحويل على المحفظة ({vodafoneNumber})، املأي البيانات بالأسفل لإرسال الإيصال مباشرة إلى واتساب: <strong className="font-mono text-emerald-700 dark:text-emerald-400">{displayWhatsapp}</strong>
+                بعد السداد بإحدى طرق الدفع أعلاه، سجّلي بيانات التحويل بالزر الأزرق أو أرسلي صورة الإيصال بزر الواتساب الأخضر المنفصل.
               </p>
             </div>
             <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400">
@@ -763,7 +747,7 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
             <div className="p-3 rounded-xl bg-teal-50 dark:bg-teal-950/30 border border-teal-200 text-teal-800 dark:text-teal-200 text-xs font-bold flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0" />
               <span>
-                تم تسجيل طلبكِ وفتح واتساب الإدارة بنجاح! يتم مراجعة الإيصال وتفعيل باقة Pro لحسابكِ فوراً.
+                تم تسجيل طلب الدفع بنجاح في حسابكِ! يمكنكِ الآن الضغط على زر الواتساب الأخضر لإرسال صورة الإيصال للتفعيل الفوري.
               </span>
             </div>
           )}
@@ -772,30 +756,35 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="min-h-[44px] px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center gap-2 cursor-pointer shadow-md disabled:opacity-60"
+              className="min-h-[44px] px-5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-black text-xs transition flex items-center gap-2 cursor-pointer shadow-md disabled:opacity-60"
             >
-              <MessageCircle className="w-4 h-4" />
+              <CheckCircle2 className="w-4 h-4" />
               <span>
-                {isSubmitting
-                  ? 'جارٍ تجهيز الطلب...'
-                  : `تأكيد التحويل وإرسال الإيصال عبر واتساب (${displayWhatsapp})`}
+                {isSubmitting ? 'جارٍ تسجيل الدفع...' : 'تأكيد وتسجيل الدفع الآن'}
               </span>
             </button>
 
             <a
               href={`https://wa.me/${cleanWhatsapp}?text=${encodeURIComponent(
-                `السلام عليكم، أستفسر عن الاشتراك في تطبيق ماميز (${currentPlanName})`
+                buildSubscriptionWhatsAppMessage({
+                  planTitle: currentPlanName,
+                  amountEgp: currentPrice,
+                  email: senderEmail.trim() || user?.email || '',
+                  name: senderName.trim() || 'أم',
+                  phone: senderPhone.trim() || 'المحفظة',
+                  refNumber: transferRefNumber.trim(),
+                })
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[44px] px-4 rounded-xl bg-white dark:bg-[#1B1917] border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 font-bold text-xs flex items-center gap-1.5 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition"
+              className="min-h-[44px] px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center gap-2 transition shadow-md"
             >
               <MessageCircle className="w-4 h-4" />
-              <span>مراسلة واتساب مباشرة: {displayWhatsapp}</span>
+              <span>إرسال الإيصال عبر واتساب</span>
             </a>
 
             <span className="text-[11px] text-stone-500 dark:text-stone-400">
-              ⚡ بمجرد وصول صورة التحويل للإدارة يتم التفعيل في أقل من 5 دقائق!
+              ⚡ يتم مراجعة الدفع وتفعيل الباقة في أقل من 5 دقائق!
             </span>
           </div>
         </form>

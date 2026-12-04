@@ -768,7 +768,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
     tiktokPixelId?: string;
   }) => {
     if (!user || !isAdmin) {
-      notify('لحفظ الإعدادات في السحابة، يرجى تسجيل الدخول بحساب Google المالك أولاً.', 'error');
+      notify('لحفظ الإعدادات في السحابة، سجّل الدخول أولاً بحساب Google المالك (شاهد رابط النشر ونطاقات تسجيل الدخول بالأعلى).', 'error');
       return;
     }
     setIsSaving(true);
@@ -1660,13 +1660,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-bold text-orange-100 mb-1">
-                      رقم واتساب خدمة العملاء (مع كود الدولة - مثال: 201100460241):
+                      رقم واتساب خدمة العملاء (مع كود الدولة - مثال: 201220711637):
                     </label>
                     <input
                       type="text"
                       value={customerServiceWhatsapp}
                       onChange={(e) => setCustomerServiceWhatsapp(e.target.value)}
-                      placeholder="201100460241"
+                      placeholder="201220711637"
                       className="w-full min-h-[42px] px-3.5 rounded-xl orange-luxury-subcard text-white placeholder-orange-200/50 text-xs font-mono"
                     />
                     <div className="flex flex-wrap items-center justify-between gap-2 mt-2 pt-2 border-t border-[#FF7900]/20">
@@ -1699,7 +1699,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
                       type="text"
                       value={customerServicePhone}
                       onChange={(e) => setCustomerServicePhone(e.target.value)}
-                      placeholder="01100460241"
+                      placeholder="01220711637"
                       className="w-full min-h-[42px] px-3.5 rounded-xl orange-luxury-subcard text-white placeholder-orange-200/50 text-xs font-mono"
                     />
                   </div>
@@ -1933,7 +1933,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
                       value={paymentInstructions}
                       onChange={(e) => setPaymentInstructions(e.target.value)}
                       rows={3}
-                      placeholder="حوّل قيمة الاشتراك على المحفظة الإلكترونية 01100460241 ثم أرسل صورة الإيصال أو رقم العملية عبر واتساب 01100460241 للتفعيل الفوري."
+                      placeholder="حوّل قيمة الاشتراك على المحفظة الإلكترونية 01100460241 ثم أرسل صورة الإيصال عبر زر الواتساب للتفعيل الفوري."
                       className="w-full p-3 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] text-xs leading-relaxed"
                     />
                   </div>
@@ -2288,21 +2288,39 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
                   />
                 </div>
 
-                <button
-                  type="button"
-                  disabled={isSaving}
-                  onClick={() =>
-                    saveConfigUpdates({
-                      announcementTitle: notifTitle,
-                      announcementBody: notifBody,
-                      announcementActive: notifActive,
-                    })
-                  }
-                  className="min-h-[44px] px-5 rounded-xl orange-luxury-accent hover:opacity-95 text-white font-black text-sm transition flex items-center gap-2 cursor-pointer shadow-sm"
-                >
-                  <Send className="w-4 h-4" strokeWidth={2.3} />
-                  <span>نشر وتحديث الإعلان المباشر</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    disabled={isSaving}
+                    onClick={() => {
+                      setNotifActive(true);
+                      saveConfigUpdates({
+                        announcementTitle: notifTitle,
+                        announcementBody: notifBody,
+                        announcementActive: true,
+                      });
+                    }}
+                    className="min-h-[44px] px-5 rounded-xl orange-luxury-accent hover:opacity-95 text-white font-black text-sm transition flex items-center gap-2 cursor-pointer shadow-sm"
+                  >
+                    <Send className="w-4 h-4" strokeWidth={2.3} />
+                    <span>نشر وتفعيل الإعلان المباشر الآن</span>
+                  </button>
+
+                  {notifActive && (
+                    <button
+                      type="button"
+                      disabled={isSaving}
+                      onClick={() => {
+                        setNotifActive(false);
+                        saveConfigUpdates({ announcementActive: false });
+                      }}
+                      className="min-h-[44px] px-4 rounded-xl bg-stone-200 hover:bg-stone-300 dark:bg-[#24201D] dark:hover:bg-[#2E2A27] text-stone-800 dark:text-stone-200 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <EyeOff className="w-4 h-4" />
+                      <span>إخفاء الإعلان</span>
+                    </button>
+                  )}
+                </div>
               </div>
 
               <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] space-y-3">

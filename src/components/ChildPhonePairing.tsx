@@ -1286,9 +1286,8 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({ appUrl, on
                 )}
                 <div className="flex flex-wrap items-center gap-2 pt-1">
                   {(() => {
-                    const rawDigits = (appConfig.customerServiceWhatsapp || '201100460241').replace(/[^0-9]/g, '');
-                    const waNum = rawDigits.startsWith('01') && rawDigits.length === 11 ? `2${rawDigits}` : rawDigits || '201100460241';
-                    const displayWa = waNum.startsWith('20') && waNum.length === 12 ? waNum.slice(1) : waNum;
+                    const rawDigits = (appConfig.customerServiceWhatsapp || '201220711637').replace(/[^0-9]/g, '');
+                    const waNum = rawDigits.startsWith('01') && rawDigits.length === 11 ? `2${rawDigits}` : rawDigits || '201220711637';
                     return (
                       <a
                         href={`https://wa.me/${waNum}?text=${encodeURIComponent(
@@ -1298,7 +1297,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({ appUrl, on
                         rel="noopener noreferrer"
                         className="min-h-[38px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-xs"
                       >
-                        <span>إرسال إيصال التحويل عبر واتساب ({displayWa})</span>
+                        <span>إرسال إيصال التحويل عبر واتساب</span>
                       </a>
                     );
                   })()}
