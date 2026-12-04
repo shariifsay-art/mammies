@@ -1,0 +1,7 @@
+{
+  "name": "تطبيق mamiz - مراقبة وتتبع هاتف الطفل ورعاية الأم",
+  "description": "تطبيق مراقبة وتتبع هاتف الطفل: رادار GPS المباشر، قفل الشاشة، زر الاستغاثة SOS، استشارات طبية، ومتابعة الرضيع.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+

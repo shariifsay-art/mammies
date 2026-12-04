@@ -1,0 +1,10 @@
+<resources>
+    <color name="teal_700">#0F766E</color>
+    <color name="teal_800">#115E59</color>
+    <color name="coral_primary">#B83B5E</color>
+    <color name="background_light">#FAF8F5</color>
+    <color name="surface_card">#FFFFFF</color>
+    <color name="text_dark">#1C1917</color>
+    <color name="text_muted">#78716C</color>
+    <color name="green_online">#16A34A</color>
+</resources>

@@ -1,0 +1,643 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Default-deny global catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Helpers (Auth, Validation, Identity)
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isBootstrappedOwner() {
+      return isVerifiedUser() && request.auth.token.email == 'shariifsay@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedOwner() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Entity Validators
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'label', 'createdAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && (!('label' in data) || (data.label is string && data.label.size() <= 100))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAppConfig(data) {
+      return data.keys().hasAll([
+          'announcementTitle',
+          'announcementBody',
+          'announcementActive',
+          'maxFreeDevices',
+          'maxProDevices',
+          'proMonthlyPriceEgp',
+          'proPlanEnabled',
+          'maintenanceMode',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'announcementTitle',
+          'announcementBody',
+          'announcementActive',
+          'maxFreeDevices',
+          'maxProDevices',
+          'proMonthlyPriceEgp',
+          'plan1DevicePriceEgp',
+          'plan2DevicesPriceEgp',
+          'freeTrialHours',
+          'proPlanEnabled',
+          'maintenanceMode',
+          'supportContact',
+          'vodafoneCashNumber',
+          'instapayHandle',
+          'fawryServiceCode',
+          'paymentInstructions',
+          'customStoreUrl',
+          'customerServiceWhatsapp',
+          'customerServicePhone',
+          'customerServiceWelcomeMsg',
+          'customerServiceEnabled',
+          'activeServicesOrder',
+          'metaPixelId',
+          'tiktokPixelId',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.announcementTitle is string && data.announcementTitle.size() <= 120
+        && data.announcementBody is string && data.announcementBody.size() <= 600
+        && data.announcementActive is bool
+        && data.maxFreeDevices is int && data.maxFreeDevices >= 1 && data.maxFreeDevices <= 20
+        && data.maxProDevices is int && data.maxProDevices >= 1 && data.maxProDevices <= 100
+        && data.proMonthlyPriceEgp is number && data.proMonthlyPriceEgp >= 0 && data.proMonthlyPriceEgp <= 10000
+        && (!('plan1DevicePriceEgp' in data) || (data.plan1DevicePriceEgp is number && data.plan1DevicePriceEgp >= 0 && data.plan1DevicePriceEgp <= 10000))
+        && (!('plan2DevicesPriceEgp' in data) || (data.plan2DevicesPriceEgp is number && data.plan2DevicesPriceEgp >= 0 && data.plan2DevicesPriceEgp <= 10000))
+        && (!('freeTrialHours' in data) || (data.freeTrialHours is int && data.freeTrialHours >= 1 && data.freeTrialHours <= 168))
+        && data.proPlanEnabled is bool
+        && data.maintenanceMode is bool
+        && (!('supportContact' in data) || (data.supportContact is string && data.supportContact.size() <= 160))
+        && (!('vodafoneCashNumber' in data) || (data.vodafoneCashNumber is string && data.vodafoneCashNumber.size() <= 60))
+        && (!('instapayHandle' in data) || (data.instapayHandle is string && data.instapayHandle.size() <= 100))
+        && (!('fawryServiceCode' in data) || (data.fawryServiceCode is string && data.fawryServiceCode.size() <= 60))
+        && (!('paymentInstructions' in data) || (data.paymentInstructions is string && data.paymentInstructions.size() <= 1000))
+        && (!('customStoreUrl' in data) || (data.customStoreUrl is string && data.customStoreUrl.size() <= 300))
+        && (!('customerServiceWhatsapp' in data) || (data.customerServiceWhatsapp is string && data.customerServiceWhatsapp.size() <= 60))
+        && (!('customerServicePhone' in data) || (data.customerServicePhone is string && data.customerServicePhone.size() <= 60))
+        && (!('customerServiceWelcomeMsg' in data) || (data.customerServiceWelcomeMsg is string && data.customerServiceWelcomeMsg.size() <= 500))
+        && (!('customerServiceEnabled' in data) || data.customerServiceEnabled is bool)
+        && (!('activeServicesOrder' in data) || (data.activeServicesOrder is list && data.activeServicesOrder.size() <= 20))
+        && (!('metaPixelId' in data) || (data.metaPixelId is string && data.metaPixelId.size() <= 40))
+        && (!('tiktokPixelId' in data) || (data.tiktokPixelId is string && data.tiktokPixelId.size() <= 40))
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChildProblem(data) {
+      return data.keys().hasAll([
+          'titleAr', 'titleEn', 'categoryAr', 'categoryEn', 'ageGroup', 'emoji',
+          'whyHappensAr', 'whyHappensEn', 'stepsAr', 'stepsEn',
+          'magicScriptAr', 'magicScriptEn', 'whatToAvoidAr', 'whatToAvoidEn',
+          'published', 'sortOrder', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'titleAr', 'titleEn', 'categoryAr', 'categoryEn', 'ageGroup', 'emoji',
+          'whyHappensAr', 'whyHappensEn', 'stepsAr', 'stepsEn',
+          'magicScriptAr', 'magicScriptEn', 'whatToAvoidAr', 'whatToAvoidEn',
+          'published', 'sortOrder', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.titleAr is string && data.titleAr.size() >= 2 && data.titleAr.size() <= 160
+        && data.titleEn is string && data.titleEn.size() >= 2 && data.titleEn.size() <= 160
+        && data.categoryAr is string && data.categoryAr.size() >= 2 && data.categoryAr.size() <= 80
+        && data.categoryEn is string && data.categoryEn.size() >= 2 && data.categoryEn.size() <= 80
+        && data.ageGroup in ['toddler', 'school', 'teen']
+        && data.emoji is string && data.emoji.size() >= 1 && data.emoji.size() <= 16
+        && data.whyHappensAr is string && data.whyHappensAr.size() >= 5 && data.whyHappensAr.size() <= 1200
+        && data.whyHappensEn is string && data.whyHappensEn.size() >= 5 && data.whyHappensEn.size() <= 1200
+        && data.stepsAr is list && data.stepsAr.size() >= 1 && data.stepsAr.size() <= 10 && data.stepsAr[0] is string
+        && data.stepsEn is list && data.stepsEn.size() >= 1 && data.stepsEn.size() <= 10 && data.stepsEn[0] is string
+        && data.magicScriptAr is string && data.magicScriptAr.size() >= 2 && data.magicScriptAr.size() <= 600
+        && data.magicScriptEn is string && data.magicScriptEn.size() >= 2 && data.magicScriptEn.size() <= 600
+        && data.whatToAvoidAr is string && data.whatToAvoidAr.size() >= 2 && data.whatToAvoidAr.size() <= 600
+        && data.whatToAvoidEn is string && data.whatToAvoidEn.size() >= 2 && data.whatToAvoidEn.size() <= 600
+        && data.published is bool
+        && data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserAccount(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'plan', 'status', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'plan', 'status', 'role',
+          'babyName', 'babyAgeMonths', 'babyWeight', 'lastPeriodDate', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.plan in ['free', 'pro', 'pro_1', 'pro_2']
+        && data.status in ['active', 'suspended']
+        && data.role in ['mom', 'admin']
+        && (!('babyName' in data) || (data.babyName is string && data.babyName.size() <= 60))
+        && (!('babyAgeMonths' in data) || (data.babyAgeMonths is int && data.babyAgeMonths >= 0 && data.babyAgeMonths <= 240))
+        && (!('babyWeight' in data) || (data.babyWeight is string && data.babyWeight.size() <= 20))
+        && (!('lastPeriodDate' in data) || (data.lastPeriodDate is string && data.lastPeriodDate.size() <= 20))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPairingInvite(data) {
+      return data.keys().hasAll(['code', 'parentUid', 'parentLabel', 'active', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['code', 'parentUid', 'parentLabel', 'active', 'createdAt', 'updatedAt'])
+        && data.code is string && data.code.size() >= 6 && data.code.size() <= 16 && data.code.matches('^MOM-[A-Z0-9]{2,10}$')
+        && isValidId(data.parentUid)
+        && data.parentLabel is string && data.parentLabel.size() >= 1 && data.parentLabel.size() <= 80
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChildDevice(data) {
+      return data.keys().hasAll([
+          'parentUid', 'childUid', 'pairingCode', 'name', 'deviceName',
+          'battery', 'isCharging', 'isOnline', 'distanceMeters', 'locationName',
+          'allowedMinutes', 'usedMinutes', 'isLocked', 'sosActive', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'parentUid', 'childUid', 'pairingCode', 'name', 'deviceName',
+          'battery', 'isCharging', 'isOnline', 'lat', 'lng', 'distanceMeters', 'locationName',
+          'allowedMinutes', 'usedMinutes', 'isLocked', 'sosActive', 'sosTime', 'safeCheckInTime',
+          'fcmToken', 'platform', 'blockedApps', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.parentUid)
+        && isValidId(data.childUid)
+        && data.pairingCode is string && data.pairingCode.size() >= 6 && data.pairingCode.size() <= 16
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+        && data.deviceName is string && data.deviceName.size() >= 1 && data.deviceName.size() <= 100
+        && data.battery is int && data.battery >= 0 && data.battery <= 100
+        && data.isCharging is bool
+        && data.isOnline is bool
+        && (!('lat' in data) || data.lat is number)
+        && (!('lng' in data) || data.lng is number)
+        && data.distanceMeters is int && data.distanceMeters >= 0 && data.distanceMeters <= 1000000
+        && data.locationName is string && data.locationName.size() >= 1 && data.locationName.size() <= 180
+        && data.allowedMinutes is int && data.allowedMinutes >= 0 && data.allowedMinutes <= 1440
+        && data.usedMinutes is int && data.usedMinutes >= 0 && data.usedMinutes <= 1440
+        && data.isLocked is bool
+        && data.sosActive is bool
+        && (!('sosTime' in data) || (data.sosTime is string && data.sosTime.size() <= 40))
+        && (!('safeCheckInTime' in data) || (data.safeCheckInTime is string && data.safeCheckInTime.size() <= 40))
+        && (!('fcmToken' in data) || (data.fcmToken is string && data.fcmToken.size() <= 512))
+        && (!('platform' in data) || data.platform in ['web', 'android', 'ios'])
+        && (!('blockedApps' in data) || (
+          data.blockedApps is list
+          && data.blockedApps.size() <= 30
+          && (data.blockedApps.size() == 0 || data.blockedApps[0] is string)
+        ))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRemoteCommand(data) {
+      return data.keys().hasAll([
+          'childId', 'parentUid', 'childUid', 'commandType',
+          'targetValue', 'deliveryChannel', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'childId', 'parentUid', 'childUid', 'commandType',
+          'targetValue', 'deliveryChannel', 'fcmMessageId', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.childId)
+        && isValidId(data.parentUid)
+        && isValidId(data.childUid)
+        && data.commandType in ['LOCK_SCREEN', 'UNLOCK_SCREEN', 'SET_TIME_LIMIT', 'RING_ALARM', 'BLOCK_APPS', 'REQUEST_LOCATION']
+        && data.targetValue is string && data.targetValue.size() <= 240
+        && data.deliveryChannel in ['fcm_and_firestore', 'firestore_realtime']
+        && (!('fcmMessageId' in data) || (data.fcmMessageId is string && data.fcmMessageId.size() <= 200))
+        && data.status in ['queued', 'dispatched', 'acknowledged', 'failed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFeedLog(data) {
+      return data.keys().hasAll(['userId', 'type', 'amount', 'timeLabel', 'notes', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'type', 'amount', 'timeLabel', 'notes', 'createdAt'])
+        && isValidId(data.userId)
+        && data.type in ['breast', 'bottle', 'solid']
+        && data.amount is string && data.amount.size() >= 1 && data.amount.size() <= 120
+        && data.timeLabel is string && data.timeLabel.size() >= 1 && data.timeLabel.size() <= 40
+        && data.notes is string && data.notes.size() <= 240
+        && data.createdAt is timestamp;
+    }
+
+    function isValidRewardTask(data) {
+      return data.keys().hasAll(['userId', 'taskAr', 'taskEn', 'points', 'completed', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'taskAr', 'taskEn', 'points', 'completed', 'createdAt', 'updatedAt'])
+        && isValidId(data.userId)
+        && data.taskAr is string && data.taskAr.size() >= 1 && data.taskAr.size() <= 160
+        && data.taskEn is string && data.taskEn.size() >= 1 && data.taskEn.size() <= 160
+        && data.points is int && data.points >= 1 && data.points <= 100
+        && data.completed is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVaccineRecord(data) {
+      return data.keys().hasAll(['userId', 'done', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'done', 'updatedAt'])
+        && isValidId(data.userId)
+        && data.done is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChildLocation(data) {
+      return data.keys().hasAll(['pairingCode', 'latitude', 'longitude', 'updatedAt'])
+        && data.keys().hasOnly(['pairingCode', 'latitude', 'longitude', 'accuracy', 'batteryLevel', 'isOnline', 'status', 'updatedAt', 'timestamp'])
+        && data.pairingCode is string && data.pairingCode.size() >= 4 && data.pairingCode.size() <= 20
+        && data.latitude is number
+        && data.longitude is number
+        && (!('accuracy' in data) || data.accuracy is number)
+        && (!('batteryLevel' in data) || (data.batteryLevel is int && data.batteryLevel >= 0 && data.batteryLevel <= 100))
+        && (!('isOnline' in data) || data.isOnline is bool)
+        && (!('status' in data) || (data.status is string && data.status.size() <= 80))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSubscriptionRequest(data) {
+      return data.keys().hasAll(['uid', 'name', 'email', 'phone', 'plan', 'planTitle', 'amountEgp', 'transferRefNumber', 'status', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'name', 'email', 'phone', 'plan', 'planTitle', 'amountEgp', 'transferRefNumber', 'status', 'adminNotes', 'approvedAt', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid.size() <= 128
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.phone is string && data.phone.size() <= 60
+        && data.plan in ['free', 'monthly', 'yearly', 'pro', 'single', 'double', 'pro_1', 'pro_2']
+        && data.planTitle is string && data.planTitle.size() <= 100
+        && data.amountEgp is number && data.amountEgp >= 0 && data.amountEgp <= 100000
+        && data.transferRefNumber is string && data.transferRefNumber.size() <= 120
+        && data.status in ['pending', 'approved', 'rejected']
+        && (!('adminNotes' in data) || (data.adminNotes is string && data.adminNotes.size() <= 500))
+        && (!('approvedAt' in data) || data.approvedAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt is timestamp)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidVisitorHit(data) {
+      return data.keys().hasAll(['timestamp', 'userAgent', 'referrer', 'country'])
+        && data.keys().hasOnly([
+          'timestamp',
+          'userAgent',
+          'referrer',
+          'country',
+          'url',
+          'deviceType',
+          'interestSection',
+          'audienceGender',
+          'visitorUid',
+          'visitorName',
+          'visitorEmail'
+        ])
+        && data.timestamp is timestamp
+        && data.userAgent is string && data.userAgent.size() <= 400
+        && data.referrer is string && data.referrer.size() <= 400
+        && data.country is string && data.country.size() >= 1 && data.country.size() <= 80
+        && (!('url' in data) || (data.url is string && data.url.size() <= 600))
+        && (!('deviceType' in data) || data.deviceType in ['android', 'ios', 'desktop'])
+        && (!('interestSection' in data) || (data.interestSection is string && data.interestSection.size() <= 60))
+        && (!('audienceGender' in data) || data.audienceGender in ['female', 'male', 'unspecified'])
+        && (!('visitorUid' in data) || (isVerifiedUser() && data.visitorUid == request.auth.uid && isValidId(data.visitorUid)))
+        && (!('visitorName' in data) || (isVerifiedUser() && data.visitorName is string && data.visitorName.size() <= 100))
+        && (!('visitorEmail' in data) || (isVerifiedUser() && data.visitorEmail is string && data.visitorEmail == request.auth.token.email && data.visitorEmail.size() <= 200));
+    }
+
+    // 1. Admins Collection
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(adminId)
+        && isValidAdminUser(incoming())
+        && incoming().uid == adminId
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isBootstrappedOwner() && isValidId(adminId);
+    }
+
+    // 2. App Config (Public CMS config, Admin-only write)
+    match /config/{configId} {
+      allow get: if isValidId(configId) && configId == 'app';
+      allow list: if false;
+      allow create, update: if isAdmin()
+        && isValidId(configId)
+        && configId == 'app'
+        && isValidAppConfig(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // 3. Positive Parenting CMS Problems (Public published read, Admin full CRUD)
+    match /problems/{problemId} {
+      allow get: if isValidId(problemId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(problemId)
+        && isValidChildProblem(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(problemId)
+        && isValidChildProblem(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'titleAr', 'titleEn', 'categoryAr', 'categoryEn', 'ageGroup', 'emoji',
+          'whyHappensAr', 'whyHappensEn', 'stepsAr', 'stepsEn',
+          'magicScriptAr', 'magicScriptEn', 'whatToAvoidAr', 'whatToAvoidEn',
+          'published', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(problemId);
+    }
+
+    // 4. Users Collection (PII protected: Owner or Admin only)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isValidUserAccount(incoming())
+        && incoming().uid == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() || (
+            isOwner(userId)
+            && incoming().email == request.auth.token.email
+            && incoming().plan == 'free'
+            && incoming().status == 'active'
+            && incoming().role == 'mom'
+          )
+        );
+      allow update: if isValidId(userId)
+        && isValidUserAccount(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'plan', 'status', 'role',
+            'babyName', 'babyAgeMonths', 'babyWeight', 'lastPeriodDate', 'updatedAt'
+          ])) ||
+          (isOwner(userId) && existing().status == 'active' && incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'babyName', 'babyAgeMonths', 'babyWeight', 'lastPeriodDate', 'updatedAt'
+          ]))
+        );
+      allow delete: if isAdmin() && isValidId(userId);
+
+      // Subcollections under /users/{userId}
+      match /feedLogs/{logId} {
+        allow get: if isValidId(logId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if (isOwner(userId) || isAdmin())
+          && isValidId(logId)
+          && isValidFeedLog(incoming())
+          && incoming().userId == userId
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(logId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /rewardTasks/{taskId} {
+        allow get: if isValidId(taskId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if (isOwner(userId) || isAdmin())
+          && isValidId(taskId)
+          && isValidRewardTask(incoming())
+          && incoming().userId == userId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if (isOwner(userId) || isAdmin())
+          && isValidId(taskId)
+          && isValidRewardTask(incoming())
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['taskAr', 'taskEn', 'points', 'completed', 'updatedAt']);
+        allow delete: if isValidId(taskId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /vaccines/{vaccineId} {
+        allow get: if isValidId(vaccineId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if (isOwner(userId) || isAdmin())
+          && isValidId(vaccineId)
+          && isValidVaccineRecord(incoming())
+          && incoming().userId == userId
+          && incoming().updatedAt == request.time;
+        allow update: if (isOwner(userId) || isAdmin())
+          && isValidId(vaccineId)
+          && isValidVaccineRecord(incoming())
+          && incoming().userId == existing().userId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['done', 'updatedAt']);
+        allow delete: if isValidId(vaccineId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    // 5. Pairing Invites (Exact-code get by verified users, list by parent/admin)
+    match /pairings/{code} {
+      allow get: if isVerifiedUser() && isValidId(code);
+      allow list: if isVerifiedUser() && (existing().parentUid == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(code)
+        && isValidPairingInvite(incoming())
+        && incoming().code == code
+        && incoming().parentUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(code)
+        && isValidPairingInvite(incoming())
+        && (existing().parentUid == request.auth.uid || isAdmin())
+        && incoming().code == existing().code
+        && incoming().parentUid == existing().parentUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['parentLabel', 'active', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(code) && (existing().parentUid == request.auth.uid || isAdmin());
+    }
+
+    // 6. Real Paired Child Devices
+    match /children/{childId} {
+      allow get: if isVerifiedUser()
+        && isValidId(childId)
+        && (existing().parentUid == request.auth.uid || existing().childUid == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser()
+        && (existing().parentUid == request.auth.uid || existing().childUid == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(childId)
+        && isValidChildDevice(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (incoming().parentUid == request.auth.uid) ||
+          (
+            incoming().childUid == request.auth.uid
+            && exists(/databases/$(database)/documents/pairings/$(incoming().pairingCode))
+            && get(/databases/$(database)/documents/pairings/$(incoming().pairingCode)).data.active == true
+            && get(/databases/$(database)/documents/pairings/$(incoming().pairingCode)).data.parentUid == incoming().parentUid
+          )
+        );
+      allow update: if isVerifiedUser()
+        && isValidId(childId)
+        && isValidChildDevice(incoming())
+        && incoming().parentUid == existing().parentUid
+        && incoming().childUid == existing().childUid
+        && incoming().pairingCode == existing().pairingCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            (existing().parentUid == request.auth.uid || isAdmin())
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'deviceName', 'allowedMinutes', 'isLocked', 'sosActive',
+              'distanceMeters', 'locationName', 'battery', 'isCharging', 'isOnline',
+              'usedMinutes', 'lat', 'lng', 'sosTime', 'safeCheckInTime',
+              'blockedApps', 'updatedAt'
+            ])
+          ) ||
+          (
+            existing().childUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'battery', 'isCharging', 'isOnline', 'lat', 'lng', 'distanceMeters',
+              'locationName', 'usedMinutes', 'sosActive', 'sosTime', 'safeCheckInTime',
+              'deviceName', 'fcmToken', 'platform', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser()
+        && isValidId(childId)
+        && (existing().parentUid == request.auth.uid || isAdmin());
+
+      // 6b. Remote Parental Control Commands (/children/{childId}/commands/{commandId})
+      match /commands/{commandId} {
+        allow get: if isVerifiedUser()
+          && isValidId(childId)
+          && isValidId(commandId)
+          && (existing().parentUid == request.auth.uid || existing().childUid == request.auth.uid || isAdmin());
+        allow list: if isVerifiedUser()
+          && (existing().parentUid == request.auth.uid || existing().childUid == request.auth.uid || isAdmin());
+        allow create: if isVerifiedUser()
+          && isValidId(childId)
+          && isValidId(commandId)
+          && isValidRemoteCommand(incoming())
+          && incoming().childId == childId
+          && incoming().parentUid == request.auth.uid
+          && incoming().status in ['queued', 'dispatched']
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/children/$(childId))
+          && get(/databases/$(database)/documents/children/$(childId)).data.parentUid == request.auth.uid
+          && incoming().childUid == get(/databases/$(database)/documents/children/$(childId)).data.childUid;
+        allow update: if isVerifiedUser()
+          && isValidId(childId)
+          && isValidId(commandId)
+          && isValidRemoteCommand(incoming())
+          && incoming().childId == existing().childId
+          && incoming().parentUid == existing().parentUid
+          && incoming().childUid == existing().childUid
+          && incoming().commandType == existing().commandType
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            (
+              existing().childUid == request.auth.uid
+              && existing().status != 'acknowledged'
+              && incoming().status == 'acknowledged'
+              && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            ) || (
+              (existing().parentUid == request.auth.uid || isAdmin())
+              && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'fcmMessageId', 'updatedAt'])
+            )
+          );
+        allow delete: if isVerifiedUser()
+          && isValidId(childId)
+          && isValidId(commandId)
+          && (existing().parentUid == request.auth.uid || isAdmin());
+      }
+    }
+
+    // 7. Child Companion Live Locations (/locations/{code})
+    match /locations/{code} {
+      allow get, list: if isSignedIn();
+      allow create, update: if isValidId(code)
+        && isValidChildLocation(incoming())
+        && incoming().pairingCode == code
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    // 8. Subscription Requests (Manual transfers & payment confirmations)
+    match /subscription_requests/{requestId} {
+      allow get: if isValidId(requestId)
+        && (isAdmin() || (isSignedIn() && existing().uid == request.auth.uid) || (!isSignedIn() && existing().uid == 'guest'));
+      allow list: if isAdmin() || (isSignedIn() && request.auth.uid != null);
+      allow create: if isValidId(requestId)
+        && isValidSubscriptionRequest(incoming())
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(requestId)
+        && (isAdmin() || (isSignedIn() && existing().uid == request.auth.uid))
+        && incoming().createdAt == existing().createdAt
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'approvedAt', 'updatedAt'])) ||
+          (existing().uid == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'transferRefNumber', 'updatedAt']))
+        );
+      allow delete: if isAdmin() && isValidId(requestId);
+    }
+
+    // 9. Visitors & Marketing Analytics (Public write-once hit log, Admin read/delete)
+    match /visitors/{visitorId} {
+      allow get: if isAdmin() && isValidId(visitorId);
+      allow list: if isAdmin();
+      allow create: if isValidId(visitorId)
+        && isValidVisitorHit(incoming())
+        && incoming().timestamp == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(visitorId);
+    }
+  }
+}

@@ -1,0 +1,637 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import React, { Suspense, useState, useEffect } from 'react';
+import { collection, onSnapshot, query, where } from 'firebase/firestore';
+import {
+  WifiOff,
+  Megaphone,
+  Wrench,
+  AlertCircle,
+  X,
+  ArrowRight,
+  ArrowLeft,
+  ShieldCheck,
+  Sparkles,
+  BookOpen,
+  Baby,
+  Download,
+} from 'lucide-react';
+import { db } from './firebase';
+import { usePWAInstall } from './hooks/usePWAInstall';
+import { useOnlineStatus } from './hooks/useOnlineStatus';
+import { Navbar } from './components/Navbar';
+import { BottomNavBar, AppTab } from './components/BottomNavBar';
+import { HomeHub } from './components/HomeHub';
+import { Footer } from './components/Footer';
+import { Language, Theme, TRANSLATIONS } from './utils/translations';
+import { FirebaseProvider, useFirebase } from './contexts/FirebaseContext';
+import type { ConsultantType } from './components/AIChatModal';
+import { CustomerSupportWidget } from './components/CustomerSupportWidget';
+import { DisclaimerModal } from './components/DisclaimerModal';
+import { InstallInstructionsModal } from './components/InstallInstructionsModal';
+import {
+  initRetargetingPixels,
+  logVisitorHit,
+  trackSectionInterest,
+} from './utils/visitorTracking';
+
+const ChildPhonePairing = React.lazy(() =>
+  import('./components/ChildPhonePairing').then((m) => ({ default: m.ChildPhonePairing }))
+);
+const GooglePlayReadiness = React.lazy(() =>
+  import('./components/GooglePlayReadiness').then((m) => ({ default: m.GooglePlayReadiness }))
+);
+const InstallModal = React.lazy(() =>
+  import('./components/InstallModal').then((m) => ({ default: m.InstallModal }))
+);
+const QRCodeModal = React.lazy(() =>
+  import('./components/QRCodeModal').then((m) => ({ default: m.QRCodeModal }))
+);
+const MammiesAppExperience = React.lazy(() =>
+  import('./components/MammiesAppExperience').then((m) => ({ default: m.MammiesAppExperience }))
+);
+const InstallGuideSection = React.lazy(() =>
+  import('./components/InstallGuideSection').then((m) => ({ default: m.InstallGuideSection }))
+);
+const AdminDashboard = React.lazy(() =>
+  import('./components/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
+);
+const AIChatModal = React.lazy(() =>
+  import('./components/AIChatModal').then((m) => ({ default: m.AIChatModal }))
+);
+const KidsQuranSection = React.lazy(() =>
+  import('./components/KidsQuranSection').then((m) => ({ default: m.KidsQuranSection }))
+);
+const ChildProblemsSolver = React.lazy(() =>
+  import('./components/ChildProblemsSolver').then((m) => ({ default: m.ChildProblemsSolver }))
+);
+const PwaDiagnosticModal = React.lazy(() =>
+  import('./components/PwaDiagnosticModal').then((m) => ({ default: m.PwaDiagnosticModal }))
+);
+const MammiesStore = React.lazy(() =>
+  import('./components/MammiesStore').then((m) => ({ default: m.MammiesStore }))
+);
+
+const TabLoadingFallback: React.FC<{ isAr: boolean }> = ({ isAr }) => (
+  <div className="max-w-4xl mx-auto px-4 py-16 flex flex-col items-center justify-center gap-3 text-center">
+    <div className="w-8 h-8 border-3 border-[#1D4ED8]/20 border-t-[#1D4ED8] rounded-full animate-spin" />
+    <span className="text-xs font-bold text-stone-500 dark:text-stone-400">
+      {isAr ? 'جاري تحميل القسم...' : 'Loading section...'}
+    </span>
+  </div>
+);
+
+declare const __APP_URL__: string | undefined;
+
+export default function App() {
+  return (
+    <FirebaseProvider>
+      <AppContent />
+    </FirebaseProvider>
+  );
+}
+
+function getInitialTabFromUrl(): { tab: AppTab; admin: boolean } {
+  if (typeof window === 'undefined') return { tab: 'home', admin: false };
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('pair') || params.get('role') === 'child') {
+      return { tab: 'radar', admin: false };
+    }
+    if (params.get('admin') === '1') {
+      return { tab: 'home', admin: true };
+    }
+    const requestedTab = params.get('tab');
+    if (
+      requestedTab === 'radar' ||
+      requestedTab === 'clinic' ||
+      requestedTab === 'kids' ||
+      requestedTab === 'baby' ||
+      requestedTab === 'store'
+    ) {
+      return { tab: requestedTab, admin: false };
+    }
+  } catch {}
+  return { tab: 'home', admin: false };
+}
+
+function AppContent() {
+  const { user, appConfig, isAdmin, authError, clearAuthError } = useFirebase();
+  const { isInstallable, isInstalled, deviceInfo, install } = usePWAInstall();
+  const isOnline = useOnlineStatus();
+
+  const [language, setLanguage] = useState<Language>(() => {
+    try {
+      const saved = localStorage.getItem('mammies_lang');
+      return saved === 'en' ? 'en' : 'ar';
+    } catch {
+      return 'ar';
+    }
+  });
+
+  const [theme, setTheme] = useState<Theme>(() => {
+    try {
+      const saved = localStorage.getItem('mammies_theme');
+      return saved === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
+
+  const initialRoute = getInitialTabFromUrl();
+  const [activeTab, setActiveTab] = useState<AppTab>(initialRoute.tab);
+  const [isAdminView, setIsAdminView] = useState<boolean>(initialRoute.admin);
+  const [kidsSubTab, setKidsSubTab] = useState<'problems' | 'quran'>('problems');
+  const [babySubTab, setBabySubTab] = useState<'tracker' | 'install'>('tracker');
+
+  const [chatInitialMessage, setChatInitialMessage] = useState('');
+  const [activeConsultant, setActiveConsultant] = useState<ConsultantType>('mariam');
+  const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
+  const [isDisclaimerOpen, setIsDisclaimerOpen] = useState(false);
+  const [isInstallInstructionsOpen, setIsInstallInstructionsOpen] = useState(false);
+  const [isQrModalOpen, setIsQrModalOpen] = useState(false);
+  const [isPwaDiagOpen, setIsPwaDiagOpen] = useState(false);
+  const [hasSosAlert, setHasSosAlert] = useState(false);
+  const [appUrl, setAppUrl] = useState('');
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('mammies_theme', theme);
+      if (theme === 'dark') {
+        document.documentElement.classList.add('dark');
+        document.documentElement.classList.remove('light');
+      } else {
+        document.documentElement.classList.remove('dark');
+        document.documentElement.classList.add('light');
+      }
+    } catch {}
+  }, [theme]);
+
+  useEffect(() => {
+    const configuredUrl = typeof __APP_URL__ !== 'undefined' && __APP_URL__ ? __APP_URL__ : '';
+    if (configuredUrl) {
+      setAppUrl(configuredUrl);
+    } else if (typeof window !== 'undefined') {
+      try {
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete('clean_cache');
+        cleanUrl.searchParams.delete('bypass_sw');
+        setAppUrl(cleanUrl.origin + (cleanUrl.pathname === '/' ? '' : cleanUrl.pathname) + cleanUrl.search);
+      } catch {
+        setAppUrl(window.location.origin);
+      }
+    }
+
+    // Record visitor hit once per browser session for marketing & audience analytics
+    try {
+      const hasLogged = sessionStorage.getItem('mammies_visit_logged');
+      if (!hasLogged) {
+        sessionStorage.setItem('mammies_visit_logged', 'true');
+        logVisitorHit({ interestSection: initialRoute.tab });
+      }
+    } catch {}
+  }, []);
+
+  // Initialize Meta Pixel & TikTok Pixel dynamically when configured in Owner Dashboard
+  useEffect(() => {
+    initRetargetingPixels(appConfig.metaPixelId, appConfig.tiktokPixelId);
+  }, [appConfig.metaPixelId, appConfig.tiktokPixelId]);
+
+  // Log verified signed-in visitor once per session for direct retargeting list
+  useEffect(() => {
+    if (!user || !user.emailVerified || !user.email) return;
+    try {
+      const loggedUid = sessionStorage.getItem('mammies_signed_visit_logged');
+      if (loggedUid !== user.uid) {
+        sessionStorage.setItem('mammies_signed_visit_logged', user.uid);
+        logVisitorHit({ interestSection: activeTab, user });
+      }
+    } catch {}
+  }, [user, activeTab]);
+
+  // Light real-time SOS status watch for signed-in mothers to display indicator dot on Radar tab
+  useEffect(() => {
+    if (!user) {
+      setHasSosAlert(false);
+      return;
+    }
+    const q = query(collection(db, 'children'), where('parentUid', '==', user.uid));
+    const unsub = onSnapshot(
+      q,
+      (snap) => {
+        const sos = snap.docs.some((d) => Boolean(d.data().sosActive));
+        setHasSosAlert(sos);
+      },
+      () => {
+        setHasSosAlert(false);
+      }
+    );
+    return () => unsub();
+  }, [user]);
+
+  const toggleTheme = (targetTheme?: Theme) => {
+    setTheme((prev) => (targetTheme ? targetTheme : prev === 'dark' ? 'light' : 'dark'));
+  };
+
+  const toggleLanguage = () => {
+    setLanguage((prev) => {
+      const next = prev === 'ar' ? 'en' : 'ar';
+      try {
+        localStorage.setItem('mammies_lang', next);
+      } catch {}
+      return next;
+    });
+  };
+
+  const handleSelectTab = (tab: AppTab) => {
+    setIsAdminView(false);
+    setActiveTab(tab);
+    trackSectionInterest(tab);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const openClinicWithMessage = (msg: string, consultant: ConsultantType = 'mariam') => {
+    setActiveConsultant(consultant);
+    setChatInitialMessage(msg);
+    setIsAdminView(false);
+    setActiveTab('clinic');
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const openAdminPortal = () => {
+    setIsAdminView(true);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const t = TRANSLATIONS[language];
+  const isAr = language === 'ar';
+  const isDark = theme === 'dark';
+  const BackArrowIcon = isAr ? ArrowRight : ArrowLeft;
+
+  return (
+    <div
+      className={`min-h-screen max-w-full overflow-x-clip flex flex-col font-sans transition-colors duration-200 selection:bg-[#EA580C] selection:text-white ${
+        isDark ? 'bg-[#12100F] text-stone-100' : 'bg-[#FAF8F5] text-stone-900'
+      }`}
+      dir={isAr ? 'rtl' : 'ltr'}
+    >
+      {/* Offline Toast Banner */}
+      {!isOnline && (
+        <div className="bg-amber-700 text-white px-4 py-2 text-xs font-bold flex items-center justify-center gap-2 sticky top-0 z-50">
+          <WifiOff className="w-4 h-4 shrink-0" />
+          <span>{t.offlineBanner}</span>
+        </div>
+      )}
+
+      {/* Compact Top App Header (56px) */}
+      <Navbar
+        isInstalled={isInstalled}
+        language={language}
+        theme={theme}
+        activeTab={activeTab}
+        isAdminView={isAdminView}
+        onSelectTab={handleSelectTab}
+        onToggleLanguage={toggleLanguage}
+        onToggleTheme={() => toggleTheme()}
+        onOpenInstallModal={() => setIsInstallModalOpen(true)}
+        onOpenAdminPortal={openAdminPortal}
+        onOpenPwaDiagnostics={isAdmin ? () => setIsPwaDiagOpen(true) : undefined}
+      />
+
+      {/* Auth Error Banner */}
+      {authError && (
+        <div className="bg-rose-700 text-white px-4 py-2.5 text-xs font-bold flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{authError}</span>
+          </div>
+          <button type="button" onClick={clearAuthError} aria-label="إغلاق" className="cursor-pointer p-1">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {/* Owner Live Global Announcement Banner */}
+      {appConfig.announcementActive && (appConfig.announcementTitle || appConfig.announcementBody) && (
+        <div className="bg-gradient-to-r from-[#9A3412] via-[#C2410C] to-[#EA580C] text-white px-4 py-2.5 text-xs sm:text-sm font-bold flex flex-wrap items-center justify-center gap-2 text-center shadow-xs">
+          <Megaphone className="w-4 h-4 shrink-0" strokeWidth={2.25} />
+          {appConfig.announcementTitle && <strong className="font-black">{appConfig.announcementTitle}:</strong>}
+          <span>{appConfig.announcementBody}</span>
+        </div>
+      )}
+
+      {/* Maintenance Mode Notice Banner */}
+      {appConfig.maintenanceMode && !isAdmin && (
+        <div className="bg-amber-700 text-white px-4 py-2.5 text-xs font-bold flex items-center justify-center gap-2 text-center">
+          <Wrench className="w-4 h-4 shrink-0" />
+          <span>
+            {isAr
+              ? 'يجري الآن تحديث وتحسين خدمات ماميز، بعض المزايا قد تتوقف مؤقتاً.'
+              : 'Mammies is currently undergoing scheduled maintenance. Some features may be temporarily paused.'}
+          </span>
+        </div>
+      )}
+
+      {/* Single Focused Workspace Area (Padded above 64px BottomNavBar) */}
+      <main className="flex-1 pb-24 max-w-full overflow-x-clip">
+        {isAdminView ? (
+          <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-orange-200/70 dark:border-[#9A3412]/40">
+              <button
+                type="button"
+                onClick={() => handleSelectTab('home')}
+                className="min-h-[42px] px-4 py-2 rounded-xl orange-luxury-card text-xs sm:text-sm font-black flex items-center gap-2 cursor-pointer transition hover:brightness-110"
+              >
+                <BackArrowIcon className="w-4 h-4 text-[#FF9E44]" strokeWidth={2.35} />
+                <span>{isAr ? 'العودة إلى التطبيق' : 'Back to App'}</span>
+              </button>
+
+              <div className="flex items-center gap-1.5 text-xs sm:text-sm font-black text-[#9A3412] dark:text-[#FF7900]">
+                <ShieldCheck className="w-4 h-4" strokeWidth={2.35} />
+                <span>{isAr ? 'بوابة المالك والتحكم الكامل' : 'Owner Super Admin Portal'}</span>
+              </div>
+            </div>
+
+            <Suspense fallback={<TabLoadingFallback isAr={isAr} />}>
+              <AdminDashboard appUrl={appUrl} />
+            </Suspense>
+          </div>
+        ) : activeTab === 'store' ? (
+          <Suspense fallback={<TabLoadingFallback isAr={isAr} />}>
+            <MammiesStore
+              language={language}
+              theme={theme}
+              onBackToApp={() => handleSelectTab('home')}
+            />
+          </Suspense>
+        ) : activeTab === 'home' ? (
+          <div>
+            <HomeHub
+              language={language}
+              theme={theme}
+              deviceInfo={deviceInfo}
+              isInstallable={isInstallable}
+              isInstalled={isInstalled}
+              isOnline={isOnline}
+              appUrl={appUrl}
+              onSelectTab={handleSelectTab}
+              onOpenInstallModal={() => setIsInstallModalOpen(true)}
+              onOpenQrModal={() => setIsQrModalOpen(true)}
+              onOpenAdminPortal={openAdminPortal}
+              onInstall={install}
+            />
+            <Footer
+              onOpenInstallModal={() => setIsInstallModalOpen(true)}
+              onOpenPwaDiagnostics={isAdmin ? () => setIsPwaDiagOpen(true) : undefined}
+              onOpenAdminPortal={openAdminPortal}
+              theme={theme}
+            />
+          </div>
+        ) : activeTab === 'radar' ? (
+          <Suspense fallback={<TabLoadingFallback isAr={isAr} />}>
+            <ChildPhonePairing appUrl={appUrl} onOpenStore={() => handleSelectTab('store')} />
+          </Suspense>
+        ) : activeTab === 'clinic' ? (
+          <Suspense fallback={<TabLoadingFallback isAr={isAr} />}>
+            <AIChatModal
+              embedded
+              isOpen={true}
+              onClose={() => handleSelectTab('home')}
+              language={language}
+              theme={theme}
+              initialConsultant={activeConsultant}
+              initialMessage={chatInitialMessage}
+            />
+          </Suspense>
+        ) : activeTab === 'kids' ? (
+          <div className="space-y-4">
+            {/* Clean 2-Way Segmented Bar for Kids Tab */}
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-lg sm:text-xl font-black text-stone-900 dark:text-stone-50">
+                    {isAr ? 'مساحة الأطفال والتربية' : 'Kids & Parenting Space'}
+                  </h2>
+                  <p className="text-xs text-stone-500 dark:text-stone-400">
+                    {isAr
+                      ? 'اختاري بين دليل حل المشكلات السلوكية أو المصحف المعلم للأطفال'
+                      : 'Switch between Behavioral Parenting Guide and Kids Quran'}
+                  </p>
+                </div>
+
+                <div
+                  role="tablist"
+                  aria-label={isAr ? 'أقسام الأطفال' : 'Kids Sections'}
+                  className="inline-flex p-1 rounded-2xl bg-[#F3EFE8] dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] gap-1"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={kidsSubTab === 'problems'}
+                    onClick={() => setKidsSubTab('problems')}
+                    className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                      kidsSubTab === 'problems'
+                        ? 'bg-[#1D4ED8] text-white shadow-xs'
+                        : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
+                    }`}
+                  >
+                    <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                    <span>{isAr ? 'التربية والسلوك' : 'Behavior Guide'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={kidsSubTab === 'quran'}
+                    onClick={() => setKidsSubTab('quran')}
+                    className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                      kidsSubTab === 'quran'
+                        ? 'bg-[#0F766E] text-white shadow-xs'
+                        : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
+                    }`}
+                  >
+                    <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                    <span>{isAr ? 'المصحف المعلم' : 'Kids Quran'}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <Suspense fallback={<TabLoadingFallback isAr={isAr} />}>
+              {kidsSubTab === 'problems' ? (
+                <ChildProblemsSolver
+                  language={language}
+                  theme={theme}
+                  onOpenAIChatWithMessage={(msg) => openClinicWithMessage(msg, 'mariam')}
+                />
+              ) : (
+                <KidsQuranSection language={language} theme={theme} />
+              )}
+            </Suspense>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {/* Clean Segmented Bar for Baby & Install Guides */}
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-lg sm:text-xl font-black text-stone-900 dark:text-stone-50">
+                    {isAr ? 'رعاية الرضيع والحمل والتثبيت' : 'Baby Care & App Setup'}
+                  </h2>
+                  <p className="text-xs text-stone-500 dark:text-stone-400">
+                    {isAr
+                      ? 'متابعة الرضاعة والتطعيمات الإلزامية أو دليل تثبيت التطبيق على الهاتف'
+                      : 'Track feeding & mandatory vaccines or view phone installation guides'}
+                  </p>
+                </div>
+
+                <div
+                  role="tablist"
+                  aria-label={isAr ? 'أقسام الرضيع' : 'Baby Sections'}
+                  className="inline-flex p-1 rounded-2xl bg-[#F3EFE8] dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] gap-1"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={babySubTab === 'tracker'}
+                    onClick={() => setBabySubTab('tracker')}
+                    className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                      babySubTab === 'tracker'
+                        ? 'bg-[#1D4ED8] text-white shadow-xs'
+                        : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
+                    }`}
+                  >
+                    <Baby className="w-3.5 h-3.5 shrink-0" />
+                    <span>{isAr ? 'سجل الرضيع والتطعيمات' : 'Baby & Vaccines'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={babySubTab === 'install'}
+                    onClick={() => setBabySubTab('install')}
+                    className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                      babySubTab === 'install'
+                        ? 'bg-[#0F766E] text-white shadow-xs'
+                        : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
+                    }`}
+                  >
+                    <Download className="w-3.5 h-3.5 shrink-0" />
+                    <span>{isAr ? 'التثبيت و Google Play' : 'Install & Store'}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <Suspense fallback={<TabLoadingFallback isAr={isAr} />}>
+              {babySubTab === 'tracker' ? (
+                <MammiesAppExperience
+                  deviceInfo={deviceInfo}
+                  isInstalled={isInstalled}
+                  onOpenInstallModal={() => setIsInstallModalOpen(true)}
+                  onOpenAIChat={() => handleSelectTab('clinic')}
+                />
+              ) : (
+                <>
+                  <GooglePlayReadiness appUrl={appUrl} language={language} />
+                  <InstallGuideSection />
+                  <Footer
+                    onOpenInstallModal={() => setIsInstallModalOpen(true)}
+                    onOpenInstallInstructions={() => setIsInstallInstructionsOpen(true)}
+                    onOpenDisclaimer={() => setIsDisclaimerOpen(true)}
+                    onOpenPwaDiagnostics={isAdmin ? () => setIsPwaDiagOpen(true) : undefined}
+                    onOpenAdminPortal={openAdminPortal}
+                    theme={theme}
+                  />
+                </>
+              )}
+            </Suspense>
+          </div>
+        )}
+      </main>
+
+      {/* Fixed 5-Button Bottom Navigation Bar (Home Centered) */}
+      <BottomNavBar
+        activeTab={activeTab}
+        onSelectTab={handleSelectTab}
+        language={language}
+        hasSosAlert={hasSosAlert}
+      />
+
+      {/* Interactive Installation Dialog */}
+      {isInstallModalOpen && (
+        <Suspense fallback={null}>
+          <InstallModal
+            isOpen={isInstallModalOpen}
+            onClose={() => setIsInstallModalOpen(false)}
+            deviceInfo={deviceInfo}
+            isInstallable={isInstallable}
+            isInstalled={isInstalled}
+            onInstall={install}
+            appUrl={appUrl}
+          />
+        </Suspense>
+      )}
+
+      {/* QR Code Scan Modal */}
+      {isQrModalOpen && (
+        <Suspense fallback={null}>
+          <QRCodeModal
+            isOpen={isQrModalOpen}
+            onClose={() => setIsQrModalOpen(false)}
+            appUrl={appUrl}
+          />
+        </Suspense>
+      )}
+
+      {/* Disclaimer Modal */}
+      {isDisclaimerOpen && (
+        <DisclaimerModal
+          isOpen={isDisclaimerOpen}
+          onClose={() => setIsDisclaimerOpen(false)}
+          language={language}
+          theme={theme}
+        />
+      )}
+
+      {/* Install Instructions Modal */}
+      {isInstallInstructionsOpen && (
+        <InstallInstructionsModal
+          isOpen={isInstallInstructionsOpen}
+          onClose={() => setIsInstallInstructionsOpen(false)}
+          deviceInfo={deviceInfo}
+          isInstallable={isInstallable}
+          onInstall={install}
+          language={language}
+          theme={theme}
+        />
+      )}
+
+      {/* PWA Diagnostic & Cache Management Modal */}
+      {isPwaDiagOpen && (
+        <Suspense fallback={null}>
+          <PwaDiagnosticModal
+            isOpen={isPwaDiagOpen}
+            onClose={() => setIsPwaDiagOpen(false)}
+          />
+        </Suspense>
+      )}
+
+      {/* Live Customer Support Dialog Box (Configurable from Owner Portal) */}
+      {!isAdminView && (
+        <CustomerSupportWidget
+          language={language}
+          theme={theme}
+          onOpenClinic={() => handleSelectTab('clinic')}
+        />
+      )}
+    </div>
+  );
+}

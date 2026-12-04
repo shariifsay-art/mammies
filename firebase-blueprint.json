@@ -1,0 +1,358 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized platform administrator UID record",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Global application settings, pricing, limits, and live owner announcements",
+      "type": "object",
+      "properties": {
+        "announcementTitle": { "type": "string", "maxLength": 120 },
+        "announcementBody": { "type": "string", "maxLength": 600 },
+        "announcementActive": { "type": "boolean" },
+        "maxFreeDevices": { "type": "integer" },
+        "maxProDevices": { "type": "integer" },
+        "proMonthlyPriceEgp": { "type": "number" },
+        "proPlanEnabled": { "type": "boolean" },
+        "maintenanceMode": { "type": "boolean" },
+        "supportContact": { "type": "string", "maxLength": 160 },
+        "metaPixelId": { "type": "string", "maxLength": 40 },
+        "tiktokPixelId": { "type": "string", "maxLength": 40 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "announcementTitle",
+        "announcementBody",
+        "announcementActive",
+        "maxFreeDevices",
+        "maxProDevices",
+        "proMonthlyPriceEgp",
+        "proPlanEnabled",
+        "maintenanceMode",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "ChildProblemCMS": {
+      "title": "ChildProblemCMS",
+      "description": "Owner-managed positive parenting behavioral guidance entry",
+      "type": "object",
+      "properties": {
+        "titleAr": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "titleEn": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "categoryAr": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "categoryEn": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "ageGroup": { "type": "string", "enum": ["toddler", "school", "teen"] },
+        "emoji": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "whyHappensAr": { "type": "string", "minLength": 5, "maxLength": 1200 },
+        "whyHappensEn": { "type": "string", "minLength": 5, "maxLength": 1200 },
+        "stepsAr": { "type": "array" },
+        "stepsEn": { "type": "array" },
+        "magicScriptAr": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "magicScriptEn": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "whatToAvoidAr": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "whatToAvoidEn": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "published": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "titleAr",
+        "titleEn",
+        "categoryAr",
+        "categoryEn",
+        "ageGroup",
+        "emoji",
+        "whyHappensAr",
+        "whyHappensEn",
+        "stepsAr",
+        "stepsEn",
+        "magicScriptAr",
+        "magicScriptEn",
+        "whatToAvoidAr",
+        "whatToAvoidEn",
+        "published",
+        "sortOrder",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Mother user profile, baby summary, and subscription tier",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "plan": { "type": "string", "enum": ["free", "pro"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "role": { "type": "string", "enum": ["mom", "admin"] },
+        "babyName": { "type": "string", "maxLength": 60 },
+        "babyAgeMonths": { "type": "integer" },
+        "babyWeight": { "type": "string", "maxLength": 20 },
+        "lastPeriodDate": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "plan", "status", "role", "createdAt", "updatedAt"]
+    },
+    "PairingInvite": {
+      "title": "PairingInvite",
+      "description": "Family pairing code linking a child phone to a verified mother account",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 6, "maxLength": 16, "pattern": "^MOM-[A-Z0-9]{2,10}$" },
+        "parentUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "parentLabel": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "parentUid", "parentLabel", "active", "createdAt", "updatedAt"]
+    },
+    "ChildDevice": {
+      "title": "ChildDevice",
+      "description": "Paired child phone state, live telemetry, screen limits, and SOS status",
+      "type": "object",
+      "properties": {
+        "parentUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "childUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "pairingCode": { "type": "string", "minLength": 6, "maxLength": 16, "pattern": "^MOM-[A-Z0-9]{2,10}$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "deviceName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "battery": { "type": "integer" },
+        "isCharging": { "type": "boolean" },
+        "isOnline": { "type": "boolean" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "distanceMeters": { "type": "integer" },
+        "locationName": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "allowedMinutes": { "type": "integer" },
+        "usedMinutes": { "type": "integer" },
+        "isLocked": { "type": "boolean" },
+        "sosActive": { "type": "boolean" },
+        "sosTime": { "type": "string", "maxLength": 40 },
+        "safeCheckInTime": { "type": "string", "maxLength": 40 },
+        "fcmToken": { "type": "string", "maxLength": 512 },
+        "platform": { "type": "string", "enum": ["web", "android", "ios"] },
+        "blockedApps": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "parentUid",
+        "childUid",
+        "pairingCode",
+        "name",
+        "deviceName",
+        "battery",
+        "isCharging",
+        "isOnline",
+        "distanceMeters",
+        "locationName",
+        "allowedMinutes",
+        "usedMinutes",
+        "isLocked",
+        "sosActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RemoteCommand": {
+      "title": "RemoteCommand",
+      "description": "Parental remote control command dispatched via FCM and Firestore realtime sync",
+      "type": "object",
+      "properties": {
+        "childId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "parentUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "childUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "commandType": {
+          "type": "string",
+          "enum": ["LOCK_SCREEN", "UNLOCK_SCREEN", "SET_TIME_LIMIT", "RING_ALARM", "BLOCK_APPS", "REQUEST_LOCATION"]
+        },
+        "targetValue": { "type": "string", "maxLength": 240 },
+        "deliveryChannel": { "type": "string", "enum": ["fcm_and_firestore", "firestore_realtime"] },
+        "fcmMessageId": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["queued", "dispatched", "acknowledged", "failed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "childId",
+        "parentUid",
+        "childUid",
+        "commandType",
+        "targetValue",
+        "deliveryChannel",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FeedLog": {
+      "title": "FeedLog",
+      "description": "Mother daily infant feeding or meal log",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["breast", "bottle", "solid"] },
+        "amount": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "timeLabel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "amount", "timeLabel", "notes", "createdAt"]
+    },
+    "RewardTask": {
+      "title": "RewardTask",
+      "description": "Family positive parenting reward board item",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "taskAr": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "taskEn": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "points": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "taskAr", "taskEn", "points", "completed", "createdAt", "updatedAt"]
+    },
+    "VaccineRecord": {
+      "title": "VaccineRecord",
+      "description": "Completion state for an infant vaccine milestone",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "done": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "done", "updatedAt"]
+    },
+    "ChildLocation": {
+      "title": "ChildLocation",
+      "description": "Real-time GPS coordinates and battery telemetry uploaded every 15 minutes by Child Monitor companion app",
+      "type": "object",
+      "properties": {
+        "pairingCode": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "accuracy": { "type": "number" },
+        "batteryLevel": { "type": "integer" },
+        "isOnline": { "type": "boolean" },
+        "status": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["pairingCode", "latitude", "longitude", "updatedAt"]
+    },
+    "SubscriptionRequest": {
+      "title": "SubscriptionRequest",
+      "description": "Manual transfer or wallet payment confirmation submitted by mothers for Pro upgrades",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 60 },
+        "plan": { "type": "string", "enum": ["free", "monthly", "yearly", "pro", "single", "double", "pro_1", "pro_2"] },
+        "planTitle": { "type": "string", "maxLength": 100 },
+        "amountEgp": { "type": "number" },
+        "transferRefNumber": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNotes": { "type": "string", "maxLength": 500 },
+        "approvedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "phone", "plan", "planTitle", "amountEgp", "transferRefNumber", "status", "createdAt"]
+    },
+    "VisitorHit": {
+      "title": "VisitorHit",
+      "description": "Anonymous visitor traffic and marketing referrer event logged on app load",
+      "type": "object",
+      "properties": {
+        "timestamp": { "type": "string", "format": "date-time" },
+        "userAgent": { "type": "string", "maxLength": 400 },
+        "referrer": { "type": "string", "maxLength": 400 },
+        "country": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "url": { "type": "string", "maxLength": 600 },
+        "deviceType": { "type": "string", "enum": ["android", "ios", "desktop"] },
+        "interestSection": { "type": "string", "maxLength": 60 },
+        "audienceGender": { "type": "string", "enum": ["female", "male", "unspecified"] },
+        "visitorUid": { "type": "string", "maxLength": 128 },
+        "visitorName": { "type": "string", "maxLength": 100 },
+        "visitorEmail": { "type": "string", "maxLength": 200 }
+      },
+      "required": ["timestamp", "userAgent", "referrer", "country"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted list of platform administrator UIDs"
+    },
+    "/config/app": {
+      "schema": { "$ref": "#/entities/AppConfig" },
+      "description": "Publicly readable app configuration and announcements, writable only by admins"
+    },
+    "/problems/{problemId}": {
+      "schema": { "$ref": "#/entities/ChildProblemCMS" },
+      "description": "Owner-managed child behavior guides displayed across the app"
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Mother user accounts with subscription plan and status"
+    },
+    "/pairings/{code}": {
+      "schema": { "$ref": "#/entities/PairingInvite" },
+      "description": "Short invite codes connecting child devices to a verified parent account"
+    },
+    "/children/{childId}": {
+      "schema": { "$ref": "#/entities/ChildDevice" },
+      "description": "Real-time paired child device telemetry, SOS, and parent screen controls"
+    },
+    "/children/{childId}/commands/{commandId}": {
+      "schema": { "$ref": "#/entities/RemoteCommand" },
+      "description": "Remote parental control commands queued and dispatched via FCM and Firestore"
+    },
+    "/locations/{code}": {
+      "schema": { "$ref": "#/entities/ChildLocation" },
+      "description": "Real-time GPS location uploaded periodically by Child Monitor Android app"
+    },
+    "/users/{userId}/feedLogs/{logId}": {
+      "schema": { "$ref": "#/entities/FeedLog" },
+      "description": "Mother's persistent feeding and meal log entries"
+    },
+    "/users/{userId}/rewardTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/RewardTask" },
+      "description": "Mother's persistent family star reward board tasks"
+    },
+    "/users/{userId}/vaccines/{vaccineId}": {
+      "schema": { "$ref": "#/entities/VaccineRecord" },
+      "description": "Mother's persistent vaccine completion status"
+    },
+    "/subscription_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/SubscriptionRequest" },
+      "description": "Subscription transfer confirmations submitted from store"
+    },
+    "/visitors/{visitorId}": {
+      "schema": { "$ref": "#/entities/VisitorHit" },
+      "description": "Marketing and traffic visitor telemetry visible only to admins"
+    }
+  }
+}

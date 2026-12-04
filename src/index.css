@@ -1,0 +1,105 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html {
+    font-size: clamp(16px, 0.35vw + 15.5px, 17.5px);
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
+  }
+
+  body {
+    font-family: 'Cairo', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 1rem;
+    line-height: 1.72;
+    font-weight: 600;
+    letter-spacing: -0.004em;
+    font-feature-settings: "kern" 1, "liga" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+    background-color: #FAF8F5;
+    color: #1A1816;
+  }
+
+  h1, h2, h3, h4 {
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+
+  button, input, textarea, select {
+    font-family: inherit;
+  }
+}
+
+.telecom-orange {
+  color: #FF7900;
+}
+
+.telecom-orange-bg {
+  background-color: #FF7900;
+}
+
+.telecom-orange-border {
+  border-color: #FF7900;
+}
+
+/* Luxury Dark Orange ("أورنج فخم") Surface System */
+.orange-luxury-card {
+  background: linear-gradient(145deg, #351005 0%, #63200A 52%, #8F3010 100%);
+  border: 1px solid rgba(255, 121, 0, 0.48);
+  color: #FFFFFF;
+  letter-spacing: 0.006em;
+  box-shadow: 0 14px 32px -14px rgba(59, 18, 6, 0.58), inset 0 1px 0 rgba(255, 198, 140, 0.16);
+}
+
+.orange-luxury-card:hover {
+  border-color: rgba(255, 121, 0, 0.85);
+}
+
+.orange-luxury-subcard {
+  background: linear-gradient(155deg, rgba(40, 11, 3, 0.94) 0%, rgba(92, 28, 8, 0.92) 100%);
+  border: 1px solid rgba(255, 121, 0, 0.34);
+  color: #FFF7ED;
+  letter-spacing: 0.005em;
+}
+
+.orange-luxury-accent {
+  background: linear-gradient(135deg, #FF7900 0%, #EA580C 100%);
+  color: #FFFFFF;
+}
+
+.font-arabic {
+  font-family: 'Amiri', 'Cairo', Georgia, serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-shimmer {
+  animation: shimmer 1.8s infinite linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-shimmer,
+  .animate-spin,
+  .animate-pulse,
+  .animate-bounce {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">ماميز - حماية الطفل</string>
+    <string name="accessibility_service_description">يسمح لتطبيق ماميز بحظر التطبيقات التي اختارتها الأم وتنفيذ وقت النوم والمذاكرة لحماية الطفل.</string>
+</resources>

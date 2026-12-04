@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Child Monitor</string>
+    <string name="app_name_ar">حماية الطفل (Child Monitor)</string>
+    <string name="notification_channel_name">خدمة حماية وتتبع موقع الطفل</string>
+    <string name="notification_channel_desc">خدمة دائمة لرفع موقع الطفل كل 15 دقيقة إلى حساب الأم بأمان</string>
+    <string name="notification_title">حماية الأبناء نشطة</string>
+    <string name="notification_body">يتم تحديث موقع الهاتف كل 15 دقيقة لحماية الأبناء</string>
+    <string name="device_admin_label">حماية الأبناء (منع الحذف)</string>
+    <string name="device_admin_description">صلاحية أمان مسؤولة تمنع حذف التطبيق أو إيقاف الحماية إلا بإذن وموافقة الأم.</string>
+</resources>

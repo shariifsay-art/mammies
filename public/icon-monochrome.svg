@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Monochrome Silhouette for Android 13+ Themed Icons -->
+  <g transform="translate(256, 256) scale(0.85) translate(-256, -256)" fill="#FFFFFF">
+    <!-- Heart Shield Outer Ribbon -->
+    <path d="M 256,92 
+             C 320,52 418,88 418,188 
+             C 418,290 326,370 256,432 
+             C 186,370 94,290 94,188 
+             C 94,88 192,52 256,92 Z" 
+          fill="none" 
+          stroke="#FFFFFF" 
+          stroke-width="16" 
+          stroke-linecap="round"
+          stroke-linejoin="round" />
+
+    <!-- Mother Head -->
+    <circle cx="250" cy="188" r="26" fill="#FFFFFF" />
+
+    <!-- Mother Embracing Body -->
+    <path d="M 226,216 
+             C 200,230 178,266 178,310 
+             C 178,350 206,378 248,378 
+             C 278,378 304,360 324,332 
+             C 310,332 292,328 280,318 
+             C 258,300 248,272 244,242 
+             Z" 
+          fill="#FFFFFF" />
+
+    <!-- Baby Head -->
+    <circle cx="312" cy="270" r="20" fill="#FFFFFF" />
+
+    <!-- Baby Swaddle Body -->
+    <path d="M 296,286 
+             C 320,296 338,322 334,348 
+             C 326,366 302,374 278,370 
+             C 292,354 298,334 296,310 
+             Z" 
+          fill="#FFFFFF" />
+
+    <!-- Sparkle Stars -->
+    <g transform="translate(366, 138) scale(0.9)">
+      <path d="M 0,-14 L 3,-4 L 14,0 L 3,4 L 0,14 L -3,4 L -14,0 L -3,-4 Z" fill="#FFFFFF" />
+    </g>
+  </g>
+</svg>

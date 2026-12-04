@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="sapphireBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B192C" />
+      <stop offset="45%" stop-color="#1E3A8A" />
+      <stop offset="85%" stop-color="#1D4ED8" />
+      <stop offset="100%" stop-color="#2563EB" />
+    </linearGradient>
+    <radialGradient id="sapphireGlow" cx="35%" cy="25%" r="65%">
+      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#0B192C" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Rounded Squircle Base -->
+  <rect width="512" height="512" rx="108" fill="url(#sapphireBg)" />
+  <rect width="512" height="512" rx="108" fill="url(#sapphireGlow)" />
+
+  <!-- Minimal Pure White Line-Art Mother Embracing Baby Inside Heart & Botanical Leaves -->
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Heart Outer Botanical Contour -->
+    <path d="M 256,420 C 148,342 84,268 84,186 C 84,116 140,76 202,94 C 228,101 244,112 256,126 C 268,112 284,101 310,94 C 372,76 428,116 428,186 C 428,268 364,342 256,420 Z" stroke-width="11" />
+
+    <!-- Botanical Leaves Left & Right -->
+    <path d="M 88,224 C 98,194 114,174 138,162 C 136,188 122,208 92,220" stroke-width="8" />
+    <path d="M 424,176 C 414,142 400,118 386,98 C 384,126 394,148 418,166" stroke-width="8" />
+    <path d="M 412,232 C 394,204 374,186 350,178 C 362,204 382,222 408,230" stroke-width="8" />
+    <path d="M 384,302 C 372,276 358,258 340,250 C 344,274 358,292 378,300" stroke-width="8" />
+    <path d="M 334,368 C 358,366 378,358 394,342 C 368,342 350,348 336,362" stroke-width="8" />
+
+    <!-- Mother Silhouette Head & Flowing Hair -->
+    <path d="M 142,318 C 122,262 134,196 178,162 C 194,118 238,102 276,120 C 296,130 302,152 292,174 C 284,192 274,202 274,214 C 274,224 264,230 256,232 C 254,244 242,250 230,242 C 218,234 210,222 206,210" stroke-width="11" />
+    <path d="M 180,172 C 206,158 242,158 266,138" stroke-width="9" />
+    <path d="M 140,292 C 144,232 178,200 218,186 C 244,176 268,166 286,144" stroke-width="10" />
+
+    <!-- Mother Embracing Arm & Hand -->
+    <path d="M 176,264 C 202,262 216,288 228,326 C 234,344 242,356 254,362 C 284,352 320,322 342,292" stroke-width="11" />
+    <path d="M 224,386 C 276,374 326,342 350,308 C 362,292 356,274 342,282 C 334,286 330,296 326,306" stroke-width="10" />
+
+    <!-- Child Head & Embracing Arms -->
+    <circle cx="316" cy="232" r="36" stroke-width="11" />
+    <path d="M 294,264 C 278,274 264,282 252,276 C 244,272 240,262 248,256 C 256,252 264,260 272,266" stroke-width="10" />
+    <path d="M 272,300 C 276,320 272,340 264,356" stroke-width="10" />
+  </g>
+</svg>
