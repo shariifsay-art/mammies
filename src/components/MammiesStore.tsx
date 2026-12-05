@@ -37,7 +37,7 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
   theme = 'light',
   onBackToApp,
 }) => {
-  const { user, userProfile, appConfig } = useFirebase();
+  const { user, userProfile, appConfig, signInWithGoogle, authLoading } = useFirebase();
   const isAr = language === 'ar';
   const isDark = theme === 'dark';
   const BackIcon = isAr ? ArrowRight : ArrowLeft;
@@ -147,7 +147,7 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
     }
   };
 
-  const isAlreadyPro = userProfile?.plan === 'pro';
+  const isAlreadyPro = Boolean(userProfile?.plan && userProfile.plan !== 'free');
 
   return (
     <div
@@ -679,6 +679,24 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
               المبلغ: {currentPrice} ج.م
             </span>
           </div>
+
+          {!user && (
+            <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/50 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-bold text-blue-900 dark:text-blue-200">
+                {isAr
+                  ? 'لربط الباقة تلقائياً بحسابكِ ومتابعة طلبكِ: سجّلي الدخول بحساب Google قبل أو بعد الإرسال.'
+                  : 'Sign in with Google to link your subscription automatically.'}
+              </span>
+              <button
+                type="button"
+                onClick={() => signInWithGoogle()}
+                disabled={authLoading}
+                className="min-h-[34px] px-3.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-black text-xs cursor-pointer transition disabled:opacity-60"
+              >
+                {authLoading ? (isAr ? 'جارٍ الدخول...' : 'Wait...') : isAr ? 'دخول سريع بـ Google' : 'Sign in with Google'}
+              </button>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>

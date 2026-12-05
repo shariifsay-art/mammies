@@ -221,6 +221,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
   });
   const [passcodeInput, setPasscodeInput] = useState('');
   const [passcodeError, setPasscodeError] = useState<string | null>(null);
+  const [showPasscodeForm, setShowPasscodeForm] = useState(false);
 
   const handleUnlockWithPasscode = (e: React.FormEvent) => {
     e.preventDefault();
@@ -230,9 +231,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
         sessionStorage.setItem('mammies_owner_unlocked', 'true');
       } catch {}
       setIsOwnerUnlocked(true);
-      notify('تم تسجيل الدخول بنجاح كمالك التطبيق عبر الرمز المباشر!', 'success');
+      notify('تم تسجيل الدخول بنجاح!', 'success');
     } else {
-      setPasscodeError('رمز المرور غير صحيح. الرمز الافتراضي لمعاينة المالك هو: mammies2026');
+      setPasscodeError('رمز الدخول غير صحيح.');
     }
   };
 
@@ -435,11 +436,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
       (snap) => {
         const list: UserProfile[] = snap.docs.map((d) => {
           const data = d.data();
+          const rawPlan = String(data.plan || 'free');
+          const validPlan: UserProfile['plan'] =
+            rawPlan === 'pro_1' || rawPlan === 'pro_2' || rawPlan === 'pro_3' || rawPlan === 'pro'
+              ? rawPlan
+              : 'free';
           return {
             uid: String(data.uid || d.id),
             displayName: String(data.displayName || 'مستخدمة'),
             email: String(data.email || ''),
-            plan: data.plan === 'pro' ? 'pro' : 'free',
+            plan: validPlan,
             status: data.status === 'suspended' ? 'suspended' : 'active',
             role: data.role === 'admin' ? 'admin' : 'mom',
             babyName: data.babyName ? String(data.babyName) : undefined,
@@ -563,7 +569,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
         approvedAt: serverTimestamp(),
       });
 
-      const planToAssign = ['pro_1', 'pro_2', 'pro'].includes(reqItem.plan) ? reqItem.plan : 'pro_2';
+      const planToAssign = ['pro_1', 'pro_2', 'pro_3', 'pro'].includes(reqItem.plan) ? reqItem.plan : 'pro_2';
 
       if (reqItem.uid && reqItem.uid !== 'guest') {
         await updateDoc(doc(db, 'users', reqItem.uid), {
@@ -837,7 +843,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
     }
   };
 
-  const proUsersCount = usersList.filter((u) => u.plan === 'pro').length;
+  const proUsersCount = usersList.filter((u) => u.plan !== 'free').length;
   const estimatedRevenue = proUsersCount * appConfig.proMonthlyPriceEgp;
   const filteredUsers = usersList.filter(
     (u) =>
@@ -884,9 +890,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
             <Lock className="w-6 h-6" strokeWidth={2.35} />
           </div>
           <div>
-            <h3 className="text-lg font-black text-white">بوابة المالك وتنزيل الكود</h3>
+            <h3 className="text-lg font-black text-white">بوابة الإدارة</h3>
             <p className="text-xs sm:text-sm text-orange-100/95 mt-1.5 leading-relaxed font-semibold">
-              سجلي الدخول بحساب Google المعتمد، أو استخدمي رمز مرور المالك السريع (<code className="font-mono font-black text-[#FFBE7B]">mammies2026</code>) إذا حظر المتصفح نافذة Google داخل إطار المعاينة.
+              سجّل الدخول بحساب Google المعتمد للمشرف للوصول إلى لوحة إدارة التطبيق.
             </p>
           </div>
 
@@ -894,7 +900,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
             <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 text-rose-700 dark:text-rose-300 text-xs font-bold text-right space-y-1">
               <div>{authError}</div>
               <div className="text-[11px] text-stone-500 dark:text-stone-400 font-normal">
-                نصيحة: افتحي المعاينة في متصفحك مباشرة أو استخدمي رمز المرور السريع بالأسفل لتخطي حظر النوافذ.
+                نصيحة: افتح التطبيق في متصفح Chrome أو Safari مباشرة لإتمام تسجيل الدخول بنجاح.
               </div>
             </div>
           )}
@@ -907,68 +913,46 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
               className="w-full min-h-[46px] rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-bold text-xs transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
             >
               <ShieldCheck className="w-4 h-4" />
-              <span>{authLoading ? 'جارٍ تسجيل الدخول...' : 'دخول المالك عبر حساب Google'}</span>
+              <span>{authLoading ? 'جارٍ تسجيل الدخول...' : 'دخول الإدارة عبر حساب Google'}</span>
             </button>
-
-            <a
-              href={typeof window !== 'undefined' ? window.location.href : appUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full min-h-[42px] rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] hover:bg-stone-100 dark:hover:bg-[#1f1d1b] border border-stone-200 dark:border-[#2E2A27] text-stone-700 dark:text-stone-200 font-bold text-xs transition flex items-center justify-center gap-2"
-            >
-              <ExternalLink className="w-3.5 h-3.5" />
-              <span>فتح المعاينة في نافذة كاملة مستقلة</span>
-            </a>
           </div>
 
-          {/* Quick Owner Passcode for Preview Environments */}
-          <form onSubmit={handleUnlockWithPasscode} className="pt-4 border-t border-stone-200 dark:border-[#2E2A27] space-y-2 text-right">
-            <div className="flex items-center justify-between text-[11px] font-bold text-stone-700 dark:text-stone-300">
-              <span>الدخول برمز مرور المالك المباشر:</span>
-              <span className="font-mono text-[#0F766E] dark:text-teal-400">mammies2026</span>
-            </div>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={passcodeInput}
-                onChange={(e) => setPasscodeInput(e.target.value)}
-                placeholder="اكتبي mammies2026"
-                className="min-h-[42px] px-3.5 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] text-xs flex-1 text-center font-mono"
-              />
+          {/* Collapsible Restricted Admin Passcode Form (No secret hints exposed) */}
+          <div className="pt-3 border-t border-white/15">
+            {!showPasscodeForm ? (
               <button
-                type="submit"
-                className="min-h-[42px] px-5 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-white text-white dark:text-stone-900 text-xs font-bold cursor-pointer transition shrink-0"
+                type="button"
+                onClick={() => setShowPasscodeForm(true)}
+                className="text-[11px] font-bold text-orange-200/80 hover:text-white underline cursor-pointer"
               >
-                دخول فوري
+                دخول المشرف بالرمز السري
               </button>
-            </div>
-            {passcodeError && (
-              <p className="text-[11px] text-rose-600 dark:text-rose-400 font-bold">{passcodeError}</p>
+            ) : (
+              <form onSubmit={handleUnlockWithPasscode} className="space-y-2 text-right">
+                <label className="block text-[11px] font-bold text-orange-100">
+                  الرمز السري للإدارة:
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="password"
+                    value={passcodeInput}
+                    onChange={(e) => setPasscodeInput(e.target.value)}
+                    placeholder="أدخل الرمز السري"
+                    autoComplete="current-password"
+                    className="min-h-[42px] px-3.5 rounded-xl bg-white dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] text-stone-900 dark:text-white text-xs flex-1 text-center font-mono"
+                  />
+                  <button
+                    type="submit"
+                    className="min-h-[42px] px-5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold cursor-pointer transition shrink-0"
+                  >
+                    دخول
+                  </button>
+                </div>
+                {passcodeError && (
+                  <p className="text-[11px] text-rose-200 font-bold">{passcodeError}</p>
+                )}
+              </form>
             )}
-          </form>
-
-          {/* Instant ZIP Download Button */}
-          <div className="pt-4 border-t border-stone-200 dark:border-[#2E2A27]">
-            <button
-              type="button"
-              onClick={handleDownloadFullSource}
-              disabled={isDownloadingSource}
-              className="w-full min-h-[46px] rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white font-black text-xs transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 shadow-sm"
-            >
-              {isDownloadingSource ? (
-                <RefreshCw className="w-4 h-4 animate-spin" />
-              ) : (
-                <Download className="w-4 h-4" />
-              )}
-              <span>
-                {isDownloadingSource
-                  ? 'جارٍ تجهيز ملف ZIP للكود...'
-                  : 'تنزيل الكود الكامل الآن مباشرة (ZIP)'}
-              </span>
-            </button>
-            <p className="text-[10px] text-stone-500 dark:text-stone-400 mt-1.5">
-              يشمل تطبيق الأم PWA + مشروع أندرويد الطفل Kotlin Jetpack Compose كاملاً
-            </p>
           </div>
         </div>
       ) : (
@@ -2195,7 +2179,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
                     <div>
                       <div className="flex flex-wrap items-center gap-2 text-sm font-black text-stone-900 dark:text-stone-100">
                         <span>{u.displayName}</span>
-                        {u.plan === 'pro' && (
+                        {u.plan !== 'free' && (
                           <>
                             <span aria-hidden="true" className="text-stone-400">·</span>
                             <span className="text-[#EA580C] dark:text-[#FF9E44] text-xs font-black">PRO</span>
@@ -2225,12 +2209,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
                           type="button"
                           onClick={() => handleToggleUserPlan(u)}
                           className={`min-h-[36px] px-3 rounded-lg text-xs font-bold cursor-pointer transition ${
-                            u.plan === 'pro'
+                            u.plan !== 'free'
                               ? 'bg-stone-200 dark:bg-[#24211F] text-stone-700 dark:text-stone-200'
                               : 'bg-[#0F766E] hover:bg-teal-800 text-white'
                           }`}
                         >
-                          {u.plan === 'pro' ? 'إرجاع للمجانية' : 'تفعيل باقة Pro'}
+                          {u.plan !== 'free' ? 'إرجاع للمجانية' : 'تفعيل باقة Pro'}
                         </button>
                         <button
                           type="button"

@@ -1,8 +1,10 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
   User,
+  getRedirectResult,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
 } from 'firebase/auth';
 import {
@@ -14,6 +16,30 @@ import {
 } from 'firebase/firestore';
 import { auth, db, googleProvider, handleFirestoreError, OperationType } from '../firebase';
 import { computeTrialStatus, computeMaxAllowedDevices } from '../utils/subscriptionRules';
+
+export function detectInAppBrowser(uaInput?: string): boolean {
+  if (typeof navigator === 'undefined' && !uaInput) return false;
+  const ua = uaInput ?? navigator.userAgent ?? '';
+  return /FBAN|FBAV|FB_IAB|FBIOS|FB4A|Instagram|Musical_ly|BytedanceWebview|TikTok|MessengerForiOS|Line\/|Snapchat/i.test(
+    ua
+  );
+}
+
+export function isAndroidBrowser(uaInput?: string): boolean {
+  if (typeof navigator === 'undefined' && !uaInput) return false;
+  const ua = uaInput ?? navigator.userAgent ?? '';
+  return /Android/i.test(ua);
+}
+
+export function buildChromeIntentUrl(targetUrl?: string): string {
+  try {
+    const raw = targetUrl || (typeof window !== 'undefined' ? window.location.href : 'https://mammies-4iq7.vercel.app');
+    const parsed = new URL(raw);
+    return `intent://${parsed.host}${parsed.pathname}${parsed.search}${parsed.hash}#Intent;scheme=https;package=com.android.chrome;end`;
+  } catch {
+    return 'intent://mammies-4iq7.vercel.app/#Intent;scheme=https;package=com.android.chrome;end';
+  }
+}
 
 export const OWNER_EMAIL = 'shariifsay@gmail.com';
 
@@ -98,6 +124,8 @@ interface FirebaseContextValue {
   maxAllowedDevices: number;
   isTrialExpired: boolean;
   trialRemainingHours: number;
+  isInAppBrowser: boolean;
+  isAndroid: boolean;
   authLoading: boolean;
   authError: string | null;
   clearAuthError: () => void;
@@ -115,6 +143,8 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [appConfig, setAppConfig] = useState<AppConfig>(DEFAULT_APP_CONFIG);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [isInAppBrowser] = useState(() => detectInAppBrowser());
+  const [isAndroid] = useState(() => isAndroidBrowser());
 
   const isBootstrappedOwner =
     Boolean(user?.emailVerified && user?.email?.toLowerCase() === OWNER_EMAIL);
@@ -346,7 +376,26 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
   }, []);
 
+  // Complete redirect flow if returning from mobile Chrome/Safari redirect login
+  useEffect(() => {
+    getRedirectResult(auth).catch((err: unknown) => {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.includes('unauthorized-domain')) {
+        setAuthError('نطاق هذا الموقع غير مضاف في نطاقات تسجيل الدخول المصرح بها في Firebase.');
+      } else if (msg && !msg.includes('popup-closed-by-user')) {
+        console.warn('Redirect sign-in notice:', msg);
+      }
+    });
+  }, []);
+
   const signInWithGoogle = async (): Promise<User | null> => {
+    if (isInAppBrowser) {
+      setAuthError(
+        'متصفح فيسبوك أو تيك توك الداخلي يمنع نافذة تسجيل دخول Google. اضغطي على زر "فتح في متصفح Chrome" بالأعلى أو القائمة ⋮ ← فتح في المتصفح لإتمام الدخول في ثانية.'
+      );
+      return null;
+    }
+
     setAuthLoading(true);
     setAuthError(null);
     try {
@@ -354,10 +403,27 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       return res.user;
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
+      const isTopLevelWindow = typeof window !== 'undefined' && window.self === window.top;
+      if (
+        isTopLevelWindow &&
+        (msg.includes('popup-blocked') || msg.includes('operation-not-supported-in-this-environment'))
+      ) {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return null;
+        } catch (redirectErr) {
+          console.error('Redirect fallback error:', redirectErr);
+        }
+      }
+
       if (msg.includes('popup-closed-by-user')) {
         setAuthError('تم إغلاق نافذة تسجيل الدخول قبل الإتمام.');
+      } else if (msg.includes('disallowed_useragent')) {
+        setAuthError(
+          'يرجى فتح الموقع في متصفح Chrome أو Safari (من القائمة ⋮ بالأعلى) لإتمام تسجيل الدخول بحساب Google.'
+        );
       } else if (msg.includes('popup-blocked')) {
-        setAuthError('حظر المتصفح نافذة تسجيل الدخول المنبثقة. يرجى السماح بها والمحاولة مجدداً.');
+        setAuthError('حظر المتصفح نافذة تسجيل الدخول المنبثقة. يرجى السماح بها أو الفتح في Chrome.');
       } else if (msg.includes('unauthorized-domain')) {
         setAuthError('نطاق هذا الموقع غير مضاف بعد في نطاقات تسجيل الدخول المصرح بها في Firebase.');
       } else {
@@ -411,6 +477,8 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         maxAllowedDevices,
         isTrialExpired,
         trialRemainingHours,
+        isInAppBrowser,
+        isAndroid,
         authLoading,
         authError,
         clearAuthError: () => setAuthError(null),

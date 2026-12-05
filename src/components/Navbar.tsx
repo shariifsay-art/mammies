@@ -235,11 +235,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               onClick={() => signInWithGoogle()}
               disabled={authLoading}
-              title={isAr ? 'تسجيل الدخول بحساب Google' : 'Sign in with Google'}
-              className="min-h-[40px] px-2.5 sm:px-3 rounded-xl orange-luxury-card text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap disabled:opacity-60"
+              title={isAr ? 'تسجيل الدخول وتفعيل التجربة المجانية 24 ساعة' : 'Sign in for 24h Free Trial'}
+              className="min-h-[40px] px-2.5 sm:px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap disabled:opacity-60 shadow-xs"
             >
-              <LogIn className="w-4 h-4 text-[#FF7900] shrink-0" strokeWidth={2.25} />
-              <span>{isAr ? 'دخول' : 'Sign In'}</span>
+              <LogIn className="w-4 h-4 text-white shrink-0" strokeWidth={2.25} />
+              <span>{authLoading ? (isAr ? 'دخول...' : 'Wait...') : isAr ? 'دخول مجاني' : 'Free Trial'}</span>
             </button>
           ) : (
             <div className="relative">
@@ -256,7 +256,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span className="hidden sm:inline max-w-[90px] truncate">
                   {userProfile?.displayName?.split(' ')[0] || (isAr ? 'حسابي' : 'Account')}
                 </span>
-                {(userProfile?.plan === 'pro' || isAdmin) && (
+                {( (userProfile?.plan && userProfile.plan !== 'free') || isAdmin) && (
                   <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" strokeWidth={2.25} />
                 )}
               </button>
@@ -273,13 +273,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                         ? isAr
                           ? 'مالك التطبيق (Super Admin)'
                           : 'Owner (Super Admin)'
-                        : userProfile?.plan === 'pro'
+                        : userProfile?.plan && userProfile.plan !== 'free'
                         ? isAr
                           ? 'باقة Pro المفعلة'
                           : 'Pro Plan Active'
                         : isAr
-                        ? 'الباقة المجانية'
-                        : 'Free Plan'}
+                        ? 'تجربة مجانية 24 ساعة'
+                        : 'Free 24h Trial'}
                     </div>
                   </div>
 

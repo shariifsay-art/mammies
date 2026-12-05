@@ -18,6 +18,9 @@ import {
   BookOpen,
   Baby,
   Download,
+  ExternalLink,
+  Copy,
+  Check,
 } from 'lucide-react';
 import { db } from './firebase';
 import { usePWAInstall } from './hooks/usePWAInstall';
@@ -27,7 +30,7 @@ import { BottomNavBar, AppTab } from './components/BottomNavBar';
 import { HomeHub } from './components/HomeHub';
 import { Footer } from './components/Footer';
 import { Language, Theme, TRANSLATIONS } from './utils/translations';
-import { FirebaseProvider, useFirebase } from './contexts/FirebaseContext';
+import { FirebaseProvider, useFirebase, buildChromeIntentUrl } from './contexts/FirebaseContext';
 import type { ConsultantType } from './components/AIChatModal';
 import { CustomerSupportWidget } from './components/CustomerSupportWidget';
 import { DisclaimerModal } from './components/DisclaimerModal';
@@ -119,7 +122,7 @@ function getInitialTabFromUrl(): { tab: AppTab; admin: boolean } {
 }
 
 function AppContent() {
-  const { user, appConfig, isAdmin, authError, clearAuthError } = useFirebase();
+  const { user, appConfig, isAdmin, isInAppBrowser, isAndroid, authError, clearAuthError } = useFirebase();
   const { isInstallable, isInstalled, deviceInfo, install } = usePWAInstall();
   const isOnline = useOnlineStatus();
 
@@ -156,6 +159,8 @@ function AppContent() {
   const [isPwaDiagOpen, setIsPwaDiagOpen] = useState(false);
   const [hasSosAlert, setHasSosAlert] = useState(false);
   const [appUrl, setAppUrl] = useState('');
+  const [inAppBannerDismissed, setInAppBannerDismissed] = useState(false);
+  const [copiedWebUrl, setCopiedWebUrl] = useState(false);
 
   useEffect(() => {
     try {
@@ -307,16 +312,72 @@ function AppContent() {
         onOpenPwaDiagnostics={isAdmin ? () => setIsPwaDiagOpen(true) : undefined}
       />
 
+      {/* Social In-App Browser Guidance Banner (Fixes Facebook / TikTok / Instagram WebView blocking Google Sign-In) */}
+      {isInAppBrowser && !user && !inAppBannerDismissed && (
+        <div className="bg-amber-950 text-amber-50 px-4 py-3 text-xs border-b border-amber-500/40 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-start sm:items-center gap-2 max-w-3xl">
+            <AlertCircle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5 sm:mt-0" />
+            <span className="font-bold leading-relaxed">
+              {isAr
+                ? 'لبدء التجربة المجانية 24 ساعة وتسجيل الدخول بحساب Google بدون حظر فيسبوك أو تيك توك، افتح الموقع في متصفح Chrome أو Safari (اضغط ⋮ بالأعلى ← فتح في المتصفح).'
+                : 'To start your 24h free trial with Google Sign-In, please open this link in Chrome or Safari (tap ⋮ above → Open in browser).'}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {isAndroid && (
+              <a
+                href={buildChromeIntentUrl(appUrl)}
+                className="min-h-[34px] px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs inline-flex items-center gap-1.5 transition shadow-xs"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>{isAr ? 'فتح في Chrome الآن' : 'Open in Chrome'}</span>
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard?.writeText(appUrl || window.location.href);
+                setCopiedWebUrl(true);
+                setTimeout(() => setCopiedWebUrl(false), 2200);
+              }}
+              className="min-h-[34px] px-3 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold text-xs inline-flex items-center gap-1.5 transition cursor-pointer"
+            >
+              {copiedWebUrl ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copiedWebUrl ? (isAr ? 'تم النسخ' : 'Copied') : isAr ? 'نسخ الرابط' : 'Copy Link'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setInAppBannerDismissed(true)}
+              aria-label="إغلاق"
+              className="cursor-pointer p-1 text-amber-200 hover:text-white"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Auth Error Banner */}
       {authError && (
-        <div className="bg-rose-700 text-white px-4 py-2.5 text-xs font-bold flex items-center justify-between gap-2">
+        <div className="bg-rose-700 text-white px-4 py-2.5 text-xs font-bold flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{authError}</span>
           </div>
-          <button type="button" onClick={clearAuthError} aria-label="إغلاق" className="cursor-pointer p-1">
-            <X className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            {isInAppBrowser && isAndroid && (
+              <a
+                href={buildChromeIntentUrl(appUrl)}
+                className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs inline-flex items-center gap-1"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>فتح في Chrome</span>
+              </a>
+            )}
+            <button type="button" onClick={clearAuthError} aria-label="إغلاق" className="cursor-pointer p-1">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       )}
 

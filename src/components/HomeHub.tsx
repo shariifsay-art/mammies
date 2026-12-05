@@ -257,11 +257,29 @@ export const HomeHub: React.FC<HomeHubProps> = ({
             <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
               <button
                 type="button"
-                onClick={() => onSelectTab('radar')}
-                className="min-h-[46px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-black transition flex items-center gap-2 cursor-pointer shadow-md"
+                disabled={authLoading}
+                onClick={async () => {
+                  if (!user) {
+                    const signedIn = await signInWithGoogle();
+                    if (signedIn) {
+                      onSelectTab('radar');
+                    }
+                    return;
+                  }
+                  onSelectTab('radar');
+                }}
+                className="min-h-[46px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-black transition flex items-center gap-2 cursor-pointer shadow-md disabled:opacity-60"
               >
                 <Sparkles className="w-4 h-4 shrink-0" strokeWidth={2.25} />
-                <span>{isAr ? 'جرّبي مجاناً 24 ساعة الآن' : 'Start 24h Free Trial'}</span>
+                <span>
+                  {authLoading
+                    ? isAr
+                      ? 'جارٍ تفعيل التجربة...'
+                      : 'Activating Trial...'
+                    : isAr
+                    ? 'جرّبي مجاناً 24 ساعة الآن'
+                    : 'Start 24h Free Trial'}
+                </span>
               </button>
 
               {!isInstalled && (

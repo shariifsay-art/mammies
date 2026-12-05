@@ -75,6 +75,7 @@ service cloud.firestore {
           'proMonthlyPriceEgp',
           'plan1DevicePriceEgp',
           'plan2DevicesPriceEgp',
+          'plan3DevicesPriceEgp',
           'freeTrialHours',
           'proPlanEnabled',
           'maintenanceMode',
@@ -102,6 +103,7 @@ service cloud.firestore {
         && data.proMonthlyPriceEgp is number && data.proMonthlyPriceEgp >= 0 && data.proMonthlyPriceEgp <= 10000
         && (!('plan1DevicePriceEgp' in data) || (data.plan1DevicePriceEgp is number && data.plan1DevicePriceEgp >= 0 && data.plan1DevicePriceEgp <= 10000))
         && (!('plan2DevicesPriceEgp' in data) || (data.plan2DevicesPriceEgp is number && data.plan2DevicesPriceEgp >= 0 && data.plan2DevicesPriceEgp <= 10000))
+        && (!('plan3DevicesPriceEgp' in data) || (data.plan3DevicesPriceEgp is number && data.plan3DevicesPriceEgp >= 0 && data.plan3DevicesPriceEgp <= 10000))
         && (!('freeTrialHours' in data) || (data.freeTrialHours is int && data.freeTrialHours >= 1 && data.freeTrialHours <= 168))
         && data.proPlanEnabled is bool
         && data.maintenanceMode is bool
@@ -165,7 +167,7 @@ service cloud.firestore {
         && isValidId(data.uid)
         && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
-        && data.plan in ['free', 'pro', 'pro_1', 'pro_2']
+        && data.plan in ['free', 'pro', 'pro_1', 'pro_2', 'pro_3']
         && data.status in ['active', 'suspended']
         && data.role in ['mom', 'admin']
         && (!('babyName' in data) || (data.babyName is string && data.babyName.size() <= 60))
@@ -300,7 +302,7 @@ service cloud.firestore {
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
         && data.phone is string && data.phone.size() <= 60
-        && data.plan in ['free', 'monthly', 'yearly', 'pro', 'single', 'double', 'pro_1', 'pro_2']
+        && data.plan in ['free', 'monthly', 'yearly', 'pro', 'single', 'double', 'pro_1', 'pro_2', 'pro_3']
         && data.planTitle is string && data.planTitle.size() <= 100
         && data.amountEgp is number && data.amountEgp >= 0 && data.amountEgp <= 100000
         && data.transferRefNumber is string && data.transferRefNumber.size() <= 120

@@ -1036,23 +1036,23 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({ appUrl, on
 
       {/* Auth Gate / 24h Free Trial Banner */}
       {!user ? (
-        <div className="mb-6 p-4 sm:p-5 rounded-2xl bg-[#F3EFE8] dark:bg-[#1B1917] border border-emerald-500/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="mb-6 p-4 sm:p-5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/35 border-2 border-emerald-500/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
           <div className="space-y-1">
-            <div className="text-xs font-black text-emerald-700 dark:text-emerald-300">
-              🎁 ابدئي التجربة المجانية 24 ساعة لربط هاتف طفلكِ الآن (معاينة توضيحية بالأسفل)
+            <div className="text-xs sm:text-sm font-black text-emerald-800 dark:text-emerald-200">
+              🎁 وضع المعاينة التوضيحية — اضغطي لتفعيل حسابكِ وتجربتكِ المجانية (24 ساعة) الآن
             </div>
             <p className="text-xs text-stone-700 dark:text-stone-300 leading-relaxed">
-              سجّلي الدخول بحساب Google في ثوانٍ لتحصلي فوراً على 24 ساعة مجانية كاملة لربط هاتف طفلكِ ومتابعة الموقع والبطارية وقفل الشاشة بدون بطاقة بنكية.
+              الشاشة بالأسفل مثال توضيحي فقط. سجّلي الدخول بحساب Google في ثوانٍ لتفعيل الـ 24 ساعة مجاناً واستلام كود الربط السحابي الحقيقي لهاتف طفلكِ بدون فيزا.
             </p>
           </div>
           <button
             type="button"
             onClick={() => signInWithGoogle()}
             disabled={authLoading}
-            className="min-h-[42px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition flex items-center gap-2 cursor-pointer shrink-0 disabled:opacity-60 shadow-sm"
+            className="min-h-[44px] px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-black transition flex items-center gap-2 cursor-pointer shrink-0 disabled:opacity-60 shadow-md"
           >
             <LogIn className="w-4 h-4" />
-            <span>{authLoading ? 'جارِ الدخول...' : 'ابدئي الـ 24 ساعة مجاناً بـ Google'}</span>
+            <span>{authLoading ? 'جارِ الدخول...' : 'تفعيل الـ 24 ساعة مجاناً بـ Google'}</span>
           </button>
         </div>
       ) : (
