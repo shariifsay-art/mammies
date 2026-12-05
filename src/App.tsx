@@ -39,6 +39,7 @@ import {
   initRetargetingPixels,
   logVisitorHit,
   trackSectionInterest,
+  trackAppEvent,
 } from './utils/visitorTracking';
 
 const ChildPhonePairing = React.lazy(() =>
@@ -161,6 +162,13 @@ function AppContent() {
   const [appUrl, setAppUrl] = useState('');
   const [inAppBannerDismissed, setInAppBannerDismissed] = useState(false);
   const [copiedWebUrl, setCopiedWebUrl] = useState(false);
+  const [swUpdateAvailable, setSwUpdateAvailable] = useState(false);
+
+  useEffect(() => {
+    const onSwUpdate = () => setSwUpdateAvailable(true);
+    window.addEventListener('mammies:sw-update', onSwUpdate);
+    return () => window.removeEventListener('mammies:sw-update', onSwUpdate);
+  }, []);
 
   useEffect(() => {
     try {
@@ -190,12 +198,13 @@ function AppContent() {
       }
     }
 
-    // Record visitor hit once per browser session for marketing & audience analytics
+    // Record visitor hit and app_open funnel event once per browser session
     try {
       const hasLogged = sessionStorage.getItem('mammies_visit_logged');
       if (!hasLogged) {
         sessionStorage.setItem('mammies_visit_logged', 'true');
         logVisitorHit({ interestSection: initialRoute.tab });
+        void trackAppEvent('app_open', initialRoute.tab);
       }
     } catch {}
   }, []);
@@ -251,10 +260,22 @@ function AppContent() {
     });
   };
 
+  const recordFirstFeatureClick = (featureName: string) => {
+    try {
+      if (!sessionStorage.getItem('mammies_first_feature_clicked')) {
+        sessionStorage.setItem('mammies_first_feature_clicked', featureName);
+        void trackAppEvent('first_feature_click', featureName, user);
+      }
+    } catch {}
+  };
+
   const handleSelectTab = (tab: AppTab) => {
     setIsAdminView(false);
     setActiveTab(tab);
     trackSectionInterest(tab);
+    if (tab !== 'home') {
+      recordFirstFeatureClick(tab);
+    }
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -265,6 +286,7 @@ function AppContent() {
     setChatInitialMessage(msg);
     setIsAdminView(false);
     setActiveTab('clinic');
+    recordFirstFeatureClick('clinic');
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -294,6 +316,27 @@ function AppContent() {
         <div className="bg-amber-700 text-white px-4 py-2 text-xs font-bold flex items-center justify-center gap-2 sticky top-0 z-50">
           <WifiOff className="w-4 h-4 shrink-0" />
           <span>{t.offlineBanner}</span>
+        </div>
+      )}
+
+      {/* Manual Service Worker Update Banner */}
+      {swUpdateAvailable && (
+        <div className="bg-[#1D4ED8] text-white px-4 py-2.5 text-xs font-bold flex items-center justify-center gap-3 sticky top-0 z-50 shadow-md">
+          <span>{isAr ? 'يوجد تحديث جديد للتطبيق' : 'A new update is available'}</span>
+          <button
+            type="button"
+            onClick={() => {
+              setSwUpdateAvailable(false);
+              if (typeof window !== 'undefined' && typeof window.__mammiesApplySwUpdate === 'function') {
+                void window.__mammiesApplySwUpdate();
+              } else if (typeof window !== 'undefined') {
+                window.location.reload();
+              }
+            }}
+            className="px-3.5 py-1 rounded-lg bg-white text-[#1D4ED8] font-black text-xs hover:bg-blue-50 transition cursor-pointer"
+          >
+            {isAr ? 'تحديث' : 'Update'}
+          </button>
         </div>
       )}
 

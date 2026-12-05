@@ -3,14 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <title>mamiz — رعاية الأم والأسرة في مكان واحد</title>
-    <meta name="description" content="mamiz تطبيق ويب لمتابعة الرضيع والحمل، أدوات التربية للأبناء، أمان الأسرة ومشاركة الموقع بعد الربط، واستشارات مساعدة ذكية مباشرة من المتصفح." />
+    <title>ماميز (Mammies) — رعاية الأم والأسرة في مكان واحد</title>
+    <meta name="description" content="تطبيق ماميز (Mammies) لمتابعة الرضيع والحمل، أدوات التربية للأبناء، رعاية الأسرة، واستشارات مساعدة ذكية مباشرة من المتصفح." />
     <meta name="theme-color" content="#C2410C" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="mamiz" />
-    <meta name="application-name" content="mamiz" />
+    <meta name="apple-mobile-web-app-title" content="ماميز" />
+    <meta name="application-name" content="ماميز" />
     <meta name="msapplication-TileColor" content="#C2410C" />
     <meta name="msapplication-TileImage" content="/pwa-192x192.png" />
 
@@ -25,8 +25,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
-    <meta property="og:title" content="mamiz — رعاية الأم والأسرة في مكان واحد" />
-    <meta property="og:description" content="متابعة الرضيع والحمل، أدوات التربية للأبناء، أمان الأسرة ومشاركة الموقع بعد الربط، واستشارات مساعدة ذكية مباشرة من المتصفح." />
+    <meta property="og:title" content="ماميز (Mammies) — رعاية الأم والأسرة في مكان واحد" />
+    <meta property="og:description" content="متابعة الرضيع والحمل، أدوات التربية للأبناء، واستشارات مساعدة ذكية مباشرة من المتصفح." />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="/pwa-512x512.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -35,11 +35,23 @@
   <body class="bg-[#FAF8F5] dark:bg-[#12100F] text-stone-900 dark:text-stone-100 antialiased selection:bg-[#EA580C] selection:text-white min-h-screen">
     <div id="root">
       <div style="min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #FAF8F5; color: #1C1917; font-family: 'Cairo', system-ui, -apple-system, sans-serif; text-align: center; padding: 24px; box-sizing: border-box;">
-        <img src="/pwa-192x192.png" alt="mamiz" style="width: 80px; height: 80px; border-radius: 22px; object-fit: cover; margin-bottom: 18px; box-shadow: 0 12px 30px -8px rgba(194, 65, 12, 0.45); border: 2px solid rgba(255, 121, 0, 0.35);" />
+        <img src="/pwa-192x192.png" alt="ماميز (Mammies)" style="width: 80px; height: 80px; border-radius: 22px; object-fit: cover; margin-bottom: 18px; box-shadow: 0 12px 30px -8px rgba(194, 65, 12, 0.45); border: 2px solid rgba(255, 121, 0, 0.35);" />
         <h1 style="font-size: 20px; font-weight: 900; margin: 0 0 14px 0; color: #7C2D12;">
-          تطبيق mamiz
+          ماميز (Mammies)
         </h1>
         <div style="width: 32px; height: 32px; border: 3px solid rgba(234, 88, 12, 0.22); border-top-color: #EA580C; border-radius: 50%; animation: mammies-spin 0.75s linear infinite;"></div>
+        <div id="boot-fallback" style="display: none; margin-top: 22px; max-width: 320px; padding: 16px; border-radius: 16px; background: #FFF7ED; border: 1px solid #FED7AA; color: #7C2D12;">
+          <p style="font-size: 13px; font-weight: 700; margin: 0 0 12px 0; line-height: 1.7;">
+            إذا لم يفتح التطبيق، افتحي الرابط في Chrome أو Safari
+          </p>
+          <button
+            type="button"
+            id="boot-copy-link-btn"
+            style="padding: 10px 18px; border-radius: 12px; border: none; background: #C2410C; color: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;"
+          >
+            نسخ الرابط
+          </button>
+        </div>
         <style>
           @keyframes mammies-spin {
             to { transform: rotate(360deg); }
@@ -47,6 +59,40 @@
         </style>
       </div>
     </div>
+    <script>
+      (function () {
+        var timer = setTimeout(function () {
+          var fallback = document.getElementById('boot-fallback');
+          if (fallback) {
+            fallback.style.display = 'block';
+          }
+        }, 8000);
+
+        document.addEventListener('click', function (e) {
+          var target = e.target;
+          if (!target || target.id !== 'boot-copy-link-btn') return;
+          var url = window.location.href;
+          var done = function () {
+            target.textContent = 'تم نسخ الرابط ✓';
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(done).catch(done);
+          } else {
+            var input = document.createElement('input');
+            input.value = url;
+            document.body.appendChild(input);
+            input.select();
+            try { document.execCommand('copy'); } catch (err) {}
+            document.body.removeChild(input);
+            done();
+          }
+        });
+
+        window.addEventListener('mammies:mounted', function () {
+          clearTimeout(timer);
+        });
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

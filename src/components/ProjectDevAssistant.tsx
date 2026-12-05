@@ -29,7 +29,7 @@ interface ProjectDevAssistantProps {
 
 const STARTER_PROMPTS = [
   'فحص سبب عدم ظهور التحديثات الجديدة في نسخة الموبايل PWA',
-  'اشرح لي أسهل خطوات استضافة تطبيق mamiz مجاناً من الموبايل',
+  'اشرح لي أسهل خطوات استضافة تطبيق ماميز (Mammies) مجاناً من الموبايل',
   'صياغة طلب تعديل جديد للرادار أو الصفحة الرئيسية لنسخه ولصقه',
   'كيف أرفع عدد المشتركين وأربط إعلانات Meta وTikTok في التطبيق؟',
 ];
@@ -46,8 +46,8 @@ export const ProjectDevAssistant: React.FC<ProjectDevAssistantProps> = ({
       id: 'welcome-dev',
       role: 'model',
       text:
-        'أهلاً بك في مساعد تطوير وصيانة مشروع mamiz 🛠️\n\n' +
-        'أنا مخصص حصرياً لسياق تطبيق mamiz (الأكواد، إعدادات Firebase، الـ PWA والكاش، الاستضافة المجانية، وحل الأعطال).\n\n' +
+        'أهلاً بك في مساعد تطوير وصيانة مشروع ماميز (Mammies) 🛠️\n\n' +
+        'أنا مخصص حصرياً لسياق تطبيق ماميز (Mammies) (الأكواد، إعدادات Firebase، الـ PWA والكاش، الاستضافة المجانية، وحل الأعطال).\n\n' +
         'ملاحظة مهمة: أنا أقرأ حالة التطبيق الحالية وأجهز لك الحلول أو مواصفات التعديل بدقة، وعندما تريد تنفيذ تعديل فعلي في ملفات الكود اضغط زر «نسخ ملخص التعديل» أسفل الرد وأرسله في محادثة التطوير الرئيسية.',
       timestamp: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
     },
@@ -90,60 +90,14 @@ export const ProjectDevAssistant: React.FC<ProjectDevAssistantProps> = ({
     }, 60);
   };
 
-  const generateLocalDevReply = (question: string): string => {
-    const q = question.toLowerCase();
-    const isUpdateQ = /تحديث|كاش|cache|pwa|موبايل|نسخه|نسخة/.test(q);
-    const isHostQ = /استضاف|vercel|نشر|github|رابط|دومين|تحديث/.test(q);
-    const isAdsQ = /اعلان|إعلان|زوار|مشترك|pixel|meta|tiktok|تسويق/.test(q);
-    const isRadarQ = /رادار|طفل|تتبع|gps|شاش|بطاري|sos|قفل/.test(q);
-    const isStoreQ = /دفع|اشتراك|باقة|واتس|محفظ|فودافون|انستاباي|فوري/.test(q);
-
-    let analysis = '';
-    if (isUpdateQ) {
-      analysis =
-        `🔍 **تحليل تحديثات الـ PWA والكاش:**\n` +
-        `• الوضع الحالي: ${liveSnapshot.isStandalonePwa ? 'التطبيق مثبت PWA' : 'متصفح عادي'} · سجلات PWA: ${liveSnapshot.pwaLogsCount}.\n` +
-        `• عند إجراء أي تعديل في AI Studio، اضغط على زر «رفع الملفات الآن» في صندوق GitHub بأعلى لوحة المالك لتحديث نسخة Vercel تلقائياً خلال 15 ثانية.\n` +
-        `• لإجبار هاتف قديم على جلب آخر نسخة فوراً، استخدم تبويب «أدوات الكاش والتشخيص» أسفل التطبيق واضغط مسح الكاش وإعادة التحميل.`;
-    } else if (isHostQ) {
-      analysis =
-        `🚀 **مزامنة Vercel و GitHub والروابط:**\n` +
-        `• أي تعديل جديد يتم هنا يُحدّث نسخة AI Studio فوراً، ولتحديث رابط Vercel الرسمي اضغط «رفع الملفات الآن» في صندوق GitHub بلوحة المالك.\n` +
-        `• تأكد من إضافة رابط Vercel الدائم في Firebase ← Authentication ← Settings ← Authorized domains حتى يعمل تسجيل الدخول بجوجل بلا مشاكل.`;
-    } else if (isAdsQ) {
-      analysis =
-        `📣 **زيادة المشتركين وتتبع الإعلانات:**\n` +
-        `• الزوار المسجلون حالياً: ${liveSnapshot.visitorsCount} | المشتركون: ${liveSnapshot.usersCount}.\n` +
-        `• حالة Pixel: ${liveSnapshot.metaPixelConfigured || liveSnapshot.tiktokPixelConfigured ? 'مفعّل' : 'غير مضاف بعد — يمكنك لصق Meta Pixel و TikTok Pixel في تبويب الزوار وإعادة الاستهداف'}.\n` +
-        `• ركّز إعلاناتك على تجربة الـ 24 ساعة المجانية ثم باقة الهاتفين (150 ج.م).`;
-    } else if (isRadarQ) {
-      analysis =
-        `📡 **حالة رادار الأسرة وحماية الأبناء:**\n` +
-        `• تنبيهات SOS النشطة الآن: ${liveSnapshot.activeSosCount}.\n` +
-        `• تأكد من تفعيل إذن الموقع «طوال الوقت» على هاتف الطفل وإبقاء شاشة المراقبة أو تطبيق الأندرويد المرافق نشطاً في الخلفية.`;
-    } else if (isStoreQ) {
-      analysis =
-        `💳 **إعدادات الدفع والاشتراكات:**\n` +
-        `• محفظة الدفع (فودافون كاش / إنستاباي): 01100460241 | واتساب خدمة العملاء: 01220711637.\n` +
-        `• زر تسجيل الدفع محفوظ في Firestore ومفصول تماماً عن زر الواتساب الأخضر المباشر لتأكيد الإيصالات.`;
-    } else {
-      analysis =
-        `🛠️ **تحليل فوري لمشروع mamiz:**\n` +
-        `• الرابط الحالي: ${liveSnapshot.currentUrl}\n` +
-        `• المشتركون: ${liveSnapshot.usersCount} | الزوار: ${liveSnapshot.visitorsCount} | تنبيهات SOS: ${liveSnapshot.activeSosCount}.\n` +
-        `• تم استلام ملاحظتك بنجاح وتجهيزها في صيغة مواصفات جاهزة للتنفيذ في محادثة AI Studio الرئيسية.`;
-    }
-
-    return (
-      `${analysis}\n\n` +
-      `📋 **طلب التعديل الجاهز للنسخ:**\n` +
-      `في مشروع تطبيق mamiz (على الرابط ${liveSnapshot.currentUrl}): المطلوب تنفيذ الآتي: «${question}» مع مراجعة التوافق على الموبايل ورفع التحديث لـ GitHub/Vercel.`
-    );
-  };
-
   const handleSend = async (customText?: string) => {
     const trimmed = (customText ?? input).trim();
     if (!trimmed || isSending) return;
+
+    if (!user) {
+      setErrorMsg('يرجى تسجيل الدخول بحساب Google المالك لاستخدام مساعد التطوير.');
+      return;
+    }
 
     setErrorMsg(null);
     const userMsg: DevMessage = {
@@ -160,58 +114,41 @@ export const ProjectDevAssistant: React.FC<ProjectDevAssistantProps> = ({
     scrollToBottom();
 
     try {
-      let replyText = '';
-      try {
-        const headers: Record<string, string> = {
+      const token = await user.getIdToken();
+      const historyPayload = nextMessages
+        .filter((m) => m.id !== 'welcome-dev')
+        .slice(-8)
+        .map((m) => ({ role: m.role, text: m.text }));
+
+      const res = await fetch('/api/dev-assistant', {
+        method: 'POST',
+        headers: {
           'Content-Type': 'application/json',
-          'x-owner-passcode': 'mammies2026',
-        };
-        if (user) {
-          try {
-            const token = await user.getIdToken();
-            if (token) headers.Authorization = `Bearer ${token}`;
-          } catch {
-            // Owner passcode header covers unlocked dashboard sessions
-          }
-        }
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          message: trimmed,
+          history: historyPayload.slice(0, -1),
+          appContext: liveSnapshot,
+        }),
+      });
 
-        const historyPayload = nextMessages
-          .filter((m) => m.id !== 'welcome-dev')
-          .slice(-8)
-          .map((m) => ({ role: m.role, text: m.text }));
-
-        const res = await fetch('/api/dev-assistant', {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({
-            message: trimmed,
-            history: historyPayload.slice(0, -1),
-            appContext: liveSnapshot,
-          }),
-        });
-
-        if (res.ok) {
-          const data = (await res.json()) as { reply?: string };
-          if (data.reply) {
-            replyText = data.reply;
-          }
-        }
-      } catch {
-        // Static Vercel deployment has no Express /api route; use built-in project assistant fallback
-      }
-
-      if (!replyText) {
-        replyText = generateLocalDevReply(trimmed);
+      const data = (await res.json().catch(() => ({}))) as { reply?: string; error?: string };
+      if (!res.ok || !data.reply) {
+        setErrorMsg(data.error || 'المساعد البرمجي غير متاح الآن، حاول لاحقاً.');
+        return;
       }
 
       const modelMsg: DevMessage = {
         id: `m-${Date.now()}`,
         role: 'model',
-        text: replyText,
+        text: data.reply,
         timestamp: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
       };
       setMessages((prev) => [...prev, modelMsg]);
       scrollToBottom();
+    } catch {
+      setErrorMsg('تعذر الاتصال بخادم المساعد البرمجي الآن، حاول لاحقاً.');
     } finally {
       setIsSending(false);
     }
@@ -225,7 +162,7 @@ export const ProjectDevAssistant: React.FC<ProjectDevAssistantProps> = ({
         ?.text || '';
 
     const formatted = [
-      '=== طلب تعديل / صيانة لمشروع mamiz ===',
+      '=== طلب تعديل / صيانة لمشروع ماميز (Mammies) ===',
       previousUserMsg ? `طلب المالك: ${previousUserMsg}` : '',
       `الرد والمواصفات المقترحة:\n${msg.text}`,
       '--- بيانات البيئة الحية ---',
@@ -261,7 +198,7 @@ export const ProjectDevAssistant: React.FC<ProjectDevAssistantProps> = ({
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-sm sm:text-base font-black text-white">
-                صندوق محادثة تطوير وصيانة مشروع mamiz
+                صندوق محادثة تطوير وصيانة مشروع ماميز (Mammies)
               </h3>
               <span className="text-[11px] font-bold text-sky-200">
                 • مخصص لسياق التطبيق فقط
@@ -362,7 +299,7 @@ export const ProjectDevAssistant: React.FC<ProjectDevAssistantProps> = ({
           <div className="flex justify-end">
             <div className="px-3.5 py-2.5 rounded-2xl bg-slate-900/90 border border-blue-400/30 text-xs text-sky-200 flex items-center gap-2">
               <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-              <span>جارٍ تحليل سياق مشروع mamiz وصياغة الرد...</span>
+              <span>جارٍ تحليل سياق مشروع ماميز (Mammies) وصياغة الرد...</span>
             </div>
           </div>
         )}
@@ -394,7 +331,7 @@ export const ProjectDevAssistant: React.FC<ProjectDevAssistantProps> = ({
             }
           }}
           rows={2}
-          placeholder="اكتب مشكلة في تطبيق mamiz، أو التعديل الذي تريده، أو سؤالاً عن الاستضافة..."
+          placeholder="اكتب مشكلة في تطبيق ماميز (Mammies)، أو التعديل الذي تريده، أو سؤالاً عن الاستضافة..."
           className="flex-1 p-2.5 rounded-xl bg-slate-950/80 border border-blue-400/35 text-white placeholder-blue-200/55 text-xs sm:text-sm resize-none focus:outline-none focus:border-sky-300"
         />
         <button

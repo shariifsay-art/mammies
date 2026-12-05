@@ -11,10 +11,13 @@ import {
   AlertCircle,
   Minimize2,
   Maximize2,
-  ShieldCheck,
-  Heart,
+  BookOpen,
+  Share2,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import { Language, Theme } from '../utils/translations';
+import { trackAppEvent } from '../utils/visitorTracking';
 
 export type ConsultantType = 'mariam' | 'salma';
 
@@ -24,7 +27,102 @@ interface ChatMessage {
   text: string;
   time: string;
   consultant?: ConsultantType;
+  isError?: boolean;
 }
+
+interface StaticTipItem {
+  id: string;
+  consultant: ConsultantType;
+  emoji: string;
+  titleAr: string;
+  titleEn: string;
+  bodyAr: string;
+  bodyEn: string;
+}
+
+const STATIC_PREWRITTEN_TIPS: StaticTipItem[] = [
+  {
+    id: 'stubbornness',
+    consultant: 'mariam',
+    emoji: '🛑',
+    titleAr: 'التعامل الإيجابي مع العناد وقول "لا"',
+    titleEn: 'Calm Parenting for Stubbornness & "No"',
+    bodyAr: `1. **افهمي الدافع:** العناد ليس قلة أدب بل محاولة طبيعية لإثبات الذات والشعور بالاستقلالية.\n2. **قاعدة الاختيارات الثنائية:** بدلاً من "البس هدومك حالاً"، قولي: "تحب تلبس التيشيرت الأزرق ولا الأحمر؟".\n3. **التحذير المسبق:** امنحي تنبيهاً قبل إنهاء اللعب بـ 3 دقائق.\n✨ **العبارة السحرية:** "أنا فاهمة إنك زعلان وحابب تكمل لعب، بس جه وقت الأكل.. تحب تمسك إيدي اليمين ولا الشمال وإحنا رايحين السفرة؟"`,
+    bodyEn: `1. **Understand the root:** Saying "no" is healthy autonomy development, not disrespect.\n2. **The 2-Choice Rule:** Replace rigid orders with limited options: "Blue or red shirt today?".\n3. **Transition Warnings:** Give a 3-minute heads-up before ending playtime.\n✨ **Magic Script:** "I see you're upset playtime is pausing. Would you like to hold my right hand or left hand to the dinner table?"`,
+  },
+  {
+    id: 'siblings',
+    consultant: 'mariam',
+    emoji: '🤼',
+    titleAr: 'إيقاف شجار الأخوات والغيرة',
+    titleEn: 'Stopping Sibling Fights & Rivalry',
+    bodyAr: `1. **توقفي عن دور القاضي:** تجنبي سؤال "مين اللي بدأ؟" لأنه يغذي إلقاء اللوم.\n2. **التهدئة أولاً:** افصلي بينهما دقيقتين بهدوء حتى تنخفض حدة الانفعال.\n3. **مؤقت المشاركة:** اللعبة المتنازع عليها تُركن جانباً حتى يتفقا على دور عادل.\n⚠️ **تجنبي المقارنة نهائياً** وخصصي 15 دقيقة يومياً لكل طفل بمفرده.`,
+    bodyEn: `1. **Never play judge:** Avoid "Who started it?" as it encourages blaming.\n2. **Calm first:** Separate for a 2-minute cooling pause.\n3. **Fair timer:** Disputed toys pause until both agree on turns.\n⚠️ **Never compare siblings** and protect 15 minutes of 1-on-1 time daily.`,
+  },
+  {
+    id: 'homework',
+    consultant: 'mariam',
+    emoji: '📚',
+    titleAr: 'حل مماطلة الواجبات المدرسية',
+    titleEn: 'Ending Homework Procrastination',
+    bodyAr: `1. **سبرنت 15 دقيقة:** قسّمي المذاكرة لجلسات قصيرة (15 دقيقة تركيز + 5 دقائق راحة حركية).\n2. **امنحيه اختيار الترتيب:** أي مادة يحب أن يبدأ بها؟\n3. **إبعاد المشتتات:** مكتب مرتب بعيداً عن التلفزيون والموبايل.\n✨ **العبارة السحرية:** "هنعمل تحدي 10 دقايق تخلص فيه المسألتين دول قبل المؤقت ما يرن!"`,
+    bodyEn: `1. **15-Minute Sprints:** Short 15-min focus bursts followed by 5-min movement breaks.\n2. **Offer choice:** Let your child pick which subject to tackle first.\n3. **Clear distractions:** Quiet desk away from phones and TV.`,
+  },
+  {
+    id: 'screens',
+    consultant: 'mariam',
+    emoji: '📱',
+    titleAr: 'تنظيم وقت الموبايل والشاشات',
+    titleEn: 'Managing Screen Time & Phone Tantrums',
+    bodyAr: `1. **اتفاق مسبق واضح:** وقت الشاشة محدد يومياً بعد الواجبات (مثلاً 45 دقيقة).\n2. **المؤقت الخارجي:** صوت المنبه هو من ينهي الوقت وليس الأم.\n3. **بديل جاهز ممتع:** جهزي نشاطاً فورياً (تلوين، مكعبات، كرة) قبل إغلاق الشاشة.\n⚠️ امنعي الشاشات قبل النوم بساعة للحفاظ على جودة النوم.`,
+    bodyEn: `1. **Pre-screen agreement:** Clear daily time limit after homework.\n2. **External timer:** Let an alarm signal time's up instead of nagging.\n3. **Bridge activity:** Have a tactile game or drawing ready when screens turn off.`,
+  },
+  {
+    id: 'fever',
+    consultant: 'mariam',
+    emoji: '🌡️',
+    titleAr: 'إرشادات أولية لارتفاع الحرارة عند الأطفال',
+    titleEn: 'General Child Fever Care Tips',
+    bodyAr: `1. **القياس الدقيق:** استخدام ترمومتر رقمي.\n2. **كمادات ماء فاتر:** على الرقبة وتحت الإبطين (تجنبي الماء المثلج أو الكحول تماماً).\n3. **ترطيب وملابس خفيفة:** طبقة قطنية خفيفة مع رضعات أو سوائل متكررة.\n⚠️ **توجّهي للطوارئ فوراً** إذا كان عمر الرضيع أقل من 3 أشهر وحرارته 38°C فأكثر، أو عند وجود تشنجات أو خمول شديد.`,
+    bodyEn: `1. **Accurate digital thermometer** measurement.\n2. **Lukewarm water compresses** on neck and armpits (never ice or alcohol).\n3. **Hydration & light cotton clothing.**\n⚠️ **Seek ER immediately** if infant < 3 months has >= 38°C, lethargy, breathing trouble, or seizures.`,
+  },
+  {
+    id: 'sleep',
+    consultant: 'mariam',
+    emoji: '😴',
+    titleAr: 'روتين نوم الرضيع والطفل',
+    titleEn: 'Healthy Infant & Child Sleep Routine',
+    bodyAr: `1. **روتين ثابت يومياً:** حمام دافئ، تدليك لطيف، إضاءة خافتة، وقصة قصيرة.\n2. **التمييز بين الليل والنهار:** هدوء وإظلام كامل ليلاً، وإضاءة وتفاعل طبيعي نهاراً.\n3. **بيئة نوم آمنة للرضع:** النوم على الظهر على مرتبة ثابتة بدون وسائد أو ألعاب داخل السرير.`,
+    bodyEn: `1. **Consistent routine:** Warm bath, dim lights, quiet story.\n2. **Day vs. night cues:** Dark and quiet at night, bright interactive play during day.\n3. **Safe sleep:** Back to sleep on a firm flat surface with no loose pillows or blankets.`,
+  },
+  {
+    id: 'bullying',
+    consultant: 'salma',
+    emoji: '🏫',
+    titleAr: 'حماية الطفل ودعمه عند التعرض للتنمر',
+    titleEn: 'Supporting a Child Facing Bullying',
+    bodyAr: `1. **صدّقي طفلكِ بلا لوم:** قولي له "أنا فخورة إنك حكيت لي وأنا في ضهرك".\n2. **تدريب الوقفة الواثقة:** تواصل بصري، نبرة هادئة وحازمة: "لا أقبل هذا الكلام" ثم الابتعاد.\n3. **التنسيق الهادئ مع المدرسة:** تواصلي مع الأخصائي الاجتماعي والإدارة لوضع خطة حماية.`,
+    bodyEn: `1. **Validate without blame:** "Thank you for telling me, I am on your side."\n2. **Confidence roleplay:** Firm eye contact and calm boundaries before walking away.\n3. **Work calmly with school staff** on a supervision and safety plan.`,
+  },
+  {
+    id: 'burnout',
+    consultant: 'salma',
+    emoji: '🌸',
+    titleAr: 'التخفيف من إرهاق وضغط الأم اليومي',
+    titleEn: 'Preventing Maternal Burnout',
+    bodyAr: `1. **اتركي وهم المثالية:** البيت غير المرتب مؤقتاً لن يضر أطفالك.\n2. **فوّضي ما تستطيعين:** أشركي الزوج والأبناء في مهام بسيطة مناسبة لأعمارهم.\n3. **20 دقيقة يومياً لكِ وحدك:** شاي دافئ أو استرخاء هادئ لإعادة شحن طاقتكِ بدون ذنب.`,
+    bodyEn: `1. **Release perfectionism:** A messy living room for a day does not harm your kids.\n2. **Delegate daily tasks** to partner and age-appropriate child chores.\n3. **Protect 20 quiet minutes** daily solely for recharging.`,
+  },
+  {
+    id: 'marital_calm',
+    consultant: 'salma',
+    emoji: '🕊️',
+    titleAr: 'حماية نفسية الأطفال من التوتر الأسري',
+    titleEn: 'Shielding Kids from Household Tension',
+    bodyAr: `1. **ميثاق الغرفة المغلقة:** تأجيل النقاشات الحادة بعيداً عن سمع الأطفال.\n2. **طمْأنة الطفل:** "خلاف الكبار لا علاقة لك به، ونحن نحبك دائماً".\n3. **حفظ الروتين اليومي:** ثبات مواعيد الأكل والنوم والمدرسة يمنحهم أماناً نفسياً.`,
+    bodyEn: `1. **Private adult discussions:** Keep heated disagreements away from children.\n2. **Reassure them:** Adult disagreements are never their fault.\n3. **Keep predictable daily routines** for meals, school, and bedtime.`,
+  },
+];
 
 interface AIChatModalProps {
   isOpen: boolean;
@@ -49,6 +147,9 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({
   const isDark = theme === 'dark';
 
   const [activeConsultant, setActiveConsultant] = useState<ConsultantType>(initialConsultant);
+  const [showPrewrittenTips, setShowPrewrittenTips] = useState(false);
+  const [expandedTipId, setExpandedTipId] = useState<string | null>(null);
+  const [hasUsefulResult, setHasUsefulResult] = useState(false);
 
   useEffect(() => {
     if (isOpen && initialConsultant) {
@@ -59,15 +160,15 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({
   const getWelcomeText = (consultant: ConsultantType, lang: Language) => {
     if (consultant === 'salma') {
       if (lang === 'en') {
-        return `Welcome, dear Mama 🌸\n\nI am **Ms. Salma**, a smart AI assistant for family & parenting support at Mammies *(for general guidance only, not a replacement for a licensed specialist)*.\n\nI can help you explore ideas for:\n• 🤝 **Shielding children's hearts from household tension**\n• ⚖️ **Fairness between siblings & reducing jealousy**\n• 🏫 **Handling school bullying & building confidence**\n• 🌸 **Managing maternal stress & daily burnout**\n• 📱 **Healthy boundaries & communication with teens**\n\nWhat family or parenting question is on your mind today?`;
+        return `Welcome, dear Mama 🌸\n\nI am **Ms. Salma**, a smart AI assistant for family & parenting guidance in **ماميز (Mammies)** *(general guidance only, not a replacement for a licensed specialist)*.\n\nYou can also browse **"Pre-written Tips (Static Guide)"** below anytime without sign-in or internet AI.`;
       }
-      return `أهلاً بكِ يا ماما العزيزة 🌸\n\nأنا **أ. سلمى**، مساعد ذكي للإرشاد الأسري والتربوي في تطبيق ماميز *(للتوجيه العام والمساعدة فقط، ولا يغني عن استشارة المختص عند الحاجة)*.\n\nيمكنني مساعدتكِ بأفكار عملية حول:\n• 🤝 **احتواء الخلافات الأسرية وحماية نفسية الأبناء من التوتر**\n• ⚖️ **العدالة بين الأبناء وتقليل الغيرة**\n• 🏫 **التعامل مع التنمر المدرسي ودعم الثقة بالنفس**\n• 🌸 **تخفيف الضغط اليومي عن الأم والوقاية من الإرهاق**\n• 📱 **الحوار الهادئ وبناء الثقة مع الأبناء في سن المراهقة**\n\nما الموضوع الأسري الذي تودين الاستفسار عنه اليوم؟ ❤️`;
+      return `أهلاً بكِ يا ماما العزيزة 🌸\n\nأنا **أ. سلمى**، المساعد الذكي للإرشاد الأسري والتربوي في تطبيق **ماميز (Mammies)** *(للتوجيه العام فقط، ولا يغني عن المختص)*.\n\nيمكنكِ كتابة سؤالكِ هنا أو تصفّح **"نصائح جاهزة مكتوبة مسبقًا (لا تعتمد على الذكاء الاصطناعي)"** بالأسفل في أي وقت وبدون تسجيل دخول.`;
     }
 
     if (lang === 'en') {
-      return `Welcome to Mammies Smart Assistant 🌸\n\nI am **Dr. Mariam**, a smart AI assistant for general pediatric information and positive parenting *(for informational & educational guidance only — never a substitute for an in-person doctor or medical diagnosis)*.\n\nAsk me about:\n• 🛑 **Stubbornness, boundaries & calm communication**\n• 🤼 **Sibling rivalry & sharing routines**\n• 📚 **Study focus & homework routines**\n• 📱 **Healthy screen time habits**\n• 🥦 **Picky eating & nutrition ideas**\n• 🌡️ **General guidance on fever, vaccines & infant care**\n\nHow can I assist you today?`;
+      return `Welcome to **ماميز (Mammies)** Smart Assistant 🌸\n\nI am **Dr. Mariam**, an AI guidance assistant for general pediatric education and positive parenting *(never a substitute for a licensed doctor)*.\n\nAsk your question below or open **"Pre-written Tips (Static Guide)"** anytime without sign-in.`;
     }
-    return `أهلاً بكِ يا ماما في المساعد الذكي لتطبيق ماميز 🌸\n\nأنا **د. مريم**، مساعد ذكي للمعلومات التربوية والصحية العامة لرعاية الأم والأسرة *(للمعلومات والإرشاد العام فقط، ولا يغني أبداً عن زيارة الطبيب المختص أو التشخيص الطبي المباشر)*.\n\nيمكنكِ سؤالي حول:\n• 🛑 **التعامل الإيجابي مع العناد وبناء القواعد**\n• 🤼 **تقليل شجار الأخوات والغيرة في البيت**\n• 📚 **تنظيم وقت المذاكرة والواجبات**\n• 📱 **تنظيم وقت الشاشات والموبايل للأبناء**\n• 🥦 **أفكار لتغذية الرضيع والأبناء**\n• 🌡️ **معلومات عامة عن الحرارة، التطعيمات، والنوم**\n\nتفضلي بكتابة استفساركِ وسأساعدكِ بالمعلومات المتاحة! ❤️`;
+    return `أهلاً بكِ يا ماما في المساعد الذكي لتطبيق **ماميز (Mammies)** 🌸\n\nأنا **د. مريم**، مساعد ذكي للمعلومات التربوية والصحية العامة *(للتثقيف العام فقط، ولا يغني عن زيارة الطبيب المختص)*.\n\nتفضلي بكتابة استفساركِ أو تصفّح **"نصائح جاهزة مكتوبة مسبقًا (لا تعتمد على الذكاء الاصطناعي)"** بالأسفل مباشرة وبدون تسجيل دخول.`;
   };
 
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -86,7 +187,6 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({
   const [isMinimized, setIsMinimized] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Update welcome message when consultant or language switches (if only welcome exists)
   useEffect(() => {
     setMessages((prev) => {
       if (prev.length <= 1) {
@@ -104,7 +204,6 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({
     });
   }, [language, activeConsultant]);
 
-  // Quick suggestion chips based on active consultant
   const quickPromptsMariam = isAr
     ? [
         { label: 'كيف أتعامل مع العناد الشديد ورفض الكلام؟', emoji: '🛑' },
@@ -112,7 +211,6 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({
         { label: 'طفلي يماطل في الواجبات والمذاكرة لساعات', emoji: '📚' },
         { label: 'إدمان الموبايل والغضب عند قفل الشاشة', emoji: '📱' },
         { label: 'حرارة طفلي 38.5 ماذا أفعل فوراً؟', emoji: '🌡️' },
-        { label: 'عناد وعصبية المراهق وغلق باب الغرفة', emoji: '🎧' },
       ]
     : [
         { label: 'How to handle toddler stubbornness & "No"?', emoji: '🛑' },
@@ -120,7 +218,6 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({
         { label: 'Ending homework battles & procrastination', emoji: '📚' },
         { label: 'Taming screen time & phone addiction', emoji: '📱' },
         { label: 'My child has a 38.5°C fever, what to do?', emoji: '🌡️' },
-        { label: 'Handling teen attitude & respect boundaries', emoji: '🎧' },
       ];
 
   const quickPromptsSalma = isAr
@@ -128,17 +225,13 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({
         { label: 'كيف أحمي أطفالي من التأثر بالخلافات في البيت؟', emoji: '🕊️' },
         { label: 'أشعر أن طفلي الكبير يشعر بالتفرقة بعد المولود', emoji: '⚖️' },
         { label: 'طفلي يتعرض للتنمر في المدرسة ويعود حزيناً', emoji: '🏫' },
-        { label: 'أنا منهكة ومضغوطة جداً ومفيش وقت لنفسي (Burnout)', emoji: '🌸' },
-        { label: 'ابني انطوائي وخجول ولا يملك أصدقاء', emoji: '🤝' },
-        { label: 'ابنتي المراهقة متأثرة بأصحابها ولا تسمع كلامي', emoji: '💬' },
+        { label: 'أنا منهكة ومضغوطة جداً ومفيش وقت لنفسي', emoji: '🌸' },
       ]
     : [
-        { label: 'How to shield kids from household tension & stress?', emoji: '🕊️' },
-        { label: 'Firstborn feels neglected after having a new baby', emoji: '⚖️' },
-        { label: 'My child is being bullied at school & feels isolated', emoji: '🏫' },
-        { label: 'I feel completely overwhelmed & burnt out as a mom', emoji: '🌸' },
-        { label: 'My child is very shy and struggles to make friends', emoji: '🤝' },
-        { label: 'Teen influenced by peer pressure & pulling away', emoji: '💬' },
+        { label: 'How to shield kids from household tension?', emoji: '🕊️' },
+        { label: 'Firstborn feels neglected after a new baby', emoji: '⚖️' },
+        { label: 'My child is being bullied at school', emoji: '🏫' },
+        { label: 'I feel overwhelmed & burnt out as a mom', emoji: '🌸' },
       ];
 
   const currentQuickPrompts = activeConsultant === 'salma' ? quickPromptsSalma : quickPromptsMariam;
@@ -153,7 +246,6 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({
     }
   }, [messages, isOpen, isMinimized]);
 
-  // Handle initial message trigger
   useEffect(() => {
     if (isOpen && initialMessage) {
       handleSend(initialMessage);
@@ -178,166 +270,112 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({
     setInput('');
     setIsLoading(true);
 
-    // Knowledge base for pediatric/behavioral (Dr. Mariam)
-    const pediatricAndBehaviorAnswers: Record<string, string> = {
-      عناد: `🛑 **الخطة التربوية للتعامل مع العناد بدون صراخ:**\n1. **افهمي السبب:** العناد ليس قلة أدب بل إثبات ذات ورغبة في الشعور بالسيطرة.\n2. **قاعدة الاختيارات الثنائية:** لا تقولي "البس هدومك"، بل قولي "تحب تلبس التيشيرت الأزرق ولا الأحمر؟".\n3. **التحذير المسبق:** امنحي تنبيهاً قبل إنهاء أي نشاط بـ 3 دقائق ("كمان 3 دقائق هنقفل الألعاب ونتغدى").\n✨ **العبارة السحرية:** "أنا فاهمة زعلك يا حبيبي، بس ده ميعاد الأكل، تحب تمسك إيدي اليمين ولا الشمال وإحنا رايحين السفرة؟"`,
-      stubborn: `🛑 **Calm Positive Parenting for Stubbornness:**\n1. **Understand the root:** Saying "no" is an exercise of autonomy, not disrespect.\n2. **The 2-Choice Rule:** Replace direct orders with limited options: "Do you want the blue or red shirt?".\n3. **Transition Warnings:** Give a 3-minute notice before changing activities.\n✨ **Magic Script:** "I understand you are frustrated. It is time for dinner now. Would you like to hold my right hand or left hand to the table?"`,
-      شجار: `🤼 **إيقاف شجار الأخوات والغيرة في المنزل:**\n1. **توقفي عن دور القاضي:** لا تسألي "مين اللي بدأ؟" لأن ذلك يغذي الغيرة ولعب دور الضحية.\n2. **افصلي بهدوء:** "أنتم الاتنين متعصبين، كل واحد يقعد في مكان هادي دقيقتين لحد ما نهدى".\n3. **عزل اللعبة:** اللعبة المتنازع عليها توضع في صندوق "الاستراحة" لمدة نصف ساعة حتى يتفقا على المشاركة بالدور.\n⚠️ **تجنبي المقارنة نهائياً:** المقارنة بين الإخوة تزرع الحقد وتدمر ثقة الطفل بنفسه.`,
-      اخوات: `🤼 **علاج غيرة وشجار الإخوة:**\n- خصصي 15 دقيقة يومياً منفردة لكل طفل بمفرده مع ماما بدون وجود إخوته (One-on-One Time).\n- مدح التعاون والمشاركة فور حدوثها: "عجبني جداً لما شاركت اللعبة مع أختك!".`,
-      sibling: `🤼 **Stopping Sibling Rivalry & Fights:**\n1. **Don't play judge:** Avoid "Who started it?" as it fuels victim mindset.\n2. **Separate calmly:** "Both of you are upset. Let’s take 2 calm minutes apart."\n3. **Toy timeout:** The disputed toy goes away until both siblings propose a fair sharing agreement.\n⚠️ **Never compare siblings:** Comparison destroys self-esteem and fuels resentment.`,
-      واجب: `📚 **التغلب على مماطلة الواجبات المدرسية:**\n1. **تقسيم المهام (سبرنت 15 دقيقة):** قولي له: "هنقعد نخلص صفحة الحساب دي في 15 دقيقة فقط وبعدها استراحة فاكهة".\n2. **روتين ثابت للمكتب:** نفس المكان ونفس التوقيت يومياً بعد سناك واستراحة خفيفة.\n3. **لا تقفي فوق رأسه:** كوني متاحة للمساعدة عند طلبه بدلاً من المراقبة الصارمة والانتقاد المستمر.`,
-      مدرسة: `🎒 **حل مشكلات المدرسة والرفض الصباحي:**\n- تحضير الملابس والشنطة من المساء لتفادي توتر الصباح.\n- استمعي لمخاوفه: هل يواجه صعوبة في مادة معينة أو مشكلة مع زميل؟`,
-      homework: `📚 **Tackling Homework Procrastination:**\n1. **15-Minute Sprints:** Set a timer for 15 minutes of focused work followed by a 5-minute stretch/snack break.\n2. **Fixed Routine:** Homework happens at the exact same desk and time daily.\n3. **Step back:** Be available for questions rather than hovering and criticizing every mistake.`,
-      موبايل: `📱 **السيطرة على إدمان الموبايل والتابلت:**\n1. **عقد الشاشات المكتوب:** ساعة واحدة يومياً بعد انتهاء الواجبات والأنشطة.\n2. **المؤقت الصوتي:** ضعي منبهاً، ليصبح المنبه هو من ينهي الوقت وليس صوت الأم.\n3. **بديل جاهز ممتع:** جهزي لعبة ليجو، تلوين، أو خروج للدراجة فور انتهاء وقت الشاشة لتجنب نوبة الفراغ.\n⚠️ لا تسحبي الموبايل فجأة من يده بعنف، هذا يسبب انفجاراً عصبياً حاداً.`,
-      شاش: `📱 **تنظيم وقت الشاشات والألعاب الإلكترونية:**\n- لا شاشات قبل النوم بساعة على الأقل لحماية إفراز هرمون الميلاتونين المسؤول عن النوم العميق.\n- التزمي بعدم وجود شاشات على مائدة الطعام لجميع أفراد الأسرة.`,
-      screen: `📱 **Managing Screen Time & Smartphone Tantrums:**\n1. **Written Agreement:** 1 hour daily after homework is done.\n2. **Use a timer:** The alarm bell announces time is up, not mom’s voice.\n3. **Engaging Bridge Activity:** Have Lego, drawing, or outdoor play ready right when screens turn off.`,
-      غضب: `⚡ **إدارة نوبات الغضب والصراخ (Tantrums):**\n1. **اصمتي وتنفسي:** لا تناقشي ولا تعاقبي أثناء ذروة النوبة، فالعقل العاطفي للطفل مغلق تماماً.\n2. **الأمان الجسدي:** اجلسي قربه بهدوء وتأكدي أنه لن يؤذي نفسه.\n3. **بعد الهدوء:** حضن دافئ وتسمية للمشاعر: "أنا عارفة إنك كنت زعلان عشان مخدتش الحلوى.. بس الصراخ مش بيغير القواعد".`,
-      صراخ: `⚡ **التعامل مع صراخ الطفل في الأماكن العامة:**\n- احمليه بهدوء وانتقلي لمكان هادئ أو للسيارة.\n- إياكِ والاستسلام وشراء ما يريده لتسكتيه؛ هذا يعلمه أن الصراخ وسيلة ابتزاز ناجحة.`,
-      tantrum: `⚡ **Handling Meltdowns & Temper Tantrums:**\n1. **Stay calm and quiet:** Reasoning with an overwhelmed child during peak meltdown is impossible.\n2. **Keep them safe:** Sit quietly nearby without physical aggression.\n3. **Post-calm debrief:** Offer a warm hug and label the emotion: "You were angry because we couldn't buy that toy. Screaming does not change the rules, but I love you."`,
-      مراهق: `🎧 **التعامل مع عصبية وتغير مزاج المراهق (11 - 15 سنة):**\n1. **افصلي النبرة عن المضمون:** "أنا حابة أسمع رأيك، بس مش بالنبرة الحادة دي".\n2. **احترمي خصوصيته:** لا تتجسسي على هاتفه أو أشيائه لأن التجسس يدمر حبل الثقة تماماً.\n3. **علاقة صداقة بدون تحقيق:** شاركيه اهتماماته (أغاني، ألعاب، رياضة) بدون وعظ مستمر.\n✨ **العبارة السحرية:** "أنا في ضهرك دايماً، ولما تحب تتكلم في أي وقت هتلاقيني جنبك وبدون لوم."`,
-      teen: `🎧 **Handling Teen Attitude & Mood Swings (Ages 11-15):**\n1. **Separate tone from message:** "I want to hear your perspective, but not in a disrespectful tone."\n2. **Respect privacy:** Avoid snooping on chats or diaries; snooping destroys trust.\n3. **Connection over lecture:** Bond over their interests (sports, games, music) without preaching.`,
-      حرارة: `🌡️ **إرشادات التعامل مع ارتفاع حرارة الرضيع والطفل:**\n1. **القياس الدقيق:** قيسي الحرارة بمقياس حرارة رقمي عن طريق الشرج (للرضع) أو الأذن/تحت الإبط.\n2. **الكمادات:** استخدمي ماء فاتر (ماء الصنبور العادي) على الرقبة وتحت الإبطين. **تجنبي تماماً الماء المثلج أو الكحول**.\n3. **الملابس والسوائل:** خففي ملابس الطفل لطبقة قطنية واحدة وقدمي سوائل لمنع الجفاف.\n4. **خافض الحرارة المعتمد:** باراسيتامول حسب الوزن والجرعة الطبية.\n⚠️ **طوارئ فوراً:** حرارة 38°C فأكثر لرضيع أقل من 3 أشهر، أو إذا رافقتها تشنجات أو صعوبة تنفس.`,
-      fever: `🌡️ **Child & Infant Fever Guidelines:**\n1. **Accurate Measurement:** Digital rectal (infants) or ear/armpit thermometer.\n2. **Lukewarm Compresses:** Tap water compresses on neck and armpits. Never use ice or alcohol.\n3. **Hydration & Light Clothing:** One lightweight cotton layer and frequent fluids to avoid dehydration.\n4. **Antipyretic:** Weight-appropriate pediatric paracetamol.\n⚠️ **Immediate ER:** Fever in infants under 3 months, seizures, lethargy, or breathing difficulty.`,
-      تطعيم: `💉 **التعامل مع أعراض ما بعد التطعيم:**\n- كمادات ماء بارد خفيفة مكان الحقنة في أول 24 ساعة.\n- إعطاء خافض حرارة (باراسيتامول) إذا ارتفعت الحرارة عن 38°C.\n- احتضان الطفل والرضاعة عند الطلب لتسكين الألم.`,
-      vaccine: `💉 **Post-Vaccination Side Effect Relief:**\n- Cool compresses at the injection site for the first 24 hours.\n- Pediatric paracetamol if fever rises above 38°C.\n- Skin-to-skin cuddles and on-demand nursing for comfort.`,
-      نوم: `😴 **تنظيم نوم الطفل والتخلص من الاستيقاظ الليلي:**\n- روتين ثابت قبل النوم: حمام دافئ، إضاءة خافتة، قصة هادئة.\n- التمييز بين الليل والنهار والالتزام بموعد ثابت للنوم.`,
-      sleep: `😴 **Child Sleep Training & Bedtime Routine:**\n- Consistent bedtime routine: warm bath, dim lights, short story.\n- Strict bedroom darkness and screen shutoff 60 mins before bed.`,
-    };
-
-    // Specialized knowledge base for Social & Family Specialist (Ms. Salma)
-    const socialAndFamilyAnswers: Record<string, string> = {
-      تنمر: `🏫 **خطة أ. سلمى المتكاملة للتعامل مع التنمر المدرسي:**\n1. **صدقي طفلكِ بلا لوم:** إياكِ أن تقولي "ليه مردتش عليه؟ أنت ضعيف!" بل قولي: "أنا فخورة إنك حكيت لي، وأنا في ضهرك ومش هسيبك".\n2. **تدريب المحاكاة في البيت (Roleplay):** دربي طفلكِ على النظر في العين بصلابة، ورفع الرأس، وقول عبارة قاطعة بنبرة هادئة: "كلامك ده مش بيهزني، ومسمحلكش تتكلم معايا بالطريقة دي" والابتعاد فوراً.\n3. **التواصل الرسمي الهادئ مع المدرسة:** اطلبي جلسة مع الأخصائي الاجتماعي ومدير المدرسة دون مواجهة أهل المتنمر بشكل شخصي.\n4. **بناء دائرة أمان بديلة:** سجلي طفلك في نشاط رياضي أو فني خارج المدرسة ليكوّن أصدقاء جدد ويستعيد ثقته بنفسه.`,
-      bullying: `🏫 **Ms. Salma's Action Plan Against School Bullying:**\n1. **Validate without blame:** Never say "Why didn't you hit back?". Say: "Thank you for telling me. I believe you and we will resolve this together."\n2. **Confidence Roleplaying:** Practice assertive body language at home—eye contact, upright posture, and a firm response: "Stop, I don't accept being spoken to like that."\n3. **Engage School Staff Calmly:** Schedule a private meeting with the school counselor rather than confronting the other parents.\n4. **Build Alternate Support:** Enroll your child in external martial arts, arts, or sports to build an independent circle of true friends.`,
-
-      تفرقة: `⚖️ **إصلاح مشاعر التفرقة والظلم بين الأبناء:**\n1. **العدل لا يعني التماثل:** اشرحي للأبناء: "العدل هو أن يأخذ كل واحد ما يحتاجه (مقاس حذاء مختلف، وقت نوم يناسب عمره)".\n2. **توقفي عن مدح طفل أمام الآخر:** مدح ذكاء أحدهم أو هدوئه يزرع غيرة وحقداً صامتاً. امدحي جهدهم بشكل فردي وخاص.\n3. **كوب الحنان المنفرد:** خصصي 15 دقيقة يومياً لكل طفل بمفرده بدون إخوته (نسميه "وقت الماما الذهبي").\n4. **إياكِ وتحميل الابن الأكبر مسؤولية الصغار:** "أنت الكبير فلازم تستحمل" عبارة تدمر نفسية الطفل الأول وتشعره بعبء غير عادل.`,
-      عدالة: `⚖️ **بناء العدالة والإنصاف داخل البيت:**\n- وزعي المهام المنزلية بالتناوب العادل (يوم على فلان ويوم على فلان).\n- استمعي للشكوى باهتمام: "شايف إن ده مش عدل؟ تعالى فهمني إيه اللي حسسك بكده؟" لتفريغ الشحنة السلبية فوراً.`,
-      favoritism: `⚖️ **Eliminating Perceived Favoritism & Sibling Bitterness:**\n1. **Equity over Equality:** Explain that fair means giving each child what they developmentally need, not identical things.\n2. **Praise in Private:** Praising one child's grades in front of their struggling sibling fosters deep resentment.\n3. **15 Minutes of Dedicated Mom Time:** Spend 15 minutes of uninterrupted, exclusive attention daily with each child.\n4. **Stop the "You are older" burden:** Forcing the firstborn to always compromise causes emotional withdrawal.`,
-
-      احتراق: `🌸 **روشتة أ. سلمى لإنقاذ الأم من الاحتراق النفسي (Mom Burnout):**\n1. **أسقطي وهم "الأم الخارقة المثالية":** لا يوجد أم مثالية! البيت غير المرتب ليومين أو العشاء السريع لن يدمرا مستقبل أطفالك.\n2. **تفويض المهام بدون تردد:** اطلبي مساعدة الزوج أو العائلة، وقومي بتوزيع مهام بسيطة على الأطفال حسب أعمارهم.\n3. **مساحة الأكسجين الشخصية (20 دقيقة مقدسة):** كوب شاي ساخن، دش دافئ، قراءة أو استرخاء بمفردك بدون أطفال يومياً.\n4. **الذنب المزيف:** تذكري دائماً: "الأم المنهكة لا تستطيع تقديم الحب بصبر.. الاعتناء بنفسكِ ليس أنانية بل رعاية لأطفالكِ".`,
-      burnout: `🌸 **Overcoming Maternal Burnout & Overwhelm:**\n1. **Dismantle the "Supermom" Myth:** A messy living room or a quick dinner will not harm your children. Perfection is an illusion.\n2. **Ruthless Delegation:** Delegate chores to your partner and assign age-appropriate responsibilities to the children.\n3. **20 Sacred Daily Minutes:** Recharge uninterrupted with a warm shower, quiet tea, or reading.\n4. **Shed Mom Guilt:** Remember that an emotionally drained mother cannot nurture. Self-care is essential child care.`,
-      ارهاق: `🌸 **دعم الأم المنهكة:**\n- نامي مبكراً ولو ليلة واحدة أسبوعياً.\n- تعلمي قول "لا" للالتزامات الاجتماعية الإضافية التي ترهق طاقتكِ.`,
-
-      خلاف: `🕊️ **حماية الأطفال من الخلافات الأسرية والزوجية:**\n1. **ميثاق الغرفة المغلقة:** اتفقا على تأجيل أي نقاش حاد لغرفة النوم المغلقة بعيداً عن سمع ونظر الأطفال.\n2. **إزالة الشعور بالذنب:** الأطفال غالباً يعتقدون أنهم سبب خلاف الوالدين! طمئنيهم دائماً: "ماما وبابا متفقين على حبكم، وأي نقاش بينا هو موضوع كبار وهيتحل".\n3. **عدم استخدام الطفل كجاسوس أو وسيط:** لا تقولي "روح قول لباباك كذا" أو تسألي الطفل عما فعله الطرف الآخر.\n4. **الحفاظ على الروتين اليومي:** استقرار مواعيد الأكل والمدرسة والنوم يمنح الطفل شعوراً بالأمان رغم أي عواصف.`,
-      marital: `🕊️ **Shielding Children from Marital & Domestic Tension:**\n1. **Closed-Door Protocol:** Delay heated disagreements until children are asleep or away.\n2. **Absolve Child Guilt:** Children often internalize tension as their own fault. Remind them: "Mom and Dad love you unconditionally, this disagreement is between grown-ups and has nothing to do with you."\n3. **Never Weaponize Children:** Avoid using kids as messengers or asking them to take sides.\n4. **Preserve Predictable Routines:** Consistent meal and bedtime schedules anchor their sense of safety.`,
-
-      انطواء: `🤝 **مساعدة الطفل الخجول والانطوائي على تكوين صداقات:**\n1. **احترمي طبيعته:** الانطوائية ميزة وملاحظة دقيقة وليست عيباً، تجنبي نعت الطفل بـ "الخجول" أمامه.\n2. **خطوة الصديق الواحد (Playdate):** لا تلقي به وسط حفل كبير؛ ادعي زميلاً واحداً هادئاً للمنزل لمدة ساعتين في نشاط محدد (تلوين أو ألعاب تركيب).\n3. **تطوير مهارة مميزة:** التميز في رياضة فردية كالسباحة أو العزف أو الرسم يمنحه تقديراً طبيعياً بين زملائه.\n4. **كسر الجليد:** علميه جملاً بسيطة لبدء الحديث: "تحب نلعب كورة مع بعض؟" أو "الرسمة دي حلوة أوي عملتها إزاي؟".`,
-      خجل: `🤝 **علاج خجل الأطفال الشديد في المناسبات:**\n- اسمحي له بالبقاء بجانبكِ في الدقائق الأولى حتى يتأقلم مع المكان دون إجباره على السلام على الجميع فوراً.`,
-      shy: `🤝 **Helping a Shy or Socially Anxious Child Thrive:**\n1. **Stop the "Shy" Label:** Labeling fixes identity. Instead say: "He takes his time to feel comfortable."\n2. **The 1-on-1 Playdate:** Invite one kind classmate over for an engaging low-pressure activity like building blocks.\n3. **Spark a Unique Talent:** Mastery in swimming, art, or chess builds authentic self-confidence.\n4. **Script Icebreakers:** Teach simple opening lines: "Can I join your game?" or "I like your shoes!"`,
-
-      مولود: `🧸 **تهيئة الطفل لاستقبال مولود جديد بحب بدون غيرة:**\n1. **أشركيه قبل الولادة:** دعيه يختار لون بطانية البيبي أو يلمس حركة بطنكِ لتنشأ رابطة حب مبكرة.\n2. **هدية من المولود:** جهزي لعبة يحبها الطفل واجعليها "هدية خاصة من أخيه الصغير تقديراً لأنه البطل الأكبر".\n3. **إشراكه في المسؤولية الخفيفة:** "ممكن تجيب حفاضة لأخوك؟ أنت شاطر أوي ومن غيرك مكنتش هعرف أعمل كده".\n4. **حماية وقته الخاص:** لا تجعلي كل حديث البيت متمحوراً حول المولود الجديد، واحرصي على احتضان الطفل الأكبر أمام الضيوف.`,
-      baby: `🧸 **Welcoming a New Baby Without Sibling Jealousy:**\n1. **Prenatal Bonding:** Let your child feel baby kicks and help choose baby clothing.\n2. **Gift from the Baby:** Have a thoughtful gift waiting "from the baby" to their amazing big brother/sister.\n3. **Helpful Assistant Role:** Involve them in small baby tasks (holding a towel, fetching a diaper) and shower them with praise.\n4. **Preserve Their Priority:** Hug and greet the older child first when returning home or when guests arrive.`,
-    };
+    void trackAppEvent('ai_message_sent', activeConsultant);
 
     try {
-      let botReply = '';
+      const history = messages
+        .filter((m) => m.id !== 'welcome' && !m.isError)
+        .map((m) => ({
+          role: m.role,
+          text: m.text,
+        }));
 
-      // Try backend AI route if online
-      try {
-        const history = messages
-          .filter((m) => m.id !== 'welcome')
-          .map((m) => ({
-            role: m.role,
-            text: m.text,
-          }));
-
-        const res = await fetch('/api/ai-chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            message: textToSend,
-            history,
-            language,
-            consultant: activeConsultant,
-          }),
-        });
-
-        if (res.ok) {
-          const data = await res.json();
-          if (data.reply) {
-            botReply = data.reply;
-          }
-        }
-      } catch {
-        // Fallback to client-side specialized knowledge base
-      }
-
-      // Check client-side specialized answers
-      if (!botReply) {
-        const lower = textToSend.toLowerCase();
-        const kb = activeConsultant === 'salma' ? socialAndFamilyAnswers : pediatricAndBehaviorAnswers;
-
-        for (const [key, answer] of Object.entries(kb)) {
-          if (lower.includes(key.toLowerCase())) {
-            if (activeConsultant === 'salma') {
-              botReply = isAr
-                ? `أهلاً بكِ يا ماما العزيزة 🌸 معكِ أ. سلمى (الأخصائية الاجتماعية والأسرية):\n\n${answer}\n\n🤝 هل تشعرين بأي ضغط آخر حول هذا الأمر؟ أنا هنا لأسمعكِ وأسندكِ خطوة بخطوة!`
-                : `Hello dear Mom 🌸 I am Ms. Salma (Family & Social Specialist):\n\n${answer}\n\n🤝 Would you like further personalized advice on your household dynamic? I am always here for you!`;
-            } else {
-              botReply = isAr
-                ? `أهلاً بكِ يا ماما 🌸 أنا د. مريم (استشارية طب الأطفال والسلوك):\n\n${answer}\n\n🩺 هل تودين معرفة أي تفاصيل إضافية عن طفلكِ؟ أنا معكِ دائماً!`
-                : `Hello Mom 🌸 I am Dr. Mariam (Pediatric & Behavioral Consultant):\n\n${answer}\n\n🩺 Would you like further personalized tips for your child? I am always here for you!`;
-            }
-            break;
-          }
-        }
-      }
-
-      // Check cross-knowledge fallback if not found in current specialist
-      if (!botReply) {
-        const altKb = activeConsultant === 'salma' ? pediatricAndBehaviorAnswers : socialAndFamilyAnswers;
-        const lower = textToSend.toLowerCase();
-        for (const [key, answer] of Object.entries(altKb)) {
-          if (lower.includes(key.toLowerCase())) {
-            const specialistIntro = activeConsultant === 'salma'
-              ? (isAr ? '🌸 معكِ أ. سلمى، وبناءً على التنسيق المشترك مع د. مريم، إليكِ الحل المناسب:' : '🌸 Ms. Salma here, coordinated with Dr. Mariam:')
-              : (isAr ? '🩺 معكِ د. مريم، وبناءً على التنسيق مع أخصائيتنا الاجتماعية أ. سلمى:' : '🩺 Dr. Mariam here, coordinated with Ms. Salma:');
-            botReply = `${specialistIntro}\n\n${answer}`;
-            break;
-          }
-        }
-      }
-
-      // Final default reassuring specialized response for any open-ended question
-      if (!botReply) {
-        if (activeConsultant === 'salma') {
-          botReply = isAr
-            ? `أهلاً بكِ يا ماما العزيزة 🌸 معكِ أ. سلمى، الأخصائية الاجتماعية والأسرية.\n\nلقد قرأت استفسارك بعناية: "${textToSend}".\n\nمن خبرتي في الإرشاد الأسري ودعم الأمهات، أود أن أشارككِ هذه الرؤية والخطوات العملية:\n1. **احتواء المشاعر أولاً:** دائماً نبدأ بالاستماع الفعّال وإشعار الطفل أو أفراد الأسرة بالقبول والأمان دون إطلاق أحكام.\n2. **التعامل مع جذور المشكلة:** الضغوط اليومية والخلافات غالباً ما تعكس احتياجاً غير ملبى للأمان أو الاهتمام.\n3. **خطة الدعم اليومية:** خصصي وقتاً هادئاً للحوار المفتوح، وتجنبي مقارنة الأبناء أو الصراخ.\n\n🌸 هل تفضلين أن نركز على جانب معين (مثل دعم طفلكِ نفسياً أو تخفيف ضغطكِ الشخصي) لنضع خطة مخصصة لكِ؟`
-            : `Hello dear Mom 🌸 Ms. Salma here, Family & Social Specialist.\n\nI carefully read your question: "${textToSend}".\n\nFrom my experience in family guidance and supporting mothers, here is my supportive perspective and action plan:\n1. **Emotional Validation:** Always start with active listening and emotional safety.\n2. **Addressing Root Causes:** Everyday friction often reflects unfulfilled emotional needs.\n3. **Daily Support Routine:** Create a calm space for open communication.\n\n🌸 Would you like us to focus more on supporting your child's emotional wellbeing or managing your own stress?`;
-        } else {
-          botReply = isAr
-            ? `أهلاً بكِ يا ماما 🌸 معكِ د. مريم، استشارية طب الأطفال والسلوك البشري والتربية الإيجابية.\n\nلقد استوعبت استفسارك حول: "${textToSend}".\n\nبناءً على المعايير الطبية والتربوية المعتمدة لرعاية الأبناء، إليكِ التوجيهات الأساسية للتعامل مع هذا الموقف:\n1. **التقييم الشامل:** تأكدي من استقرار الجانب الصحي والبدني للطفل (النوم، التغذية، والحرارة).\n2. **التعامل التربوي الهادئ:** تجنبي ردود الفعل العصبية المفاجئة، واستخدمي القواعد الثابتة مع المرونة في التطبيق.\n3. **المتابعة المستمرة:** إذا لاحظتِ استمرار الأعراض أو صعوبة الموقف، استشيري طبيبك المباشر للفحص العضوي.\n\n🩺 هل يعاني طفلكِ من أي أعراض إضافية أود معرفتها لنحدد بدقة أفضل خطوة تعامل؟`
-            : `Hello Mom 🌸 Dr. Mariam here, Pediatric & Behavioral Consultant.\n\nI reviewed your question regarding: "${textToSend}".\n\nBased on child development and pediatric guidelines, here is my professional recommendation:\n1. **Holistic Assessment:** Ensure your child's physical and biological basics are stable (sleep, hydration, nutrition).\n2. **Calm Behavioral Response:** Avoid reactive yelling and maintain calm, consistent boundaries.\n3. **Continuous Monitoring:** If symptoms or behavioral challenges persist, consult your pediatrician directly.\n\n🩺 Are there any additional symptoms or details I should know to give you more tailored advice?`;
-        }
-      }
-
-      const botMsg: ChatMessage = {
-        id: `m-${Date.now()}`,
-        role: 'model',
-        text: botReply,
-        time: new Date().toLocaleTimeString(isAr ? 'ar-EG' : 'en-US', {
-          hour: '2-digit',
-          minute: '2-digit',
+      const res = await fetch('/api/ai-chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: textToSend,
+          history,
+          language,
+          consultant: activeConsultant,
         }),
-        consultant: activeConsultant,
-      };
+      });
 
-      setMessages((prev) => [...prev, botMsg]);
-    } catch (err) {
-      console.error('Chat error:', err);
+      const data = (await res.json().catch(() => ({}))) as { reply?: string; error?: string };
+
+      if (!res.ok || !data.reply || !data.reply.trim()) {
+        const errorNotice = isAr
+          ? data.error || 'المساعد غير متاح الآن، حاولي لاحقًا'
+          : 'Assistant is currently unavailable, please try again later.';
+
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `err-${Date.now()}`,
+            role: 'model',
+            text: errorNotice,
+            time: new Date().toLocaleTimeString(isAr ? 'ar-EG' : 'en-US', {
+              hour: '2-digit',
+              minute: '2-digit',
+            }),
+            consultant: activeConsultant,
+            isError: true,
+          },
+        ]);
+        return;
+      }
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `m-${Date.now()}`,
+          role: 'model',
+          text: data.reply!.trim(),
+          time: new Date().toLocaleTimeString(isAr ? 'ar-EG' : 'en-US', {
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
+          consultant: activeConsultant,
+        },
+      ]);
+      setHasUsefulResult(true);
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `err-${Date.now()}`,
+          role: 'model',
+          text: isAr
+            ? 'المساعد غير متاح الآن، حاولي لاحقًا'
+            : 'Assistant is currently unavailable, please try again later.',
+          time: new Date().toLocaleTimeString(isAr ? 'ar-EG' : 'en-US', {
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
+          consultant: activeConsultant,
+          isError: true,
+        },
+      ]);
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleCopy = (text: string, id: string) => {
-    navigator.clipboard.writeText(text);
+    navigator.clipboard?.writeText(text);
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2500);
+  };
+
+  const handleTogglePrewrittenTip = (tipId: string) => {
+    const next = expandedTipId === tipId ? null : tipId;
+    setExpandedTipId(next);
+    if (next) {
+      setHasUsefulResult(true);
+    }
   };
 
   if (!isOpen && !embedded) return null;
 
   const isSalma = activeConsultant === 'salma';
+  const filteredStaticTips = STATIC_PREWRITTEN_TIPS.filter(
+    (tip) => tip.consultant === activeConsultant
+  );
+  const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(
+    isAr
+      ? 'جربت نصائح تطبيق ماميز (Mammies) للتربية الإيجابية ورعاية الأطفال واستفدت منها جداً 🌸 جربيه مجاناً من هنا: https://mammies-4iq7.vercel.app'
+      : 'I found helpful parenting & child care guidance on ماميز (Mammies) 🌸 Try it for free: https://mammies-4iq7.vercel.app'
+  )}`;
 
   const containerInner = (
     <div
@@ -347,419 +385,532 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({
           : 'bg-white border-stone-200 text-stone-900'
       } ${
         embedded
-          ? 'max-w-4xl mx-auto rounded-3xl h-[calc(100vh-14.5rem)] min-h-[520px] max-h-[760px]'
-          : `max-w-2xl rounded-2xl shadow-2xl ${isMinimized ? 'h-20' : 'h-[88vh] max-h-[760px]'}`
+          ? 'max-w-4xl mx-auto rounded-3xl h-[calc(100vh-14.5rem)] min-h-[540px] max-h-[820px]'
+          : `max-w-2xl rounded-2xl shadow-2xl ${isMinimized ? 'h-20' : 'h-[88vh] max-h-[820px]'}`
       }`}
     >
-        {/* Top Consultant Switcher Bar */}
+      {/* Top Consultant Switcher Bar */}
+      <div
+        className={`px-4 py-3 border-b flex items-center justify-between gap-2 transition-colors ${
+          isDark ? 'bg-[#12100F] border-[#2E2A27]' : 'bg-[#FAF8F5] border-stone-200'
+        }`}
+      >
         <div
-          className={`px-4 py-3 border-b flex items-center justify-between gap-2 transition-colors ${
-            isDark
-              ? 'bg-[#12100F] border-[#2E2A27]'
-              : 'bg-[#FAF8F5] border-stone-200'
+          className={`inline-flex items-center gap-1 p-1 rounded-xl border ${
+            isDark ? 'bg-[#1B1917] border-[#2E2A27]' : 'bg-[#F3EFE8] border-stone-200'
           }`}
         >
-          <div
-            className={`inline-flex items-center gap-1 p-1 rounded-xl border ${
-              isDark
-                ? 'bg-[#1B1917] border-[#2E2A27]'
-                : 'bg-[#F3EFE8] border-stone-200'
+          <button
+            type="button"
+            onClick={() => setActiveConsultant('mariam')}
+            className={`min-h-[40px] px-3 py-1.5 rounded-lg font-bold text-xs transition flex items-center gap-1.5 cursor-pointer ${
+              !isSalma
+                ? 'bg-[#1D4ED8] text-white shadow-sm'
+                : isDark
+                ? 'text-stone-400 hover:text-stone-100'
+                : 'text-stone-600 hover:text-stone-900'
             }`}
           >
-            <button
-              onClick={() => setActiveConsultant('mariam')}
-              className={`min-h-[40px] px-3 py-1.5 rounded-lg font-bold text-xs transition flex items-center gap-1.5 cursor-pointer ${
-                !isSalma
-                  ? 'bg-[#1D4ED8] text-white shadow-sm'
-                  : isDark
-                  ? 'text-stone-400 hover:text-stone-100'
-                  : 'text-stone-600 hover:text-stone-900'
-              }`}
-            >
-              <Stethoscope className="w-3.5 h-3.5" />
-              <span>{isAr ? 'د. مريم (طبي وتربوي)' : 'Dr. Mariam (Pediatric)'}</span>
-            </button>
+            <Stethoscope className="w-3.5 h-3.5" />
+            <span>{isAr ? 'د. مريم (طبي وتربوي)' : 'Dr. Mariam (Pediatric)'}</span>
+          </button>
 
-            <button
-              onClick={() => setActiveConsultant('salma')}
-              className={`min-h-[40px] px-3 py-1.5 rounded-lg font-bold text-xs transition flex items-center gap-1.5 cursor-pointer ${
-                isSalma
-                  ? 'bg-[#0F766E] text-white shadow-sm'
-                  : isDark
-                  ? 'text-stone-400 hover:text-stone-100'
-                  : 'text-stone-600 hover:text-stone-900'
-              }`}
-            >
-              <Users className="w-3.5 h-3.5" />
-              <span>{isAr ? 'أ. سلمى (اجتماعي وأسري)' : 'Ms. Salma (Social & Family)'}</span>
-            </button>
-          </div>
-
-          {!embedded && (
-            <div className="flex items-center gap-1">
-              <button
-                onClick={() => setIsMinimized(!isMinimized)}
-                className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl transition cursor-pointer ${
-                  isDark
-                    ? 'text-stone-400 hover:text-stone-100 hover:bg-[#24211F]'
-                    : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/70'
-                }`}
-                aria-label={isMinimized ? (isAr ? 'تكبير' : 'Maximize') : (isAr ? 'تصغير' : 'Minimize')}
-                title={isMinimized ? (isAr ? 'تكبير' : 'Maximize') : (isAr ? 'تصغير' : 'Minimize')}
-              >
-                {isMinimized ? <Maximize2 className="w-4 h-4" /> : <Minimize2 className="w-4 h-4" />}
-              </button>
-              <button
-                onClick={onClose}
-                className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl transition cursor-pointer ${
-                  isDark
-                    ? 'text-stone-400 hover:text-stone-100 hover:bg-[#24211F]'
-                    : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/70'
-                }`}
-                aria-label={isAr ? 'إغلاق' : 'Close'}
-                title={isAr ? 'إغلاق' : 'Close'}
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-          )}
+          <button
+            type="button"
+            onClick={() => setActiveConsultant('salma')}
+            className={`min-h-[40px] px-3 py-1.5 rounded-lg font-bold text-xs transition flex items-center gap-1.5 cursor-pointer ${
+              isSalma
+                ? 'bg-[#0F766E] text-white shadow-sm'
+                : isDark
+                ? 'text-stone-400 hover:text-stone-100'
+                : 'text-stone-600 hover:text-stone-900'
+            }`}
+          >
+            <Users className="w-3.5 h-3.5" />
+            <span>{isAr ? 'أ. سلمى (اجتماعي وأسري)' : 'Ms. Salma (Social & Family)'}</span>
+          </button>
         </div>
 
-        {/* Consultant Identity Header */}
-        <div
-          className={`px-4 py-3.5 border-b flex items-center justify-between gap-3 transition-colors ${
-            isDark
-              ? 'bg-[#1B1917] border-[#2E2A27]'
-              : 'bg-white border-stone-200'
-          }`}
-        >
-          <div className="flex items-center gap-3 min-w-0">
-            <div
-              className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border ${
-                isSalma
-                  ? isDark
-                    ? 'bg-teal-950/60 border-teal-800/70 text-teal-400'
-                    : 'bg-teal-50 border-teal-200 text-[#0F766E]'
-                  : isDark
-                  ? 'bg-[#1D4ED8]/15 border-[#1D4ED8]/40 text-[#60A5FA]'
-                  : 'bg-[#1D4ED8]/10 border-[#1D4ED8]/25 text-[#1D4ED8]'
+        {!embedded && (
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setIsMinimized(!isMinimized)}
+              className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl transition cursor-pointer ${
+                isDark
+                  ? 'text-stone-400 hover:text-stone-100 hover:bg-[#24211F]'
+                  : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/70'
               }`}
+              aria-label={isMinimized ? (isAr ? 'تكبير' : 'Maximize') : (isAr ? 'تصغير' : 'Minimize')}
             >
-              {isSalma ? <Users className="w-5 h-5" /> : <Stethoscope className="w-5 h-5" />}
-            </div>
+              {isMinimized ? <Maximize2 className="w-4 h-4" /> : <Minimize2 className="w-4 h-4" />}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl transition cursor-pointer ${
+                isDark
+                  ? 'text-stone-400 hover:text-stone-100 hover:bg-[#24211F]'
+                  : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/70'
+              }`}
+              aria-label={isAr ? 'إغلاق' : 'Close'}
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+        )}
+      </div>
 
-            <div className="min-w-0">
-              <div className="flex items-center flex-wrap gap-2">
-                <h3
-                  className={`text-sm sm:text-base font-extrabold truncate ${
-                    isDark ? 'text-stone-100' : 'text-stone-900'
-                  }`}
-                >
+      {/* Consultant Identity Header */}
+      <div
+        className={`px-4 py-3.5 border-b flex items-center justify-between gap-3 transition-colors ${
+          isDark ? 'bg-[#1B1917] border-[#2E2A27]' : 'bg-white border-stone-200'
+        }`}
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <div
+            className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border ${
+              isSalma
+                ? isDark
+                  ? 'bg-teal-950/60 border-teal-800/70 text-teal-400'
+                  : 'bg-teal-50 border-teal-200 text-[#0F766E]'
+                : isDark
+                ? 'bg-[#1D4ED8]/15 border-[#1D4ED8]/40 text-[#60A5FA]'
+                : 'bg-[#1D4ED8]/10 border-[#1D4ED8]/25 text-[#1D4ED8]'
+            }`}
+          >
+            {isSalma ? <Users className="w-5 h-5" /> : <Stethoscope className="w-5 h-5" />}
+          </div>
+
+          <div className="min-w-0">
+            <div className="flex items-center flex-wrap gap-2">
+              <h3
+                className={`text-sm sm:text-base font-extrabold truncate ${
+                  isDark ? 'text-stone-100' : 'text-stone-900'
+                }`}
+              >
+                {isSalma
+                  ? isAr
+                    ? 'أ. سلمى | مستشارة ماميز (Mammies)'
+                    : 'Ms. Salma | ماميز (Mammies) Guide'
+                  : isAr
+                  ? 'د. مريم | مستشارة ماميز (Mammies)'
+                  : 'Dr. Mariam | ماميز (Mammies) Smart AI'}
+              </h3>
+              <span
+                className={`text-[11px] font-semibold flex items-center gap-1 ${
+                  isSalma ? 'text-teal-700 dark:text-teal-400' : 'text-[#1D4ED8] dark:text-[#60A5FA]'
+                }`}
+              >
+                <Sparkles className="w-3 h-3" />
+                <span>
                   {isSalma
                     ? isAr
-                      ? 'أ. سلمى | الأخصائية الاجتماعية والأسرية'
-                      : 'Ms. Salma | Family & Social Specialist'
+                      ? 'إرشاد أسري'
+                      : 'Family Guidance'
                     : isAr
-                    ? 'د. مريم | مستشارة ماميز الذكية'
-                    : 'Dr. Mariam | Mammies Smart AI'}
-                </h3>
-                <span
-                  className={`text-[11px] font-semibold flex items-center gap-1 ${
-                    isSalma
-                      ? 'text-teal-700 dark:text-teal-400'
-                      : 'text-[#1D4ED8] dark:text-[#60A5FA]'
+                    ? 'طبي وتربوي'
+                    : 'Pediatric AI'}
+                </span>
+              </span>
+            </div>
+            <p className={`text-xs mt-0.5 truncate ${isDark ? 'text-stone-400' : 'text-stone-600'}`}>
+              {isSalma
+                ? isAr
+                  ? 'دعم العلاقات الأسرية • منع التفرقة • علاج التنمر • حماية الأم من الضغوط'
+                  : 'Family harmony, anti-bullying, sibling fairness & mom burnout'
+                : isAr
+                ? 'حل مشكلات الأطفال والعناد وشجار الإخوة • بدون تسجيل دخول'
+                : 'Child defiance, tantrums & sibling rivalry • No login required'}
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setShowPrewrittenTips((v) => !v)}
+          className={`min-h-[38px] px-3 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 shrink-0 cursor-pointer transition ${
+            showPrewrittenTips
+              ? 'bg-amber-600 border-amber-500 text-white'
+              : isDark
+              ? 'bg-[#24211F] border-[#2E2A27] text-amber-300 hover:bg-[#2E2A27]'
+              : 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100'
+          }`}
+        >
+          <BookOpen className="w-3.5 h-3.5" />
+          <span>{isAr ? 'النصائح المكتوبة' : 'Pre-written Tips'}</span>
+          {showPrewrittenTips ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+        </button>
+      </div>
+
+      {!isMinimized && (
+        <>
+          {/* Explicitly Labeled Pre-written Static Tips Drawer (Not AI) */}
+          {showPrewrittenTips && (
+            <div
+              className={`border-b p-3.5 sm:p-4 max-h-64 overflow-y-auto space-y-2.5 ${
+                isDark ? 'bg-[#171412] border-[#2E2A27]' : 'bg-amber-50/60 border-amber-200/80'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h4 className="text-xs sm:text-sm font-black text-amber-700 dark:text-amber-300">
+                    {isAr
+                      ? 'نصائح جاهزة مكتوبة مسبقًا (لا تعتمد على الذكاء الاصطناعي)'
+                      : 'Pre-written Parenting Tips (Static Guide — Not AI)'}
+                  </h4>
+                  <p className="text-[11px] text-stone-500 dark:text-stone-400">
+                    {isAr
+                      ? 'إرشادات ثابتة محررة مسبقًا تعمل فوراً بدون اتصال بالسيرفر أو تسجيل دخول.'
+                      : 'Curated static advice available immediately without AI or sign-in.'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                {filteredStaticTips.map((tip) => {
+                  const isExpanded = expandedTipId === tip.id;
+                  return (
+                    <div
+                      key={tip.id}
+                      className={`rounded-xl border overflow-hidden ${
+                        isDark ? 'bg-[#1F1C19] border-[#2E2A27]' : 'bg-white border-stone-200'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => handleTogglePrewrittenTip(tip.id)}
+                        className="w-full px-3 py-2.5 text-right flex items-center justify-between gap-2 text-xs font-extrabold cursor-pointer hover:bg-black/5 dark:hover:bg-white/5"
+                      >
+                        <span className="flex items-center gap-2">
+                          <span>{tip.emoji}</span>
+                          <span>{isAr ? tip.titleAr : tip.titleEn}</span>
+                        </span>
+                        {isExpanded ? (
+                          <ChevronUp className="w-4 h-4 shrink-0 text-stone-400" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4 shrink-0 text-stone-400" />
+                        )}
+                      </button>
+                      {isExpanded && (
+                        <div className="px-3 pb-3 pt-1 border-t border-stone-100 dark:border-[#2E2A27] text-xs leading-relaxed whitespace-pre-line text-stone-700 dark:text-stone-300">
+                          {isAr ? tip.bodyAr : tip.bodyEn}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Messages Area */}
+          <div
+            className={`flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 ${
+              isDark ? 'bg-[#12100F]' : 'bg-[#FAF8F5]'
+            }`}
+          >
+            {messages.map((m) => {
+              const isModel = m.role === 'model';
+              const modelIsSalma = m.consultant === 'salma';
+              return (
+                <div
+                  key={m.id}
+                  className={`flex items-start gap-2.5 sm:gap-3 ${
+                    isModel ? 'justify-start' : 'justify-end'
                   }`}
                 >
-                  <Sparkles className="w-3 h-3" />
-                  <span>
+                  {isModel && (
+                    <div
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center text-white shrink-0 mt-0.5 ${
+                        m.isError
+                          ? 'bg-rose-600'
+                          : modelIsSalma
+                          ? 'bg-[#0F766E]'
+                          : 'bg-[#1D4ED8]'
+                      }`}
+                    >
+                      {m.isError ? (
+                        <AlertCircle className="w-4 h-4" />
+                      ) : modelIsSalma ? (
+                        <Users className="w-4 h-4" />
+                      ) : (
+                        <Stethoscope className="w-4 h-4" />
+                      )}
+                    </div>
+                  )}
+
+                  <div
+                    className={`max-w-[85%] sm:max-w-[80%] rounded-2xl p-3.5 sm:p-4 text-xs sm:text-sm leading-relaxed ${
+                      m.isError
+                        ? 'bg-rose-50 dark:bg-rose-950/35 border border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200'
+                        : isModel
+                        ? isDark
+                          ? 'bg-[#1B1917] text-stone-100 border border-[#2E2A27]'
+                          : 'bg-white text-stone-800 border border-stone-200 shadow-xs'
+                        : 'bg-[#1D4ED8] text-white rounded-be-none'
+                    }`}
+                  >
+                    <div className="whitespace-pre-line break-words font-sans">
+                      {m.text.split(/(\*\*[^*]+\*\*)/g).map((part, idx) =>
+                        part.startsWith('**') && part.endsWith('**') ? (
+                          <strong key={idx} className="font-extrabold">
+                            {part.slice(2, -2)}
+                          </strong>
+                        ) : (
+                          <React.Fragment key={idx}>{part}</React.Fragment>
+                        )
+                      )}
+                    </div>
+
+                    {m.isError && (
+                      <div className="mt-2.5 pt-2 border-t border-rose-200 dark:border-rose-800/70">
+                        <button
+                          type="button"
+                          onClick={() => setShowPrewrittenTips(true)}
+                          className="text-[11px] font-extrabold underline text-amber-700 dark:text-amber-300 cursor-pointer flex items-center gap-1"
+                        >
+                          <BookOpen className="w-3.5 h-3.5" />
+                          <span>
+                            {isAr
+                              ? 'تصفّحي النصائح الجاهزة المكتوبة مسبقًا (لا تعتمد على الذكاء الاصطناعي)'
+                              : 'Open pre-written parenting tips (Static Guide)'}
+                          </span>
+                        </button>
+                      </div>
+                    )}
+
+                    <div
+                      className={`flex items-center justify-between gap-3 mt-2.5 text-[11px] tabular-nums ${
+                        isModel
+                          ? isDark
+                            ? 'text-stone-400 border-t border-[#2E2A27] pt-2'
+                            : 'text-stone-500 border-t border-stone-100 pt-2'
+                          : 'text-blue-100'
+                      }`}
+                    >
+                      <span>{m.time}</span>
+                      {isModel && m.id !== 'welcome' && !m.isError && (
+                        <button
+                          type="button"
+                          onClick={() => handleCopy(m.text, m.id)}
+                          className="hover:text-[#1D4ED8] dark:hover:text-[#60A5FA] flex items-center gap-1 transition cursor-pointer font-medium"
+                        >
+                          {copiedId === m.id ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                              <span>{isAr ? 'تم النسخ' : 'Copied'}</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3.5 h-3.5" />
+                              <span>{isAr ? 'نسخ الإجابة' : 'Copy'}</span>
+                            </>
+                          )}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {!isModel && (
+                    <div
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 border ${
+                        isDark
+                          ? 'bg-[#24211F] border-[#2E2A27] text-stone-300'
+                          : 'bg-[#F3EFE8] border-stone-200 text-stone-700'
+                      }`}
+                    >
+                      <User className="w-4 h-4" />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+
+            {isLoading && (
+              <div className="flex items-start gap-3">
+                <div
+                  className={`w-8 h-8 rounded-xl flex items-center justify-center text-white shrink-0 ${
+                    isSalma ? 'bg-[#0F766E]' : 'bg-[#1D4ED8]'
+                  }`}
+                >
+                  {isSalma ? <Users className="w-4 h-4" /> : <Stethoscope className="w-4 h-4" />}
+                </div>
+                <div
+                  className={`p-3.5 rounded-2xl border text-xs flex items-center gap-2 ${
+                    isDark
+                      ? 'bg-[#1B1917] border-[#2E2A27] text-stone-300'
+                      : 'bg-white border-stone-200 text-stone-700'
+                  }`}
+                >
+                  <div
+                    className={`w-2 h-2 rounded-full animate-bounce ${
+                      isSalma ? 'bg-[#0F766E]' : 'bg-[#1D4ED8]'
+                    }`}
+                  />
+                  <div
+                    className={`w-2 h-2 rounded-full animate-bounce [animation-delay:0.2s] ${
+                      isSalma ? 'bg-[#0F766E]' : 'bg-[#1D4ED8]'
+                    }`}
+                  />
+                  <div
+                    className={`w-2 h-2 rounded-full animate-bounce [animation-delay:0.4s] ${
+                      isSalma ? 'bg-[#0F766E]' : 'bg-[#1D4ED8]'
+                    }`}
+                  />
+                  <span
+                    className={`font-semibold mx-1 ${
+                      isSalma ? 'text-teal-700 dark:text-teal-400' : 'text-[#1D4ED8] dark:text-[#60A5FA]'
+                    }`}
+                  >
                     {isSalma
                       ? isAr
-                        ? 'إرشاد أسري'
-                        : 'Family Guidance'
+                        ? 'أ. سلمى تكتب التوجيه الأسري والاجتماعي...'
+                        : 'Ms. Salma is preparing family guidance...'
                       : isAr
-                      ? 'طبي وتربوي'
-                      : 'Pediatric AI'}
+                      ? 'د. مريم تكتب الرد الطبي والتربوي...'
+                      : 'Dr. Mariam is formulating guidance...'}
                   </span>
-                </span>
+                </div>
               </div>
-              <p
-                className={`text-xs mt-0.5 truncate ${
+            )}
+
+            <div ref={messagesEndRef} />
+          </div>
+
+          {/* Share with a Friend Banner (appears after first useful result or tip) */}
+          {hasUsefulResult && (
+            <div
+              className={`px-4 py-2.5 border-t flex flex-wrap items-center justify-between gap-2 ${
+                isDark
+                  ? 'bg-emerald-950/30 border-emerald-900/50'
+                  : 'bg-emerald-50 border-emerald-200'
+              }`}
+            >
+              <span className="text-xs font-extrabold text-emerald-800 dark:text-emerald-300">
+                {isAr
+                  ? 'هل استفدتِ من الإجابة أو النصائح؟ شاركي الفائدة مع أم أخرى'
+                  : 'Found this helpful? Share it with another mom'}
+              </span>
+              <a
+                href={whatsappShareUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => void trackAppEvent('share_click', 'ai_chat_whatsapp')}
+                className="min-h-[36px] px-3.5 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-black text-xs flex items-center gap-1.5 transition shadow-xs"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                <span>{isAr ? 'شاركي مع صديقتك' : 'Share with a friend'}</span>
+              </a>
+            </div>
+          )}
+
+          {/* Quick Suggestions */}
+          <div
+            className={`px-4 py-2.5 border-t overflow-x-auto scrollbar-none transition-colors ${
+              isDark ? 'border-[#2E2A27] bg-[#1B1917]' : 'border-stone-200 bg-[#FAF8F5]'
+            }`}
+          >
+            <div className="flex items-center gap-2 min-w-max">
+              <span
+                className={`text-[11px] font-bold shrink-0 mx-1 ${
                   isDark ? 'text-stone-400' : 'text-stone-600'
                 }`}
               >
                 {isSalma
                   ? isAr
-                    ? 'دعم العلاقات الأسرية • منع التفرقة • علاج التنمر • حماية الأم من الضغوط'
-                    : 'Family dynamics, anti-bullying, fairness & maternal burnout prevention'
+                    ? 'اسألي الذكاء الاصطناعي:'
+                    : 'Ask AI:'
                   : isAr
-                  ? 'حل مشكلات الأطفال والعناد وشجار الإخوة • إرشادات طبية وتربوية موثوقة'
-                  : 'Child defiance, tantrums & sibling rivalry • Evidence-based pediatric guidance'}
-              </p>
+                  ? 'أسئلة للذكاء الاصطناعي:'
+                  : 'Ask AI:'}
+              </span>
+              {currentQuickPrompts.map((p, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => handleSend(p.label)}
+                  disabled={isLoading}
+                  className={`min-h-[36px] px-3 py-1.5 rounded-xl border text-xs font-medium transition shrink-0 flex items-center gap-1.5 cursor-pointer disabled:opacity-50 ${
+                    isDark
+                      ? 'bg-[#24211F] hover:bg-[#2E2A27] text-stone-200 border-[#2E2A27]'
+                      : 'bg-white hover:bg-[#F3EFE8] text-stone-700 hover:text-stone-900 border-stone-200'
+                  }`}
+                >
+                  <span>{p.emoji}</span>
+                  <span>{p.label}</span>
+                </button>
+              ))}
             </div>
           </div>
-        </div>
 
-        {!isMinimized && (
-          <>
-            {/* Messages Area */}
-            <div
-              className={`flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 ${
-                isDark ? 'bg-[#12100F]' : 'bg-[#FAF8F5]'
-              }`}
+          {/* Input Bar */}
+          <div
+            className={`p-3 sm:p-4 border-t transition-colors ${
+              isDark ? 'border-[#2E2A27] bg-[#1B1917]' : 'border-stone-200 bg-white'
+            }`}
+          >
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSend();
+              }}
+              className="flex items-center gap-2"
             >
-              {messages.map((m) => {
-                const isModel = m.role === 'model';
-                const modelIsSalma = m.consultant === 'salma';
-                return (
-                  <div
-                    key={m.id}
-                    className={`flex items-start gap-2.5 sm:gap-3 ${
-                      isModel ? 'justify-start' : 'justify-end'
-                    }`}
-                  >
-                    {isModel && (
-                      <div
-                        className={`w-8 h-8 rounded-xl flex items-center justify-center text-white shrink-0 mt-0.5 ${
-                          modelIsSalma ? 'bg-[#0F766E]' : 'bg-[#1D4ED8]'
-                        }`}
-                      >
-                        {modelIsSalma ? (
-                          <Users className="w-4 h-4" />
-                        ) : (
-                          <Stethoscope className="w-4 h-4" />
-                        )}
-                      </div>
-                    )}
-
-                    <div
-                      className={`max-w-[85%] sm:max-w-[80%] rounded-2xl p-3.5 sm:p-4 text-xs sm:text-sm leading-relaxed ${
-                        isModel
-                          ? isDark
-                            ? 'bg-[#1B1917] text-stone-100 border border-[#2E2A27]'
-                            : 'bg-white text-stone-800 border border-stone-200 shadow-xs'
-                          : 'bg-[#1D4ED8] text-white rounded-be-none'
-                      }`}
-                    >
-                      <div className="whitespace-pre-line break-words font-sans">
-                        {m.text.split(/(\*\*[^*]+\*\*)/g).map((part, idx) =>
-                          part.startsWith('**') && part.endsWith('**') ? (
-                            <strong key={idx} className="font-extrabold">
-                              {part.slice(2, -2)}
-                            </strong>
-                          ) : (
-                            <React.Fragment key={idx}>{part}</React.Fragment>
-                          )
-                        )}
-                      </div>
-
-                      <div
-                        className={`flex items-center justify-between gap-3 mt-2.5 text-[11px] tabular-nums ${
-                          isModel
-                            ? isDark
-                              ? 'text-stone-400 border-t border-[#2E2A27] pt-2'
-                              : 'text-stone-500 border-t border-stone-100 pt-2'
-                            : 'text-blue-100'
-                        }`}
-                      >
-                        <span>{m.time}</span>
-                        {isModel && m.id !== 'welcome' && (
-                          <button
-                            onClick={() => handleCopy(m.text, m.id)}
-                            className="hover:text-[#1D4ED8] dark:hover:text-[#60A5FA] flex items-center gap-1 transition cursor-pointer font-medium"
-                          >
-                            {copiedId === m.id ? (
-                              <>
-                                <Check className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
-                                <span>{isAr ? 'تم النسخ' : 'Copied'}</span>
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="w-3.5 h-3.5" />
-                                <span>{isAr ? 'نسخ الإجابة' : 'Copy'}</span>
-                              </>
-                            )}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-
-                    {!isModel && (
-                      <div
-                        className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 border ${
-                          isDark
-                            ? 'bg-[#24211F] border-[#2E2A27] text-stone-300'
-                            : 'bg-[#F3EFE8] border-stone-200 text-stone-700'
-                        }`}
-                      >
-                        <User className="w-4 h-4" />
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-
-              {isLoading && (
-                <div className="flex items-start gap-3">
-                  <div
-                    className={`w-8 h-8 rounded-xl flex items-center justify-center text-white shrink-0 ${
-                      isSalma ? 'bg-[#0F766E]' : 'bg-[#1D4ED8]'
-                    }`}
-                  >
-                    {isSalma ? <Users className="w-4 h-4" /> : <Stethoscope className="w-4 h-4" />}
-                  </div>
-                  <div
-                    className={`p-3.5 rounded-2xl border text-xs flex items-center gap-2 ${
-                      isDark
-                        ? 'bg-[#1B1917] border-[#2E2A27] text-stone-300'
-                        : 'bg-white border-stone-200 text-stone-700'
-                    }`}
-                  >
-                    <div
-                      className={`w-2 h-2 rounded-full animate-bounce ${
-                        isSalma ? 'bg-[#0F766E]' : 'bg-[#1D4ED8]'
-                      }`}
-                    />
-                    <div
-                      className={`w-2 h-2 rounded-full animate-bounce [animation-delay:0.2s] ${
-                        isSalma ? 'bg-[#0F766E]' : 'bg-[#1D4ED8]'
-                      }`}
-                    />
-                    <div
-                      className={`w-2 h-2 rounded-full animate-bounce [animation-delay:0.4s] ${
-                        isSalma ? 'bg-[#0F766E]' : 'bg-[#1D4ED8]'
-                      }`}
-                    />
-                    <span
-                      className={`font-semibold mx-1 ${
-                        isSalma ? 'text-teal-700 dark:text-teal-400' : 'text-[#1D4ED8] dark:text-[#60A5FA]'
-                      }`}
-                    >
-                      {isSalma
-                        ? isAr
-                          ? 'أ. سلمى تكتب التوجيه الأسري والاجتماعي...'
-                          : 'Ms. Salma is preparing family guidance...'
-                        : isAr
-                        ? 'د. مريم تكتب الرد الطبي والتربوي...'
-                        : 'Dr. Mariam is formulating guidance...'}
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              <div ref={messagesEndRef} />
-            </div>
-
-            {/* Quick Suggestions */}
-            <div
-              className={`px-4 py-2.5 border-t overflow-x-auto scrollbar-none transition-colors ${
-                isDark
-                  ? 'border-[#2E2A27] bg-[#1B1917]'
-                  : 'border-stone-200 bg-[#FAF8F5]'
-              }`}
-            >
-              <div className="flex items-center gap-2 min-w-max">
-                <span
-                  className={`text-[11px] font-bold shrink-0 mx-1 ${
-                    isDark ? 'text-stone-400' : 'text-stone-600'
-                  }`}
-                >
-                  {isSalma
+              <input
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder={
+                  isSalma
                     ? isAr
-                      ? 'موضوعات أسرية:'
-                      : 'Family Topics:'
+                      ? 'اسألي أ. سلمى (تنمر، خلافات أسرية، تفرقة بين الأبناء، إرهاق الأم)...'
+                      : 'Ask Ms. Salma (bullying, family tension, sibling fairness, mom burnout)...'
                     : isAr
-                    ? 'مشكلات شائعة:'
-                    : 'Common Topics:'}
-                </span>
-                {currentQuickPrompts.map((p, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => handleSend(p.label)}
-                    disabled={isLoading}
-                    className={`min-h-[36px] px-3 py-1.5 rounded-xl border text-xs font-medium transition shrink-0 flex items-center gap-1.5 cursor-pointer disabled:opacity-50 ${
-                      isDark
-                        ? 'bg-[#24211F] hover:bg-[#2E2A27] text-stone-200 border-[#2E2A27]'
-                        : 'bg-white hover:bg-[#F3EFE8] text-stone-700 hover:text-stone-900 border-stone-200'
-                    }`}
-                  >
-                    <span>{p.emoji}</span>
-                    <span>{p.label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
+                    ? 'اسألي د. مريم (عناد، شجار، مذاكرة، حرارة، نوم)...'
+                    : 'Ask Dr. Mariam (stubbornness, fights, homework, fever)...'
+                }
+                disabled={isLoading}
+                className={`flex-1 min-h-[44px] py-2.5 px-4 rounded-xl border text-xs sm:text-sm focus:outline-none transition ${
+                  isDark
+                    ? 'bg-[#12100F] border-[#2E2A27] text-stone-100 placeholder-stone-500 focus:border-[#1D4ED8]'
+                    : 'bg-[#FAF8F5] border-stone-300 text-stone-900 placeholder-stone-400 focus:bg-white focus:border-[#1D4ED8]'
+                }`}
+              />
 
-            {/* Input Bar */}
-            <div
-              className={`p-3 sm:p-4 border-t transition-colors ${
-                isDark
-                  ? 'border-[#2E2A27] bg-[#1B1917]'
-                  : 'border-stone-200 bg-white'
-              }`}
-            >
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleSend();
-                }}
-                className="flex items-center gap-2"
-              >
-                <input
-                  type="text"
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder={
-                    isSalma
-                      ? isAr
-                        ? 'اسألي أ. سلمى (تنمر، خلافات أسرية، تفرقة بين الأبناء، إرهاق الأم)...'
-                        : 'Ask Ms. Salma (bullying, family tension, sibling fairness, mom burnout)...'
-                      : isAr
-                      ? 'اسألي د. مريم (عناد، شجار، مذاكرة، حرارة، نوم)...'
-                      : 'Ask Dr. Mariam (stubbornness, fights, homework, fever)...'
-                  }
-                  disabled={isLoading}
-                  className={`flex-1 min-h-[44px] py-2.5 px-4 rounded-xl border text-xs sm:text-sm focus:outline-none transition ${
-                    isDark
-                      ? 'bg-[#12100F] border-[#2E2A27] text-stone-100 placeholder-stone-500 focus:border-[#1D4ED8]'
-                      : 'bg-[#FAF8F5] border-stone-300 text-stone-900 placeholder-stone-400 focus:bg-white focus:border-[#1D4ED8]'
-                  }`}
-                />
-
-                <button
-                  type="submit"
-                  disabled={!input.trim() || isLoading}
-                  className={`min-h-[44px] px-4 sm:px-5 rounded-xl text-white font-bold text-xs transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shrink-0 ${
-                    isSalma
-                      ? 'bg-[#0F766E] hover:bg-teal-800'
-                      : 'bg-[#1D4ED8] hover:bg-[#1E40AF]'
-                  }`}
-                >
-                  <Send className={`w-4 h-4 ${isAr ? 'rotate-180' : ''}`} />
-                  <span className="hidden sm:inline">{isAr ? 'إرسال' : 'Send'}</span>
-                </button>
-              </form>
-
-              {/* Disclaimer */}
-              <div
-                className={`mt-2.5 text-[11px] text-center flex items-center justify-center gap-1.5 ${
-                  isDark ? 'text-stone-400' : 'text-stone-500'
+              <button
+                type="submit"
+                disabled={!input.trim() || isLoading}
+                className={`min-h-[44px] px-4 sm:px-5 rounded-xl text-white font-bold text-xs transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shrink-0 ${
+                  isSalma ? 'bg-[#0F766E] hover:bg-teal-800' : 'bg-[#1D4ED8] hover:bg-[#1E40AF]'
                 }`}
               >
-                <AlertCircle className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0" />
-                <span>
-                  {isSalma
-                    ? isAr
-                      ? 'إرشادات الأخصائية الاجتماعية للتوجيه الأسري والدعم النفسي لبيئة منزلية هادئة وسعيدة.'
-                      : 'Social specialist guidance is for family harmony & maternal emotional wellbeing.'
-                    : isAr
-                    ? 'إرشادات الذكاء الاصطناعي للتثقيف والتربية الإيجابية، وفي حالات الطوارئ الطبية راجعي الطبيب فوراً.'
-                    : 'AI guidance is for educational & parenting support. Consult a physician for acute emergencies.'}
-                </span>
-              </div>
+                <Send className={`w-4 h-4 ${isAr ? 'rotate-180' : ''}`} />
+                <span className="hidden sm:inline">{isAr ? 'إرسال' : 'Send'}</span>
+              </button>
+            </form>
+
+            {/* Disclaimer */}
+            <div
+              className={`mt-2.5 text-[11px] text-center flex items-center justify-center gap-1.5 ${
+                isDark ? 'text-stone-400' : 'text-stone-500'
+              }`}
+            >
+              <AlertCircle className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0" />
+              <span>
+                {isSalma
+                  ? isAr
+                    ? 'إرشادات ماميز (Mammies) للتوجيه الأسري العام ولا تغني عن استشارة المختص.'
+                    : 'ماميز (Mammies) guidance is educational and not a replacement for a specialist.'
+                  : isAr
+                  ? 'إرشادات ماميز (Mammies) للتثقيف العام؛ وفي حالات الطوارئ راجعي الطبيب فوراً.'
+                  : 'ماميز (Mammies) AI guidance is educational; consult a pediatrician for emergencies.'}
+              </span>
             </div>
-          </>
-        )}
-      </div>
+          </div>
+        </>
+      )}
+    </div>
   );
 
   if (embedded) {

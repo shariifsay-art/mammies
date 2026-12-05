@@ -74,8 +74,8 @@ export const DisclaimerModal: React.FC<DisclaimerModalProps> = ({
                 <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
                 <p className="text-xs font-medium">
                   {isAr
-                    ? 'تطبيق mamiz هو منصة تقنية ومساعد ذكي للإرشاد الأسري والصحي العام، ولا يُعتبر بأي حال من الأحوال بديلاً عن الاستشارة الطبية المباشرة، التشخيص السريري، أو العلاج النفسي المعتمد من الأطباء والمختصين.'
-                    : 'mamiz app is a technical platform and smart assistant for general family and health guidance, and is not a substitute for direct medical consultation, clinical diagnosis, or certified professional therapy.'}
+                    ? 'تطبيق ماميز (Mammies) هو منصة تقنية ومساعد ذكي للإرشاد الأسري والصحي العام، ولا يُعتبر بأي حال من الأحوال بديلاً عن الاستشارة الطبية المباشرة، التشخيص السريري، أو العلاج النفسي المعتمد من الأطباء والمختصين.'
+                    : 'Mammies app is a technical platform and smart assistant for general family and health guidance, and is not a substitute for direct medical consultation, clinical diagnosis, or certified professional therapy.'}
                 </p>
               </div>
 

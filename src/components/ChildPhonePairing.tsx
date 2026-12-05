@@ -1084,9 +1084,9 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({ appUrl, on
               )}
               <a
                 href={`https://wa.me/${(() => {
-                  const d = (appConfig.customerServiceWhatsapp || '201100460241').replace(/[^0-9]/g, '');
-                  return d.startsWith('01') && d.length === 11 ? `2${d}` : d || '201100460241';
-                })()}?text=${encodeURIComponent('السلام عليكم، أجرب تطبيق ماميز وأحتاج مساعدة في ربط هاتف طفلي')}`}
+                  const d = (appConfig.customerServiceWhatsapp || '201220711637').replace(/[^0-9]/g, '');
+                  return d.startsWith('01') && d.length === 11 ? `2${d}` : d || '201220711637';
+                })()}?text=${encodeURIComponent('السلام عليكم، أجرب تطبيق ماميز (Mammies) وأحتاج مساعدة في إعداد وضع الأم والطفل')}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="min-h-[38px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 transition"
@@ -1099,43 +1099,54 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({ appUrl, on
         )
       )}
 
+      {/* Explicit Mom PWA vs Separate Android Child App Architecture Notice */}
+      <div className="mb-6 p-4 sm:p-5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border-2 border-amber-300 dark:border-amber-800/60 space-y-2">
+        <div className="flex items-center gap-2 text-xs sm:text-sm font-black text-amber-900 dark:text-amber-200">
+          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+          <span>توضيح مهم: هاتف الأم يستخدم الرابط (PWA)، وهاتف الطفل يحتاج تطبيق أندرويد منفصل</span>
+        </div>
+        <p className="text-xs text-amber-900/90 dark:text-amber-200/90 leading-relaxed">
+          يعمل هاتف الأم من هذا الرابط مباشرة كتطبيق ويب (PWA). أما المزايا الحساسة على جهاز الطفل مثل التتبع اللحظي المستمر للموقع في الخلفية أو قفل الشاشة والتطبيقات عن بُعد، فتحتاج تثبيت <strong>تطبيق أندرويد منفصل خاص بهاتف الطفل (Android Companion App)</strong> فور إتاحته ولا تعمل عبر المتصفح وحده.
+        </p>
+      </div>
+
       {/* 3-Step Visual Pairing Quick Guide */}
       <div className="mb-6 p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-xs sm:text-sm font-black text-stone-900 dark:text-stone-50">
             <HelpCircle className="w-4 h-4 text-[#1D4ED8]" />
-            <span>كيف يتم ربط هاتفين في 3 خطوات بسيطة؟</span>
+            <span>كيف يتم الربط بين تطبيق الأم وتطبيق الطفل عند توفره؟</span>
           </div>
           <span className="text-[11px] text-teal-700 dark:text-teal-400 font-bold">
-            سحابي وآمن 100%
+            PWA للأم + تطبيق أندرويد للطفل
           </span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs leading-relaxed text-stone-600 dark:text-stone-300">
           <div className="p-3 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] space-y-1">
             <div className="font-bold text-[#1D4ED8] dark:text-[#60A5FA] flex items-center gap-1.5">
               <span className="w-5 h-5 rounded-full bg-[#1D4ED8]/10 flex items-center justify-center text-[10px] font-mono">1</span>
-              <span>على هاتف الأم</span>
+              <span>على هاتف الأم (PWA)</span>
             </div>
             <p className="text-[11px] text-stone-500 dark:text-stone-400">
-              سجلي الدخول بحساب Google ثم افتحي تبويب «كود الربط والـ QR» لتجدي كودك السحابي جاهزاً ومفعّلاً تلقائياً.
+              استخدمي الرابط على هاتفك، وسجلي الدخول بحساب Google ثم افتحي تبويب «كود الربط والـ QR» لإنشاء كود الأسرة.
             </p>
           </div>
           <div className="p-3 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] space-y-1">
             <div className="font-bold text-teal-700 dark:text-teal-400 flex items-center gap-1.5">
               <span className="w-5 h-5 rounded-full bg-teal-600/10 flex items-center justify-center text-[10px] font-mono">2</span>
-              <span>على هاتف الابن</span>
+              <span>على هاتف الطفل (تطبيق منفصل)</span>
             </div>
             <p className="text-[11px] text-stone-500 dark:text-stone-400">
-              افتحي نفس الرابط، واختاري زر «وضع هاتف الأبناء»، ثم امسحي الـ QR أو اكتبي الكود واضغطي «تأكيد الربط».
+              عند تثبيت تطبيق الطفل المنفصل على أندرويد ومنحه الأذونات اللازمة، يتم إدخال كود الأسرة أو مسح الـ QR.
             </p>
           </div>
           <div className="p-3 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] space-y-1">
             <div className="font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
               <span className="w-5 h-5 rounded-full bg-amber-600/10 flex items-center justify-center text-[10px] font-mono">3</span>
-              <span>الاتصال الفوري</span>
+              <span>المزامنة والتحكم</span>
             </div>
             <p className="text-[11px] text-stone-500 dark:text-stone-400">
-              يظهر هاتف طفلكِ فوراً في لوحة الأم مع الخريطة، شحن البطارية، وقفل الشاشة، وزر استغاثة SOS.
+              بعد إتمام الربط الفعلي مع تطبيق الطفل، تصل تحديثات الحالة والتنبيهات إلى لوحة الأم بشكل آمن.
             </p>
           </div>
         </div>
@@ -1145,13 +1156,13 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({ appUrl, on
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
         <div className="space-y-2 max-w-2xl">
           <div className="text-xs font-bold tracking-wide text-[#1D4ED8] dark:text-[#60A5FA]">
-            الحماية الأسرية المباشرة · Kids & Mom Safety Link
+            إدارة ربط الأسرة · Mom PWA & Separate Child App
           </div>
           <h2 className="text-2xl sm:text-3xl font-black text-stone-900 dark:text-stone-50">
-            ربط هاتف الأبناء بهاتف الأم
+            ربط تطبيق الطفل بهاتف الأم
           </h2>
           <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-            تابعي الموقع المباشر عبر GPS، مستوى البطارية، قفل الشاشة لوقت النوم والمذاكرة، وتلقي إشارة استغاثة SOS الفورية.
+            لوحة الأم تعمل عبر المتصفح (PWA)، بينما التتبع الخلفي وقفل الشاشة يتطلبان تطبيق أندرويد منفصل على هاتف الطفل.
           </p>
         </div>
 
@@ -1364,7 +1375,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({ appUrl, on
                   لم يتم ربط هاتف طفل بحسابكِ بعد
                 </h3>
                 <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
-                  أنشئي كود الربط السحابي الآن، ثم افتحي ماميز على هاتف طفلكِ واختاري «وضع هاتف الطفل» لإدخال الكود أو مسح الـ QR.
+                  أنشئي كود الربط السحابي الآن من تبويب «كود الربط والـ QR» ليكون جاهزاً لربطه بتطبيق الطفل المنفصل على أندرويد عند توفره.
                 </p>
               </div>
               <button
@@ -1763,9 +1774,9 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({ appUrl, on
           {parentTab === 'pair' && (
             <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] text-center space-y-5 max-w-lg mx-auto">
               <div>
-                <h3 className="text-lg font-black text-stone-900 dark:text-stone-100">كود ربط هاتف الطفل الجديد</h3>
+                <h3 className="text-lg font-black text-stone-900 dark:text-stone-100">كود ربط تطبيق الطفل المنفصل</h3>
                 <p className="text-xs text-stone-600 dark:text-stone-400 mt-1">
-                  اضغطي تفعيل الكود سحابياً، ثم افتحي ماميز على هاتف طفلكِ واختاري «وضع هاتف الطفل» وامسحي الكود أو اكتبي الرمز:
+                  هاتف الأم يستخدم هذا الرابط (PWA)، بينما يُدخل هذا الكود داخل تطبيق الطفل المنفصل على أندرويد عند توفره:
                 </p>
               </div>
 

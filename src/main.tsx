@@ -111,11 +111,20 @@ if (rootEl) {
       <App />
     </AppErrorBoundary>
   );
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('mammies:mounted'));
+  }
 }
 
-const APP_CACHE_VERSION = '2026-12-05-v4';
+const APP_CACHE_VERSION = '2026-12-05-v5';
 
-// Service Worker & Cache Freshness Manager
+declare global {
+  interface Window {
+    __mammiesApplySwUpdate?: () => void | Promise<void>;
+  }
+}
+
+// Service Worker & Cache Freshness Manager (Prompt Mode — no auto reload)
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator && !isBypassSwActive()) {
   (async () => {
     try {
@@ -142,24 +151,34 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator && !isBypassSw
         return;
       }
 
-      // Reload automatically ONLY when an existing Service Worker is replaced by a new version
-      const hadController = Boolean(navigator.serviceWorker.controller);
+      let userRequestedUpdate = false;
       let refreshing = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!hadController || refreshing) return;
+        if (!userRequestedUpdate || refreshing) return;
         refreshing = true;
         window.location.reload();
       });
 
+      const notifySwUpdateAvailable = (applyFn: () => void | Promise<void>) => {
+        window.__mammiesApplySwUpdate = applyFn;
+        window.dispatchEvent(new CustomEvent('mammies:sw-update'));
+      };
+
       const updateSW = registerSW({
         immediate: true,
         onNeedRefresh() {
-          updateSW(true).catch(() => {});
+          notifySwUpdateAvailable(() => {
+            userRequestedUpdate = true;
+            return updateSW(true).catch(() => {});
+          });
         },
         onRegisteredSW(_swUrl, registration) {
           if (registration) {
             if (registration.waiting) {
-              registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+              notifySwUpdateAvailable(() => {
+                userRequestedUpdate = true;
+                registration.waiting?.postMessage({ type: 'SKIP_WAITING' });
+              });
             }
             registration.update().catch(() => {});
 

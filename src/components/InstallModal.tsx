@@ -16,7 +16,6 @@ import confetti from 'canvas-confetti';
 import { QRCodeSVG } from 'qrcode.react';
 import { DeviceInfo, getInstallSteps } from '../utils/pwa-utils';
 import { clearPwaCacheAndReload } from '../utils/pwaDiagnostics';
-import { AppPackageDownloadButton } from './AppPackageDownloadButton';
 import appIconMark from '../assets/images/mammies_icon_mark.jpg';
 
 interface InstallModalProps {
@@ -93,10 +92,10 @@ export const InstallModal: React.FC<InstallModalProps> = ({
             />
             <div>
               <h2 id="modal-title" className="text-lg sm:text-xl font-black">
-                تنزيل وتثبيت تطبيق ماميز
+                تنزيل وتثبيت تطبيق ماميز (Mammies)
               </h2>
               <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-                رعاية الأم والطفل · تثبيت مباشر كأي تطبيق أصلي بدون متجر
+                رعاية الأم والطفل · تثبيت مباشر على هاتف الأم (PWA) بدون متجر
               </p>
             </div>
           </div>
@@ -234,16 +233,8 @@ export const InstallModal: React.FC<InstallModalProps> = ({
                 </div>
               )}
 
-              {/* Direct Package Download */}
-              <div className="pt-4 border-t border-stone-200 dark:border-[#2E2A27] space-y-2">
-                <AppPackageDownloadButton
-                  deviceInfo={deviceInfo}
-                  isInstallable={isInstallable}
-                  isInstalled={isInstalled}
-                  onInstall={onInstall}
-                  onOpenApp={onClose}
-                  variant="card"
-                />
+              <div className="p-3.5 rounded-2xl bg-blue-50/70 dark:bg-blue-950/25 border border-blue-200 dark:border-blue-800/40 text-xs text-stone-700 dark:text-stone-300 leading-relaxed">
+                <strong>ملاحظة التثبيت:</strong> هاتف الأم يستخدم هذا الرابط المباشر (PWA)، بينما يحتاج هاتف الطفل إلى تطبيق أندرويد منفصل عند توفره للربط الدائم.
               </div>
 
               <div className="grid grid-cols-2 gap-2.5 text-xs text-stone-600 dark:text-stone-300">

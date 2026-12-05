@@ -198,7 +198,7 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'parentUid', 'childUid', 'pairingCode', 'name', 'deviceName',
           'battery', 'isCharging', 'isOnline', 'lat', 'lng', 'distanceMeters', 'locationName',
-          'allowedMinutes', 'usedMinutes', 'isLocked', 'sosActive', 'sosTime', 'safeCheckInTime',
+          'allowedMinutes', 'usedMinutes', 'isLocked', 'appLockActive', 'sosActive', 'sosTime', 'safeCheckInTime',
           'fcmToken', 'platform', 'blockedApps', 'createdAt', 'updatedAt'
         ])
         && isValidId(data.parentUid)
@@ -216,6 +216,7 @@ service cloud.firestore {
         && data.allowedMinutes is int && data.allowedMinutes >= 0 && data.allowedMinutes <= 1440
         && data.usedMinutes is int && data.usedMinutes >= 0 && data.usedMinutes <= 1440
         && data.isLocked is bool
+        && (!('appLockActive' in data) || data.appLockActive is bool)
         && data.sosActive is bool
         && (!('sosTime' in data) || (data.sosTime is string && data.sosTime.size() <= 40))
         && (!('safeCheckInTime' in data) || (data.safeCheckInTime is string && data.safeCheckInTime.size() <= 40))
@@ -292,6 +293,7 @@ service cloud.firestore {
         && (!('batteryLevel' in data) || (data.batteryLevel is int && data.batteryLevel >= 0 && data.batteryLevel <= 100))
         && (!('isOnline' in data) || data.isOnline is bool)
         && (!('status' in data) || (data.status is string && data.status.size() <= 80))
+        && (!('timestamp' in data) || data.timestamp is timestamp)
         && data.updatedAt is timestamp;
     }
 
@@ -324,6 +326,8 @@ service cloud.firestore {
           'deviceType',
           'interestSection',
           'audienceGender',
+          'eventType',
+          'eventLabel',
           'visitorUid',
           'visitorName',
           'visitorEmail'
@@ -336,6 +340,8 @@ service cloud.firestore {
         && (!('deviceType' in data) || data.deviceType in ['android', 'ios', 'desktop'])
         && (!('interestSection' in data) || (data.interestSection is string && data.interestSection.size() <= 60))
         && (!('audienceGender' in data) || data.audienceGender in ['female', 'male', 'unspecified'])
+        && (!('eventType' in data) || data.eventType in ['app_open', 'first_feature_click', 'sign_in', 'ai_message_sent', 'share_click', 'pageview'])
+        && (!('eventLabel' in data) || (data.eventLabel is string && data.eventLabel.size() <= 80))
         && (!('visitorUid' in data) || (isVerifiedUser() && data.visitorUid == request.auth.uid && isValidId(data.visitorUid)))
         && (!('visitorName' in data) || (isVerifiedUser() && data.visitorName is string && data.visitorName.size() <= 100))
         && (!('visitorEmail' in data) || (isVerifiedUser() && data.visitorEmail is string && data.visitorEmail == request.auth.token.email && data.visitorEmail.size() <= 200));
@@ -500,27 +506,19 @@ service cloud.firestore {
       allow delete: if isVerifiedUser() && isValidId(code) && (existing().parentUid == request.auth.uid || isAdmin());
     }
 
-    // 6. Real Paired Child Devices
+    // 6. Real Paired Child Devices (Strictly Mother-Linked or Admin only)
     match /children/{childId} {
       allow get: if isVerifiedUser()
         && isValidId(childId)
-        && (existing().parentUid == request.auth.uid || existing().childUid == request.auth.uid || isAdmin());
+        && (existing().parentUid == request.auth.uid || isAdmin());
       allow list: if isVerifiedUser()
-        && (existing().parentUid == request.auth.uid || existing().childUid == request.auth.uid || isAdmin());
+        && (existing().parentUid == request.auth.uid || isAdmin());
       allow create: if isVerifiedUser()
         && isValidId(childId)
         && isValidChildDevice(incoming())
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time
-        && (
-          (incoming().parentUid == request.auth.uid) ||
-          (
-            incoming().childUid == request.auth.uid
-            && exists(/databases/$(database)/documents/pairings/$(incoming().pairingCode))
-            && get(/databases/$(database)/documents/pairings/$(incoming().pairingCode)).data.active == true
-            && get(/databases/$(database)/documents/pairings/$(incoming().pairingCode)).data.parentUid == incoming().parentUid
-          )
-        );
+        && (incoming().parentUid == request.auth.uid || isAdmin());
       allow update: if isVerifiedUser()
         && isValidId(childId)
         && isValidChildDevice(incoming())
@@ -529,25 +527,13 @@ service cloud.firestore {
         && incoming().pairingCode == existing().pairingCode
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
-        && (
-          (
-            (existing().parentUid == request.auth.uid || isAdmin())
-            && incoming().diff(existing()).affectedKeys().hasOnly([
-              'name', 'deviceName', 'allowedMinutes', 'isLocked', 'sosActive',
-              'distanceMeters', 'locationName', 'battery', 'isCharging', 'isOnline',
-              'usedMinutes', 'lat', 'lng', 'sosTime', 'safeCheckInTime',
-              'blockedApps', 'updatedAt'
-            ])
-          ) ||
-          (
-            existing().childUid == request.auth.uid
-            && incoming().diff(existing()).affectedKeys().hasOnly([
-              'battery', 'isCharging', 'isOnline', 'lat', 'lng', 'distanceMeters',
-              'locationName', 'usedMinutes', 'sosActive', 'sosTime', 'safeCheckInTime',
-              'deviceName', 'fcmToken', 'platform', 'updatedAt'
-            ])
-          )
-        );
+        && (existing().parentUid == request.auth.uid || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'deviceName', 'allowedMinutes', 'isLocked', 'appLockActive', 'sosActive',
+          'distanceMeters', 'locationName', 'battery', 'isCharging', 'isOnline',
+          'usedMinutes', 'lat', 'lng', 'sosTime', 'safeCheckInTime',
+          'blockedApps', 'updatedAt'
+        ]);
       allow delete: if isVerifiedUser()
         && isValidId(childId)
         && (existing().parentUid == request.auth.uid || isAdmin());
@@ -557,9 +543,9 @@ service cloud.firestore {
         allow get: if isVerifiedUser()
           && isValidId(childId)
           && isValidId(commandId)
-          && (existing().parentUid == request.auth.uid || existing().childUid == request.auth.uid || isAdmin());
+          && (existing().parentUid == request.auth.uid || isAdmin());
         allow list: if isVerifiedUser()
-          && (existing().parentUid == request.auth.uid || existing().childUid == request.auth.uid || isAdmin());
+          && (existing().parentUid == request.auth.uid || isAdmin());
         allow create: if isVerifiedUser()
           && isValidId(childId)
           && isValidId(commandId)
@@ -582,17 +568,8 @@ service cloud.firestore {
           && incoming().commandType == existing().commandType
           && incoming().createdAt == existing().createdAt
           && incoming().updatedAt == request.time
-          && (
-            (
-              existing().childUid == request.auth.uid
-              && existing().status != 'acknowledged'
-              && incoming().status == 'acknowledged'
-              && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
-            ) || (
-              (existing().parentUid == request.auth.uid || isAdmin())
-              && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'fcmMessageId', 'updatedAt'])
-            )
-          );
+          && (existing().parentUid == request.auth.uid || isAdmin())
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'fcmMessageId', 'updatedAt']);
         allow delete: if isVerifiedUser()
           && isValidId(childId)
           && isValidId(commandId)
@@ -600,14 +577,54 @@ service cloud.firestore {
       }
     }
 
-    // 7. Child Companion Live Locations (/locations/{code})
+    // 7. Child Companion Live Locations (/locations/{code} - Linked Mother or Admin only)
     match /locations/{code} {
-      allow get, list: if isSignedIn();
-      allow create, update: if isValidId(code)
+      allow get: if isVerifiedUser()
+        && isValidId(code)
+        && (
+          isAdmin() ||
+          (
+            exists(/databases/$(database)/documents/pairings/$(code)) &&
+            get(/databases/$(database)/documents/pairings/$(code)).data.parentUid == request.auth.uid
+          )
+        );
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(code)
         && isValidChildLocation(incoming())
         && incoming().pairingCode == code
-        && incoming().updatedAt == request.time;
-      allow delete: if isAdmin();
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            exists(/databases/$(database)/documents/pairings/$(code)) &&
+            get(/databases/$(database)/documents/pairings/$(code)).data.parentUid == request.auth.uid
+          )
+        );
+      allow update: if isVerifiedUser()
+        && isValidId(code)
+        && isValidChildLocation(incoming())
+        && incoming().pairingCode == existing().pairingCode
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'latitude', 'longitude', 'accuracy', 'batteryLevel', 'isOnline', 'status', 'updatedAt', 'timestamp'
+        ])
+        && (
+          isAdmin() ||
+          (
+            exists(/databases/$(database)/documents/pairings/$(code)) &&
+            get(/databases/$(database)/documents/pairings/$(code)).data.parentUid == request.auth.uid
+          )
+        );
+      allow delete: if isVerifiedUser()
+        && isValidId(code)
+        && (
+          isAdmin() ||
+          (
+            exists(/databases/$(database)/documents/pairings/$(code)) &&
+            get(/databases/$(database)/documents/pairings/$(code)).data.parentUid == request.auth.uid
+          )
+        );
     }
 
     // 8. Subscription Requests (Manual transfers & payment confirmations)

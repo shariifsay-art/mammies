@@ -13,7 +13,6 @@ import {
 } from 'lucide-react';
 import { DeviceInfo } from '../utils/pwa-utils';
 import { Language, Theme } from '../utils/translations';
-import { AppPackageDownloadButton } from './AppPackageDownloadButton';
 
 interface DownloadPageProps {
   deviceInfo: DeviceInfo;
@@ -102,13 +101,13 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-black tracking-tight [text-wrap:balance]">
-            {isAr ? 'تحميل وتثبيت تطبيق ماميز' : 'Download & Install Mammies App'}
+            {isAr ? 'تثبيت تطبيق ماميز (Mammies)' : 'Install Mammies App'}
           </h1>
 
           <p className="text-sm sm:text-base text-stone-600 dark:text-stone-300 leading-relaxed">
             {isAr
-              ? 'ثبتي تطبيق ماميز فوراً على هاتفك كتطبيق ويب تقدمي سريع أو حمّلي حزمة التثبيت المباشرة. يعمل بكفاءة تامة بدون إنترنت ولا يستهلك ذاكرة هاتفك.'
-              : 'Install Mammies directly on your phone as an instant PWA or download the mobile package. Runs offline with minimal storage.'}
+              ? 'ثبّتي تطبيق ماميز (Mammies) على هاتف الأم مباشرة من المتصفح (PWA) بنقرة واحدة، مع إرشادات تربوية يومية تعمل بسرعة وخفة.'
+              : 'Install Mammies directly on Mom’s phone from the browser (PWA) in one tap for fast daily parenting care.'}
           </p>
         </div>
 
@@ -169,46 +168,43 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({
             </button>
           </div>
 
-          {/* Card 2: Direct Package Download (.APK / .IPA) */}
+          {/* Card 2: Mom PWA vs Child Android Companion Clarity */}
           <div className="p-6 sm:p-7 rounded-3xl border border-stone-200 dark:border-[#2E2A27] bg-white dark:bg-[#1B1917] flex flex-col justify-between space-y-6">
             <div className="space-y-4">
               <div className="flex items-center justify-between text-xs font-bold">
                 <span className="font-mono text-teal-700 dark:text-teal-400">02</span>
                 <span className="text-stone-500 dark:text-stone-400">
-                  {isAr ? 'ملف الحزمة (APK / IPA)' : 'Mobile Package (APK / IPA)'}
+                  {isAr ? 'توضيح وضع الأم والطفل' : 'Mom vs Child Device Setup'}
                 </span>
               </div>
 
               <div>
                 <h2 className="text-xl font-black text-stone-900 dark:text-stone-50">
-                  {isAr ? 'تحميل حزمة التثبيت المباشرة' : 'Direct Package Download'}
+                  {isAr ? 'هاتف الأم (PWA) وهاتف الطفل (تطبيق أندرويد منفصل)' : 'Mom Phone (PWA) & Child Phone (Android App)'}
                 </h2>
                 <p className="text-xs sm:text-sm mt-1.5 leading-relaxed text-stone-600 dark:text-stone-400">
                   {isAr
-                    ? 'حمّلي حزمة التثبيت (Mammies-Kids-Safe-v1.0.apk أو .ipa) وسيتم عرض خيار الفتح والتثبيت فور اكتمال التنزيل.'
-                    : 'Download the installation package directly and get prompted to open or install immediately upon completion.'}
+                    ? 'هاتف الأم يستخدم هذا الرابط المباشر (PWA) للوصول للاستشارات، خطط التربية، يوميات الرضيع، وإدارة العائلة، بينما يتطلب هاتف الطفل تطبيق أندرويد منفصلاً للتحكم المستمر.'
+                    : 'Mom’s phone uses this web app (PWA), while the child’s phone requires a dedicated Android companion app for background parental controls.'}
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-800/40 text-amber-900 dark:text-amber-200 text-[11px] leading-relaxed">
-                <strong>{isAr ? 'ملاحظة مهمة لأجهزة أندرويد:' : 'Android note:'}</strong>{' '}
+              <div className="p-3.5 rounded-2xl bg-blue-50/70 dark:bg-blue-950/25 border border-blue-200 dark:border-blue-800/40 text-blue-950 dark:text-blue-200 text-[11px] leading-relaxed">
+                <strong>{isAr ? 'لفتح أفضل تجربة تثبيت:' : 'For best installation:'}</strong>{' '}
                 {isAr
-                  ? 'إذا ظهرت رسالة «خطأ في حزمة البيانات» عند فتح APK تجريبي خارج المتجر، استخدمي زر «التثبيت الفوري» في البطاقة المجاورة ليثبت التطبيق تلقائياً بدون أخطاء.'
-                  : 'If Android blocks an unsigned APK with a parse error, use Instant Browser Install on the left for zero-error 1-tap installation.'}
+                  ? 'افتحي الرابط في متصفح Chrome على أندرويد أو Safari على آيفون، ثم اختاري «إضافة إلى الشاشة الرئيسية».'
+                  : 'Open the link in Chrome on Android or Safari on iPhone, then tap “Add to Home Screen”.'}
               </div>
             </div>
 
-            <AppPackageDownloadButton
-              deviceInfo={deviceInfo}
-              isInstallable={isInstallable}
-              isInstalled={isInstalled}
-              language={language}
-              theme={theme}
-              onInstall={onInstall}
-              onOpenInstallModal={onOpenInstallModal}
-              onOpenApp={onBackToApp}
-              variant="card"
-            />
+            <button
+              type="button"
+              onClick={onOpenInstallModal}
+              className="w-full min-h-[52px] py-3.5 px-6 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Smartphone className="w-4 h-4" />
+              <span>{isAr ? 'عرض خطوات التثبيت على هاتفكِ' : 'View Install Steps for Your Device'}</span>
+            </button>
           </div>
         </div>
 

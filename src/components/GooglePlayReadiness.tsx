@@ -33,7 +33,6 @@ export const GooglePlayReadiness: React.FC<GooglePlayReadinessProps> = ({
   const [completedDays, setCompletedDays] = useState<number[]>([1, 2, 3]);
   const [activeStage, setActiveStage] = useState<number>(1);
   const [iconPreviewShape, setIconPreviewShape] = useState<'squircle' | 'circle' | 'square'>('squircle');
-  const [apkDownloaded, setApkDownloaded] = useState(false);
 
   const toggleDay = (day: number) => {
     setCompletedDays((prev) =>
@@ -41,8 +40,8 @@ export const GooglePlayReadiness: React.FC<GooglePlayReadinessProps> = ({
     );
   };
 
-  const inviteMessage = `السلام عليكم! يسعدني دعوتك للمشاركة في اختبار النسخة الأولى من تطبيق "mamiz" لرعاية الأم والطفل وحماية الأبناء عبر نظام GPS المباشر.
-رابط تثبيت التطبيق وتجربته: ${appUrl || window.location.href}
+  const inviteMessage = `السلام عليكم! يسعدني دعوتك للمشاركة في اختبار النسخة الأولى من تطبيق "ماميز (Mammies)" لرعاية الأم والطفل وحماية الأسرة.
+رابط فتح وتجربة التطبيق: ${appUrl || window.location.href}
 برجاء فتح الرابط وتثبيت التطبيق على هاتفك وتركه لمدة 14 يوماً مع تجربته. رأيك وملاحظاتك ستساعدنا جداً في إطلاق التطبيق رسمياً على متجر Google Play! شكراً جزيلاً لدعمك.`;
 
   const handleCopy = (text: string, sectionKey: string) => {
@@ -57,7 +56,7 @@ export const GooglePlayReadiness: React.FC<GooglePlayReadinessProps> = ({
         relation: ['delegate_permission/common.handle_all_urls'],
         target: {
           namespace: 'android_app',
-          package_name: 'com.mamiz.kidssafety',
+          package_name: 'com.mammies.kidssafety',
           sha256_cert_fingerprints: [
             '14:6D:E9:7F:0F:7B:08:92:47:82:1A:78:A6:6E:1D:91:EF:7E:6F:09:A6:21:49:57:3B:56:55:F3:33:4F:2E:11',
           ],
@@ -68,18 +67,16 @@ export const GooglePlayReadiness: React.FC<GooglePlayReadinessProps> = ({
     2
   );
 
-  const playStoreDescription = `mamiz - التطبيق الأول لربط هاتف الطفل بهاتف الأم وحماية الأسرة
+  const playStoreDescription = `ماميز (Mammies) - رفيق الأم والأسرة لرعاية الطفل والتربية الإيجابية
 
 الميزات الرئيسية:
-- ربط فوري ومشفر بين هاتف الأم وهاتف الطفل بكود سريع.
-- متابعة الموقع المباشر للطفل عبر نظام GPS مع تنبيهات المناطق الآمنة (المنزل، المدرسة، النادي).
-- زر استغاثة طوارئ SOS فوري يُطلق إنذاراً بصوت عالي على هاتف الأم متضمناً الإحداثيات الدقيقة.
-- التحكم في وقت الشاشة وإمكانية قفل الهاتف عن بُعد لوقت المذاكرة والنوم.
-- مراقبة مستوى شحن بطارية هاتف الطفل وتنبيهات انخفاض الطاقة.
+- ربط منظم بين لوحة الأم على الويب وتطبيق الأندرويد المنفصل لهاتف الطفل عند توفره.
+- خطط عملية لحل مشكلات العناد والغيرة والمذاكرة وبناء العادات الإيجابية.
+- استشارات تربوية وصحية مساعدة ومحتوى تعليمي موجه للأم.
 - مفكرة رعاية الرضيع وجدول التطعيمات الإلزامية ودليل تغذية الطفل.
 
 فئة التطبيق: الأمومة والطفولة / رعاية الأسرة
-الناشر: mamiz Safety Labs`;
+الناشر: Mammies Safety Labs`;
 
   return (
     <section
@@ -94,61 +91,14 @@ export const GooglePlayReadiness: React.FC<GooglePlayReadinessProps> = ({
         </div>
         <h2 className="text-2xl sm:text-3xl font-black text-stone-900 dark:text-stone-50">
           {isAr
-            ? 'التثبيت وملف APK ومتجر Google Play'
-            : 'Install, Direct APK & Google Play Store'}
+            ? 'تجهيزات متجر Google Play والتثبيت عبر المتصفح'
+            : 'Google Play Readiness & Browser Install'}
         </h2>
         <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
           {isAr
-            ? 'حمّلي حزمة APK للأندرويد مباشرة، مع بيانات رفع التطبيق على متجر جوجل بلاي، وخطة اختبار الـ 20 مجرّباً لمدة 14 يوماً، وحزمة الأيقونات الرسمية.'
-            : 'Download the direct Android APK package, view Google Play Console specs, track the 14-day closed testing plan, and download official store icons.'}
+            ? 'بيانات رفع تطبيق ماميز (Mammies) على متجر جوجل بلاي، وخطة اختبار الـ 20 مجرّباً لمدة 14 يوماً، وحزمة الأيقونات الرسمية (تطبيق هاتف الطفل المنفصل يُبنى بحزمة أندرويد مستقلة).'
+            : 'Google Play Console specs for Mammies, 14-day closed testing tracker, and official store icon kit.'}
         </p>
-      </div>
-
-      {/* Direct APK Download Banner */}
-      <div className="p-5 sm:p-6 mb-8 rounded-3xl bg-gradient-to-br from-[#1D4ED8]/10 via-white to-teal-50/60 dark:from-[#1D4ED8]/20 dark:via-[#1B1917] dark:to-teal-950/20 border-2 border-[#1D4ED8]/30 dark:border-[#60A5FA]/30 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
-        <div className="flex items-start gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#1D4ED8] text-white flex items-center justify-center shrink-0 shadow-md">
-            <Smartphone className="w-6 h-6" />
-          </div>
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#1D4ED8] dark:text-[#60A5FA]">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>{isAr ? 'حزمة أندرويد المباشرة · إصدار v1.0' : 'Direct Android Package · v1.0'}</span>
-            </div>
-            <h3 className="text-base sm:text-lg font-black text-stone-900 dark:text-stone-50">
-              {isAr ? 'تنزيل ملف تطبيق mamiz للأندرويد (APK)' : 'Download mamiz Android App (APK)'}
-            </h3>
-            <p className="text-xs text-stone-600 dark:text-stone-300 leading-relaxed max-w-xl">
-              {isAr
-                ? 'اضغطي على زر التحميل لتنزيل ملف Mammies-Kids-Safe-v1.0.apk مباشرة إلى جهازك بصيغة Android Package المعتمدة.'
-                : 'Click the button to download Mammies-Kids-Safe-v1.0.apk directly to your device as a standard Android package.'}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto shrink-0">
-          <a
-            href="/Mammies-Kids-Safe-v1.0.apk"
-            download="Mammies-Kids-Safe-v1.0.apk"
-            onClick={() => {
-              setApkDownloaded(true);
-              setTimeout(() => setApkDownloaded(false), 4000);
-            }}
-            className="min-h-[48px] px-6 py-3 rounded-2xl bg-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#2563EB] dark:hover:bg-[#1D4ED8] text-white font-black text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2.5 whitespace-nowrap cursor-pointer"
-          >
-            {apkDownloaded ? (
-              <>
-                <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
-                <span>{isAr ? 'بدأ تنزيل ملف APK...' : 'APK Download Started...'}</span>
-              </>
-            ) : (
-              <>
-                <Download className="w-4 h-4 shrink-0" />
-                <span>{isAr ? 'تنزيل ملف APK الآن' : 'Download APK Now'}</span>
-              </>
-            )}
-          </a>
-        </div>
       </div>
 
       {/* Official Google Play Icon Kit (512x512, 192x192, SVG) */}

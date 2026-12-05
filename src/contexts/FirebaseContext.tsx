@@ -16,6 +16,7 @@ import {
 } from 'firebase/firestore';
 import { auth, db, googleProvider, handleFirestoreError, OperationType } from '../firebase';
 import { computeTrialStatus, computeMaxAllowedDevices } from '../utils/subscriptionRules';
+import { trackAppEvent } from '../utils/visitorTracking';
 
 export function detectInAppBrowser(uaInput?: string): boolean {
   if (typeof navigator === 'undefined' && !uaInput) return false;
@@ -378,14 +379,20 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   // Complete redirect flow if returning from mobile Chrome/Safari redirect login
   useEffect(() => {
-    getRedirectResult(auth).catch((err: unknown) => {
-      const msg = err instanceof Error ? err.message : String(err);
-      if (msg.includes('unauthorized-domain')) {
-        setAuthError('نطاق هذا الموقع غير مضاف في نطاقات تسجيل الدخول المصرح بها في Firebase.');
-      } else if (msg && !msg.includes('popup-closed-by-user')) {
-        console.warn('Redirect sign-in notice:', msg);
-      }
-    });
+    getRedirectResult(auth)
+      .then((res) => {
+        if (res?.user) {
+          void trackAppEvent('sign_in', 'google_redirect', res.user);
+        }
+      })
+      .catch((err: unknown) => {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (msg.includes('unauthorized-domain')) {
+          setAuthError('نطاق هذا الموقع غير مضاف في نطاقات تسجيل الدخول المصرح بها في Firebase.');
+        } else if (msg && !msg.includes('popup-closed-by-user')) {
+          console.warn('Redirect sign-in notice:', msg);
+        }
+      });
   }, []);
 
   const signInWithGoogle = async (): Promise<User | null> => {
@@ -400,6 +407,9 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setAuthError(null);
     try {
       const res = await signInWithPopup(auth, googleProvider);
+      if (res?.user) {
+        void trackAppEvent('sign_in', 'google_popup', res.user);
+      }
       return res.user;
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);

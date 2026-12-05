@@ -149,6 +149,7 @@
         "allowedMinutes": { "type": "integer" },
         "usedMinutes": { "type": "integer" },
         "isLocked": { "type": "boolean" },
+        "appLockActive": { "type": "boolean" },
         "sosActive": { "type": "boolean" },
         "sosTime": { "type": "string", "maxLength": 40 },
         "safeCheckInTime": { "type": "string", "maxLength": 40 },
@@ -260,6 +261,7 @@
         "batteryLevel": { "type": "integer" },
         "isOnline": { "type": "boolean" },
         "status": { "type": "string", "maxLength": 80 },
+        "timestamp": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["pairingCode", "latitude", "longitude", "updatedAt"]
@@ -298,6 +300,11 @@
         "deviceType": { "type": "string", "enum": ["android", "ios", "desktop"] },
         "interestSection": { "type": "string", "maxLength": 60 },
         "audienceGender": { "type": "string", "enum": ["female", "male", "unspecified"] },
+        "eventType": {
+          "type": "string",
+          "enum": ["app_open", "first_feature_click", "sign_in", "ai_message_sent", "share_click", "pageview"]
+        },
+        "eventLabel": { "type": "string", "maxLength": 80 },
         "visitorUid": { "type": "string", "maxLength": 128 },
         "visitorName": { "type": "string", "maxLength": 100 },
         "visitorEmail": { "type": "string", "maxLength": 200 }

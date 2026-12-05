@@ -199,7 +199,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
   const [pAvoidAr, setPAvoidAr] = useState('');
   const [pAvoidEn, setPAvoidEn] = useState('');
   const [isSaving, setIsSaving] = useState(false);
-  const [isDownloadingSource, setIsDownloadingSource] = useState(false);
   const [isDownloadingDist, setIsDownloadingDist] = useState(false);
   const [isDeployBoxOpen, setIsDeployBoxOpen] = useState(true);
   const [ghRepoInput, setGhRepoInput] = useState('mammies');
@@ -214,38 +213,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
   const [ghUrlCopied, setGhUrlCopied] = useState(false);
   const [isQuickAiOpen, setIsQuickAiOpen] = useState(false);
   const [isDevAssistantOpen, setIsDevAssistantOpen] = useState(true);
-  const [isOwnerUnlocked, setIsOwnerUnlocked] = useState(() => {
-    try {
-      return sessionStorage.getItem('mammies_owner_unlocked') === 'true';
-    } catch {
-      return false;
-    }
-  });
-  const [passcodeInput, setPasscodeInput] = useState('');
-  const [passcodeError, setPasscodeError] = useState<string | null>(null);
-  const [showPasscodeForm, setShowPasscodeForm] = useState(false);
 
-  const handleUnlockWithPasscode = (e: React.FormEvent) => {
-    e.preventDefault();
-    setPasscodeError(null);
-    if (passcodeInput.trim() === 'mammies2026') {
-      try {
-        sessionStorage.setItem('mammies_owner_unlocked', 'true');
-      } catch {}
-      setIsOwnerUnlocked(true);
-      notify('تم تسجيل الدخول بنجاح!', 'success');
-    } else {
-      setPasscodeError('رمز الدخول غير صحيح.');
-    }
-  };
-
-  const handleDownloadFullSource = async () => {
-    if (isDownloadingSource) return;
-    setIsDownloadingSource(true);
+  const handleDownloadReadyDist = async () => {
+    if (isDownloadingDist) return;
+    setIsDownloadingDist(true);
     try {
-      const headers: Record<string, string> = {
-        'x-owner-passcode': 'mammies2026',
-      };
+      const headers: Record<string, string> = {};
       if (user) {
         try {
           const idToken = await user.getIdToken();
@@ -253,13 +226,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
         } catch {}
       }
 
-      const response = await fetch('/api/owner/download-source?key=mammies2026', {
+      const response = await fetch('/api/owner/download-dist', {
         method: 'GET',
         headers,
       });
 
       if (!response.ok) {
-        let errMessage = 'تعذر تنزيل الكود في الوقت الحالي.';
+        let errMessage = 'تعذر تجهيز ملف النشر الجاهز.';
         try {
           const json = (await response.json()) as { error?: string };
           if (json.error) errMessage = json.error;
@@ -273,57 +246,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
       const fileUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = fileUrl;
-      link.download = 'mammies-full-source.zip';
+      link.download = 'mammies-ready-site.zip';
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
       setTimeout(() => URL.revokeObjectURL(fileUrl), 2500);
-      notify('تم تنزيل الكود الكامل بنجاح (تطبيق الأم PWA + كود تطبيق الطفل Android Kotlin).', 'success');
-    } catch (err) {
-      notify(err instanceof Error ? err.message : 'فشل تنزيل ملف الكود.', 'error');
-    } finally {
-      setIsDownloadingSource(false);
-    }
-  };
-
-  const handleDownloadReadyDist = async () => {
-    if (isDownloadingDist) return;
-    setIsDownloadingDist(true);
-    try {
-      const headers: Record<string, string> = {
-        'x-owner-passcode': 'mammies2026',
-      };
-      if (user) {
-        try {
-          const idToken = await user.getIdToken();
-          if (idToken) headers.Authorization = `Bearer ${idToken}`;
-        } catch {}
-      }
-
-      const response = await fetch('/api/owner/download-dist?key=mammies2026', {
-        method: 'GET',
-        headers,
-      });
-
-      if (!response.ok) {
-        let errMessage = 'تعذر تجهيز ملف النشر الجاهز.';
-        try {
-          const json = (await response.json()) as { error?: string };
-          if (json.error) errMessage = json.error;
-        } catch {}
-        throw new Error(errMessage);
-      }
-
-      const blob = await response.blob();
-      const fileUrl = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = fileUrl;
-      link.download = 'mamiz-ready-site.zip';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      setTimeout(() => URL.revokeObjectURL(fileUrl), 2500);
-      notify('تم تنزيل نسخة الموقع الجاهزة للرفع المباشر (mamiz-ready-site.zip).', 'success');
+      notify('تم تنزيل نسخة الموقع الجاهزة للرفع المباشر (mammies-ready-site.zip).', 'success');
     } catch (err) {
       notify(err instanceof Error ? err.message : 'فشل تنزيل نسخة النشر.', 'error');
     } finally {
@@ -350,7 +278,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
     try {
       const headers: Record<string, string> = {
         'Content-Type': 'application/json',
-        'x-owner-passcode': 'mammies2026',
       };
       if (user) {
         try {
@@ -896,15 +823,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
         </div>
       )}
 
-      {!isAdmin && !isOwnerUnlocked ? (
+      {!isAdmin ? (
         <div className="max-w-md mx-auto p-6 rounded-3xl orange-luxury-card text-center space-y-5 shadow-xl">
           <div className="w-12 h-12 mx-auto rounded-2xl bg-black/25 border border-white/25 text-[#FF9E44] flex items-center justify-center">
             <Lock className="w-6 h-6" strokeWidth={2.35} />
           </div>
           <div>
-            <h3 className="text-lg font-black text-white">بوابة الإدارة</h3>
+            <h3 className="text-lg font-black text-white">بوابة الإدارة — ماميز (Mammies)</h3>
             <p className="text-xs sm:text-sm text-orange-100/95 mt-1.5 leading-relaxed font-semibold">
-              سجّل الدخول بحساب Google المعتمد للمشرف للوصول إلى لوحة إدارة التطبيق.
+              الدخول محمي ومقتصر على حساب Google المعتمد لمالك المنصة فقط.
             </p>
           </div>
 
@@ -928,44 +855,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
               <span>{authLoading ? 'جارٍ تسجيل الدخول...' : 'دخول الإدارة عبر حساب Google'}</span>
             </button>
           </div>
-
-          {/* Collapsible Restricted Admin Passcode Form (No secret hints exposed) */}
-          <div className="pt-3 border-t border-white/15">
-            {!showPasscodeForm ? (
-              <button
-                type="button"
-                onClick={() => setShowPasscodeForm(true)}
-                className="text-[11px] font-bold text-orange-200/80 hover:text-white underline cursor-pointer"
-              >
-                دخول المشرف بالرمز السري
-              </button>
-            ) : (
-              <form onSubmit={handleUnlockWithPasscode} className="space-y-2 text-right">
-                <label className="block text-[11px] font-bold text-orange-100">
-                  الرمز السري للإدارة:
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="password"
-                    value={passcodeInput}
-                    onChange={(e) => setPasscodeInput(e.target.value)}
-                    placeholder="أدخل الرمز السري"
-                    autoComplete="current-password"
-                    className="min-h-[42px] px-3.5 rounded-xl bg-white dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] text-stone-900 dark:text-white text-xs flex-1 text-center font-mono"
-                  />
-                  <button
-                    type="submit"
-                    className="min-h-[42px] px-5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold cursor-pointer transition shrink-0"
-                  >
-                    دخول
-                  </button>
-                </div>
-                {passcodeError && (
-                  <p className="text-[11px] text-rose-200 font-bold">{passcodeError}</p>
-                )}
-              </form>
-            )}
-          </div>
         </div>
       ) : (
         <div className="space-y-6">
@@ -976,31 +865,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
                 <div className="flex items-center gap-2.5">
                   <ShieldCheck className="w-5 h-5 text-[#FF9E44] shrink-0" strokeWidth={2.35} />
                   <span className="text-white font-black">
-                    المالك العام (Super Admin): {user?.email || 'shariifsay@gmail.com (جلسة المالك)'}
+                    المالك العام (Super Admin): {user?.email || 'حساب مالك المنصة المعتمد'}
                   </span>
                 </div>
                 <p className="text-xs text-orange-100/90 leading-relaxed font-semibold">
-                  متصل مباشرة بـ Cloud Firestore • ملف التنزيل يضم كود تطبيق الأم + السيرفر + مجلد{' '}
-                  <code className="font-mono text-[#FFBE7B]">child-monitor-android</code> و{' '}
-                  <code className="font-mono text-[#FFBE7B]">android-child-companion</code> الكاملين.
+                  متصل مباشرة بـ Cloud Firestore • صلاحيات الإدارة متحققة عبر جلسة Google الموثقة فقط.
                 </p>
               </div>
-
-              <button
-                type="button"
-                onClick={handleDownloadFullSource}
-                disabled={isDownloadingSource}
-                className="min-h-[44px] px-4 rounded-xl bg-white hover:bg-orange-50 text-[#7C2D12] font-black text-xs sm:text-sm transition flex items-center justify-center gap-2 shrink-0 cursor-pointer disabled:opacity-60 shadow-md"
-              >
-                {isDownloadingSource ? (
-                  <RefreshCw className="w-4 h-4 animate-spin" strokeWidth={2.35} />
-                ) : (
-                  <Download className="w-4 h-4 text-[#C2410C]" strokeWidth={2.35} />
-                )}
-                <span>
-                  {isDownloadingSource ? 'جارٍ ضغط وتجهيز الكود...' : 'تنزيل الكود الكامل (ZIP)'}
-                </span>
-              </button>
             </div>
 
             {/* Direct Firebase & Firestore Console Quick-Access Buttons */}
@@ -1097,7 +968,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
                   <strong className="font-black">Generate token</strong> ثم انسخ الكود.
                 </div>
                 <a
-                  href="https://github.com/settings/tokens/new?scopes=repo&description=mamiz-deploy"
+                  href="https://github.com/settings/tokens/new?scopes=repo&description=mammies-deploy"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="min-h-[42px] px-4 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-white dark:hover:bg-stone-100 text-white dark:text-stone-900 font-black text-xs flex items-center justify-center gap-2 shrink-0 transition"
@@ -1305,14 +1176,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-sm font-black text-stone-900 dark:text-white">
                 <Terminal className="w-4 h-4 text-[#1D4ED8]" strokeWidth={2.35} />
-                <span>مساعد تطوير وصيانة مشروع mamiz (مخصص للمالك فقط)</span>
+                <span>مساعد تطوير وصيانة مشروع ماميز (Mammies) (مخصص للمالك فقط)</span>
               </div>
               <button
                 type="button"
                 onClick={() => setIsDevAssistantOpen((o) => !o)}
                 className="min-h-[38px] px-3.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-black text-xs transition cursor-pointer shrink-0 shadow-xs"
               >
-                {isDevAssistantOpen ? 'تصغير صندوق التطوير' : 'فتح صندوق تطوير mamiz'}
+                {isDevAssistantOpen ? 'تصغير صندوق التطوير' : 'فتح صندوق تطوير ماميز (Mammies)'}
               </button>
             </div>
 

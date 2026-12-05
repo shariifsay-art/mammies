@@ -28,6 +28,7 @@ import {
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import { useFirebase } from '../contexts/FirebaseContext';
+import { trackAppEvent } from '../utils/visitorTracking';
 import {
   CHILD_PROBLEMS,
   DEFAULT_TASKS,
@@ -52,6 +53,7 @@ export const ChildProblemsSolver: React.FC<ChildProblemsSolverProps> = ({
   const [selectedAge, setSelectedAge] = useState<AgeGroup | 'all'>('all');
   const [expandedProblemId, setExpandedProblemId] = useState<string | null>('stubbornness_toddler');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [hasUsefulResult, setHasUsefulResult] = useState(false);
 
   const [cmsProblems, setCmsProblems] = useState<ProblemItem[] | null>(null);
   const [tasks, setTasks] = useState<RewardItem[]>(DEFAULT_TASKS);
@@ -62,6 +64,12 @@ export const ChildProblemsSolver: React.FC<ChildProblemsSolverProps> = ({
 
   const [isCalmSosActive, setIsCalmSosActive] = useState(false);
   const [calmTimer, setCalmTimer] = useState(60);
+
+  const shareUrl =
+    typeof window !== 'undefined' ? window.location.origin : 'https://mammies-4iq7.vercel.app';
+  const shareWhatsAppHref = `https://wa.me/?text=${encodeURIComponent(
+    `جرّبي تطبيق ماميز (Mammies) للتربية الإيجابية وحل مشكلات الأطفال بدون صراخ 👇\n${shareUrl}`
+  )}`;
 
   // Listen to Owner-managed /problems CMS collection
   useEffect(() => {
@@ -159,6 +167,7 @@ export const ChildProblemsSolver: React.FC<ChildProblemsSolverProps> = ({
   const rewardProgress = Math.min(100, Math.round((totalPoints / goalTargetPoints) * 100));
 
   const toggleTask = async (taskId: string) => {
+    setHasUsefulResult(true);
     const target = tasks.find((t) => t.id === taskId);
     if (!target) return;
     const nextCompleted = !target.completed;
@@ -248,10 +257,12 @@ export const ChildProblemsSolver: React.FC<ChildProblemsSolverProps> = ({
   const handleCopyScript = (id: string, text: string) => {
     navigator.clipboard.writeText(text);
     setCopiedId(id);
+    setHasUsefulResult(true);
     setTimeout(() => setCopiedId(null), 2500);
   };
 
   const triggerCalmSos = () => {
+    setHasUsefulResult(true);
     setIsCalmSosActive(true);
     setCalmTimer(60);
     const interval = setInterval(() => {
@@ -516,7 +527,10 @@ export const ChildProblemsSolver: React.FC<ChildProblemsSolverProps> = ({
             >
               <button
                 type="button"
-                onClick={() => setExpandedProblemId(isExpanded ? null : problem.id)}
+                onClick={() => {
+                  setHasUsefulResult(true);
+                  setExpandedProblemId(isExpanded ? null : problem.id);
+                }}
                 className="w-full p-5 flex items-center justify-between gap-4 cursor-pointer text-start"
               >
                 <div className="flex items-center gap-3.5">
@@ -618,13 +632,28 @@ export const ChildProblemsSolver: React.FC<ChildProblemsSolverProps> = ({
                     </div>
                   </div>
 
-                  {/* 5. One-Click AI Consultation */}
-                  {onOpenAIChatWithMessage && (
-                    <div className="flex justify-end">
+                  {/* 5. One-Click AI Consultation & Share With Friend */}
+                  <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+                    {hasUsefulResult && (
+                      <a
+                        href={shareWhatsAppHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => {
+                          void trackAppEvent('share_click', 'parenting_tips', user);
+                        }}
+                        className="min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition inline-flex items-center gap-2 shadow-xs"
+                      >
+                        <MessageCircle className="w-4 h-4" />
+                        <span>{isAr ? 'شاركي مع صديقتك' : 'Share with a Friend'}</span>
+                      </a>
+                    )}
+
+                    {onOpenAIChatWithMessage && (
                       <button
                         type="button"
                         onClick={() => onOpenAIChatWithMessage(prompt)}
-                        className="min-h-[44px] px-5 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-stone-200 text-white dark:text-stone-900 text-xs font-bold transition flex items-center gap-2 cursor-pointer"
+                        className="min-h-[44px] px-5 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-stone-200 text-white dark:text-stone-900 text-xs font-bold transition flex items-center gap-2 cursor-pointer ms-auto"
                       >
                         <MessageCircle className="w-4 h-4" />
                         <span>
@@ -633,14 +662,37 @@ export const ChildProblemsSolver: React.FC<ChildProblemsSolverProps> = ({
                             : 'Ask Dr. Mariam for Guidance'}
                         </span>
                       </button>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
               )}
             </div>
           );
         })}
       </div>
+
+      {/* Share Useful Tips CTA Banner after first interaction */}
+      {hasUsefulResult && (
+        <div className="mt-6 p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-xs sm:text-sm font-bold text-emerald-900 dark:text-emerald-200">
+            {isAr
+              ? 'هل أعجبتكِ الخطة التربوية؟ أفيدي غيركِ وشاركي التطبيق مع أصدقائكِ الآن'
+              : 'Found this parenting plan helpful? Share Mammies with a friend!'}
+          </div>
+          <a
+            href={shareWhatsAppHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => {
+              void trackAppEvent('share_click', 'parenting_tips_banner', user);
+            }}
+            className="min-h-[42px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black inline-flex items-center gap-2 transition shadow-xs"
+          >
+            <MessageCircle className="w-4 h-4" />
+            <span>{isAr ? 'شاركي مع صديقتك' : 'Share with a Friend'}</span>
+          </a>
+        </div>
+      )}
     </section>
   );
 };

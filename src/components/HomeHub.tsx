@@ -123,30 +123,30 @@ export const HomeHub: React.FC<HomeHubProps> = ({
   > = {
     radar: {
       tab: 'radar',
-      titleAr: 'رادار هاتف الأبناء',
-      titleEn: 'Kids & Teens Radar',
-      descAr: 'الموقع المباشر GPS، البطارية، قفل الشاشة، وزر استغاثة SOS.',
-      descEn: 'Live GPS, battery status, remote lock, and instant SOS alerts.',
-      metaAr: 'حماية الأسرة',
-      metaEn: 'Safety Link',
+      titleAr: 'ربط هاتف الأسرة (الأم والطفل)',
+      titleEn: 'Mom PWA & Child App Setup',
+      descAr: 'هاتف الأم يعمل بالرابط (PWA)، وتتبع الطفل وقفل الشاشة يتطلبان تطبيق أندرويد منفصل على هاتف الطفل.',
+      descEn: 'Mom uses the PWA link; live tracking & lock require a separate Android child app.',
+      metaAr: 'وضع الأم والطفل',
+      metaEn: 'Mom & Child Mode',
       icon: Radar,
     },
     clinic: {
       tab: 'clinic',
       titleAr: 'الطبيبة والاستشارات',
       titleEn: 'Smart Clinic AI',
-      descAr: 'د. مريم لطب الأطفال والتربية وأ. سلمى للدعم الأسري والنفسي.',
-      descEn: 'Dr. Mariam pediatric AI & Ms. Salma family counselor.',
-      metaAr: 'استشارة فورية',
-      metaEn: '24/7 Care',
+      descAr: 'د. مريم لطب الأطفال والتربية وأ. سلمى للدعم الأسري — متاح بدون تسجيل دخول.',
+      descEn: 'Dr. Mariam pediatric AI & Ms. Salma family guide — available without login.',
+      metaAr: 'متاح بدون تسجيل',
+      metaEn: 'Open Access',
       icon: Stethoscope,
     },
     kids: {
       tab: 'kids',
-      titleAr: 'ركن الأطفال والتربية',
-      titleEn: 'Kids & Behavior',
-      descAr: 'دليل حل العناد وشجار الإخوة، لوحة النجوم، والمصحف المعلم.',
-      descEn: 'Behavior plans, star rewards board, and Quran memorization.',
+      titleAr: 'نصائح التربية والأطفال',
+      titleEn: 'Parenting Tips & Kids',
+      descAr: 'دليل حل العناد وشجار الإخوة، لوحة النجوم، والمصحف المعلم مجاناً بدون تسجيل.',
+      descEn: 'Behavior plans, star rewards board, and Quran memorization with no login.',
       metaAr: 'سلوك + قرآن',
       metaEn: 'Guide & Quran',
       icon: BookOpen,
@@ -173,11 +173,11 @@ export const HomeHub: React.FC<HomeHubProps> = ({
     },
     store: {
       tab: 'store',
-      titleAr: 'متجر mamiz وباقات Pro',
-      titleEn: 'mamiz Store & Pro',
+      titleAr: 'متجر ماميز (Mammies) وباقات Pro',
+      titleEn: 'Mammies Store & Pro',
       descAr: 'الاشتراكات الشهرية والسنوية، الدفع بالمحافظ وفوري والفيزا.',
       descEn: 'Monthly & yearly plans with Egyptian wallets, Fawry, and cards.',
-      metaAr: 'باقات وحماية',
+      metaAr: 'باقات الأسرة',
       metaEn: 'Plans & Pro',
       icon: Crown,
     },
@@ -220,14 +220,14 @@ export const HomeHub: React.FC<HomeHubProps> = ({
               <div className="flex items-center gap-3.5">
                 <img
                   src={appIconMark}
-                  alt={isAr ? 'أيقونة تطبيق mamiz' : 'mamiz App Icon'}
+                  alt={isAr ? 'أيقونة تطبيق ماميز (Mammies)' : 'Mammies App Icon'}
                   className="w-14 h-14 rounded-2xl object-cover shadow-md border border-[#FF7900]/60 shrink-0"
                   referrerPolicy="no-referrer"
                 />
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold">
                     <span className="text-[#FF7900]">
-                      {isAr ? 'تطبيق mamiz' : 'mamiz App'}
+                      {isAr ? 'تطبيق ماميز (Mammies)' : 'Mammies App'}
                     </span>
                     <span aria-hidden="true" className="text-orange-300/60">·</span>
                     <span className={isOnline ? 'text-emerald-300' : 'text-amber-300'}>
@@ -238,18 +238,18 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                     {isAr
                       ? firstName
                         ? `أهلاً بكِ يا ${firstName}`
-                        : 'mamiz — رعاية الأم والأسرة في مكان واحد'
+                        : 'ماميز (Mammies) — رعاية الأم والأسرة في مكان واحد'
                       : firstName
                       ? `Welcome back, ${firstName}`
-                      : 'mamiz — Mother & Family Care in One Place'}
+                      : 'Mammies — Mother & Family Care in One Place'}
                   </h1>
                 </div>
               </div>
 
               <p className="text-sm sm:text-base leading-relaxed text-orange-100/95 max-w-xl">
                 {isAr
-                  ? 'أقسام واضحة للاستخدام اليومي: أمان الأسرة ومشاركة الموقع بعد الربط، متابعة الرضيع والحمل، أدوات التربية والمصحف، واستشارات مساعدة ذكية.'
-                  : 'Clear everyday tools: family safety & location sharing, baby & pregnancy tracking, parenting guides, and smart assistant guidance.'}
+                  ? 'ابدئي فوراً بدون تسجيل دخول: نصائح التربية الإيجابية، المساعد الذكي، المصحف المعلم، ويوميات الرضيع. هاتف الأم يستخدم الرابط مباشرة (PWA)، وهاتف الطفل يحتاج تطبيق أندرويد منفصل.'
+                  : 'Start instantly with no login: positive parenting tips, smart assistant, kids Quran, and baby log. Mom phone runs as a PWA link, while child phone requires a separate Android app.'}
               </p>
             </div>
 
@@ -257,29 +257,22 @@ export const HomeHub: React.FC<HomeHubProps> = ({
             <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
               <button
                 type="button"
-                disabled={authLoading}
-                onClick={async () => {
-                  if (!user) {
-                    const signedIn = await signInWithGoogle();
-                    if (signedIn) {
-                      onSelectTab('radar');
-                    }
-                    return;
-                  }
-                  onSelectTab('radar');
-                }}
-                className="min-h-[46px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-black transition flex items-center gap-2 cursor-pointer shadow-md disabled:opacity-60"
+                onClick={() => onSelectTab('kids')}
+                className="min-h-[46px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-black transition flex items-center gap-2 cursor-pointer shadow-md"
               >
                 <Sparkles className="w-4 h-4 shrink-0" strokeWidth={2.25} />
                 <span>
-                  {authLoading
-                    ? isAr
-                      ? 'جارٍ تفعيل التجربة...'
-                      : 'Activating Trial...'
-                    : isAr
-                    ? 'جرّبي مجاناً 24 ساعة الآن'
-                    : 'Start 24h Free Trial'}
+                  {isAr ? 'ابدئي النصائح التربوية الآن (بدون تسجيل)' : 'Open Parenting Tips (No Login)'}
                 </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onSelectTab('clinic')}
+                className="min-h-[46px] px-4 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs sm:text-sm font-black transition flex items-center gap-2 cursor-pointer shadow-md"
+              >
+                <Stethoscope className="w-4 h-4 shrink-0" strokeWidth={2.25} />
+                <span>{isAr ? 'اسألي المساعد الذكي الآن' : 'Ask Smart Assistant'}</span>
               </button>
 
               {!isInstalled && (
@@ -289,7 +282,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                   className="min-h-[46px] px-4 py-2.5 rounded-xl orange-luxury-accent hover:opacity-95 text-white text-xs sm:text-sm font-black transition flex items-center gap-2 cursor-pointer shadow-md"
                 >
                   <Download className="w-4 h-4 shrink-0" strokeWidth={2.25} />
-                  <span>{isAr ? 'تثبيت التطبيق' : 'Install App'}</span>
+                  <span>{isAr ? 'تثبيت تطبيق الأم (PWA)' : 'Install Mom App (PWA)'}</span>
                 </button>
               )}
 
@@ -359,7 +352,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
               <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center gap-2">
                 <Sparkles className="w-10 h-10 text-[#FF7900]" strokeWidth={2.25} />
                 <span className="text-sm font-bold text-orange-100">
-                  {isAr ? 'ماميز — رعاية الأم والأسرة' : 'Mammies Family Care'}
+              {isAr ? 'ماميز (Mammies) — رعاية الأم والأسرة' : 'Mammies Family Care'}
                 </span>
               </div>
             )}
@@ -367,7 +360,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
         </div>
       </div>
 
-      {/* Live 24-Hour Free Trial & Conversion Strip */}
+      {/* Live 24-Hour Free Trial & Guest-First Strip */}
       {!isPaidPlan && (
         <div className="rounded-3xl bg-white dark:bg-[#1B1917] border-2 border-emerald-500/35 p-5 sm:p-6 shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5 max-w-2xl">
@@ -383,26 +376,26 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                     ? `تجربتكِ المجانية سارية الآن · متبقي ${trialRemainingHours} ساعة`
                     : `Free Trial Active · ${trialRemainingHours}h left`
                   : isAr
-                  ? 'تجربة مجانية كاملة 24 ساعة — بدون فيزا أو التزام'
-                  : 'Full 24h Free Trial — No Card Required'}
+                  ? 'النصائح والمساعد الذكي يعملان مجاناً بدون تسجيل دخول'
+                  : 'Tips & Smart Assistant Work Without Sign-In'}
               </span>
             </div>
             <h2 className="text-base sm:text-lg font-black text-stone-900 dark:text-stone-50">
               {user && isTrialExpired
                 ? isAr
-                  ? 'فعّلي الاشتراك الآن لمتابعة تتبع هاتف طفلكِ وحمايته على مدار الساعة'
-                  : 'Upgrade now to continue protecting your child device'
+                  ? 'اشتركي في باقات ماميز (Mammies) لحفظ سجلات الأسرة وتفعيل المزايا المتقدمة'
+                  : 'Upgrade to Mammies Pro to unlock full family features'
                 : isAr
-                ? 'جرّبي رادار الأبناء، قفل الشاشة، واستشارات د. مريم مجاناً 24 ساعة ثم اشتركي باقتكِ'
-                : 'Try Child Radar, Screen Lock & Dr. Mariam free for 24 hours'}
+                ? 'تصفحي دليل التربية والمصحف والمساعد الذكي الآن، أو سجلي بحساب Google لحفظ سجلاتك'
+                : 'Use Parenting Tips, Quran & Assistant right now, or sign in with Google to sync records'}
             </h2>
             <p className="text-xs text-stone-600 dark:text-stone-300 leading-relaxed flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className="inline-flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                <span>{isAr ? 'تبدئين مجاناً بضغطة واحدة' : '1-tap free start'}</span>
+                <span>{isAr ? 'دخول فوري بدون حساب' : 'Instant guest access'}</span>
               </span>
               <span>·</span>
-              <span>{isAr ? `تبدأ الباقات بعد التجربة من ${appConfig.plan1DevicePriceEgp || 99} ج.م/شهر` : `Plans from ${appConfig.plan1DevicePriceEgp || 99} EGP/mo`}</span>
+              <span>{isAr ? `الباقات تبدأ من ${appConfig.plan1DevicePriceEgp || 99} ج.م/شهر` : `Plans from ${appConfig.plan1DevicePriceEgp || 99} EGP/mo`}</span>
             </p>
           </div>
 
@@ -412,18 +405,17 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                 type="button"
                 onClick={async () => {
                   await signInWithGoogle();
-                  onSelectTab('radar');
                 }}
                 disabled={authLoading}
                 className="min-h-[44px] px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm transition flex items-center gap-2 cursor-pointer shadow-sm disabled:opacity-60"
               >
                 <Sparkles className="w-4 h-4" />
-                <span>{authLoading ? (isAr ? 'جارٍ التفعيل...' : 'Starting...') : (isAr ? 'ابدئي التجربة المجانية 24 ساعة' : 'Start 24h Free Trial')}</span>
+                <span>{authLoading ? (isAr ? 'جارٍ الدخول...' : 'Signing in...') : (isAr ? 'دخول بـ Google لحفظ السجل (اختياري)' : 'Sign in with Google (Optional)')}</span>
               </button>
             ) : (
               <button
                 type="button"
-                onClick={() => onSelectTab(isTrialExpired ? 'store' : 'radar')}
+                onClick={() => onSelectTab(isTrialExpired ? 'store' : 'kids')}
                 className="min-h-[44px] px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm transition flex items-center gap-2 cursor-pointer shadow-sm"
               >
                 <Crown className="w-4 h-4" />
@@ -433,45 +425,45 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                       ? 'الترقية والاشتراك الآن'
                       : 'Upgrade Plan Now'
                     : isAr
-                    ? 'جربي ربط هاتف الطفل الآن'
-                    : 'Pair Child Phone Now'}
+                    ? 'افتحي نصائح التربية والأطفال'
+                    : 'Open Parenting Tips'}
                 </span>
               </button>
             )}
 
             <a
               href={`https://wa.me/${cleanWa}?text=${encodeURIComponent(
-                'السلام عليكم، أريد تجربة تطبيق ماميز مجاناً 24 ساعة وعندي استفسار قبل الاشتراك'
+                'السلام عليكم، أستفسر عن تطبيق ماميز (Mammies) قبل الاشتراك'
               )}`}
               target="_blank"
               rel="noopener noreferrer"
               className="min-h-[44px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center gap-1.5 transition shadow-xs"
             >
               <MessageCircle className="w-4 h-4" />
-              <span>{isAr ? 'تواصل عبر واتساب' : 'WhatsApp'}</span>
+              <span>{isAr ? 'واتساب' : 'WhatsApp'}</span>
             </a>
           </div>
         </div>
       )}
 
-      {/* Luxury Orange Telecom Highlight Banner */}
+      {/* Honest Mom PWA vs Separate Child Android App Clarity Banner */}
       <div className="relative overflow-hidden rounded-3xl orange-luxury-card p-5 sm:p-8">
         <div className="absolute top-0 right-0 -mt-8 -mr-8 w-48 h-48 rounded-full bg-[#FF7900]/20 blur-2xl pointer-events-none" />
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="space-y-3 max-w-2xl">
             <div className="inline-flex items-center gap-2 text-[#FF9E44] text-sm font-black">
               <Radar className="w-4 h-4 text-[#FF9E44]" strokeWidth={2.35} />
-              <span>{isAr ? 'أمان الأسرة ومشاركة الموقع' : 'Family Safety & Location Sharing'}</span>
+              <span>{isAr ? 'توضيح مهم: وضع الأم ووضع الطفل' : 'Important: Mom Mode & Child Mode'}</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white leading-snug">
               {isAr
-                ? 'ربط هاتف الأبناء ومشاركة الموقع وأوقات الاستخدام'
-                : 'Family Device Link, Location Sharing & Screen Limits'}
+                ? 'هاتف الأم يستخدم الرابط (PWA)، وهاتف الطفل يحتاج تطبيق أندرويد منفصل'
+                : 'Mom Phone Uses the Web App (PWA), Child Phone Needs a Separate Android App'}
             </h2>
             <p className="text-sm sm:text-base text-orange-50/95 leading-relaxed">
               {isAr
-                ? 'يمكنكِ ربط هاتف الابن بعد تسجيل الدخول والموافقة وتفعيل أذونات الموقع على الجهاز، لمتابعة الموقع وحالة البطارية وتنظيم أوقات الشاشة وإرسال تنبيهات الطوارئ SOS.'
-                : 'Link a family device after sign-in, mutual consent, and enabling location permissions to view shared location, battery status, screen limits, and SOS alerts.'}
+                ? 'هاتف الأم يفتح كل أدوات الرعاية والتربية والمساعد من هذا الرابط مباشرة كتطبيق ويب (PWA). أما التتبع اللحظي للموقع في الخلفية أو قفل شاشة الطفل عن بُعد فلا يعملان من المتصفح وحده ويحتاجان تثبيت تطبيق أندرويد منفصل على هاتف الطفل عند توفره.'
+                : 'Your phone uses this web link (PWA) for parenting, baby tracking, and smart guidance. Live background GPS tracking and remote screen lock require a separate native Android child app when available.'}
             </p>
           </div>
 
@@ -482,7 +474,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
               className="min-h-[48px] px-6 rounded-2xl orange-luxury-accent hover:opacity-95 text-white font-black text-xs sm:text-sm transition flex items-center gap-2 cursor-pointer shadow-lg"
             >
               <Radar className="w-5 h-5" strokeWidth={2.25} />
-              <span>{isAr ? 'استكشاف رادار الأسرة' : 'Open Family Radar'}</span>
+              <span>{isAr ? 'تفاصيل الربط وتطبيق الطفل' : 'Mom & Child Setup Details'}</span>
             </button>
           </div>
         </div>

@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import { DeviceInfo } from '../utils/pwa-utils';
 import { Language, Theme, TRANSLATIONS } from '../utils/translations';
-import { AppPackageDownloadButton } from './AppPackageDownloadButton';
 import familyRadarHeroImg from '../assets/images/family_radar_hero_1795537661725.jpg';
 
 interface HeroDownloadBannerProps {
@@ -151,21 +150,6 @@ export const HeroDownloadBanner: React.FC<HeroDownloadBannerProps> = ({
                 </div>
                 <Download className="w-5 h-5 opacity-80 group-hover:translate-y-0.5 transition shrink-0" />
               </button>
-
-              {/* Package Downloader (.APK / .IPA) with Post-Download Prompt */}
-              <div className="p-4 rounded-2xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27]">
-                <AppPackageDownloadButton
-                  deviceInfo={deviceInfo}
-                  isInstallable={isInstallable}
-                  isInstalled={isInstalled}
-                  language={language}
-                  theme={theme}
-                  onInstall={onInstall}
-                  onOpenInstallModal={onOpenInstallModal}
-                  onOpenApp={onScrollToApp}
-                  variant="hero"
-                />
-              </div>
 
               {/* Clean Direct Mobile URL Copy Bar */}
               <div className="flex items-center gap-2 p-1.5 rounded-xl bg-[#F3EFE8] dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27]">

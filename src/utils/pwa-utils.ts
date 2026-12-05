@@ -241,17 +241,3 @@ export function calculateScreenTime(allowedMinutes: number, usedMinutes: number)
   };
 }
 
-/**
- * Generates and triggers download of real installation bundle / APK stub for Android
- */
-export function triggerApkPackageDownload(filename = 'Mammies-Kids-Safe-v1.0.apk') {
-  if (typeof window === 'undefined') return;
-
-  const a = document.createElement('a');
-  a.href = `/${filename}`;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-}
-

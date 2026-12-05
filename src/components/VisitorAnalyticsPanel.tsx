@@ -39,6 +39,8 @@ export interface VisitorEntry {
   deviceType?: 'android' | 'ios' | 'desktop';
   interestSection?: string;
   audienceGender?: 'female' | 'male' | 'unspecified';
+  eventType?: string;
+  eventLabel?: string;
   visitorUid?: string;
   visitorName?: string;
   visitorEmail?: string;
@@ -248,7 +250,7 @@ export const VisitorAnalyticsPanel: React.FC<VisitorAnalyticsPanelProps> = ({
           email: u.email,
           country: 'حساب مسجل',
           referrer: u.plan === 'pro' ? 'مشتركة Pro' : 'حساب مجاني',
-          section: 'تطبيق mamiz',
+          section: 'تطبيق ماميز (Mammies)',
           lastSeen: 'مسجلة بالتطبيق',
         });
       }
@@ -256,6 +258,22 @@ export const VisitorAnalyticsPanel: React.FC<VisitorAnalyticsPanelProps> = ({
 
     return list;
   }, [visitors, registeredUsers]);
+
+  const funnelStats = useMemo(() => {
+    let appOpen = 0;
+    let firstFeatureClick = 0;
+    let signIn = 0;
+    let aiMessageSent = 0;
+    let shareClick = 0;
+    visitors.forEach((v) => {
+      if (v.eventType === 'app_open') appOpen += 1;
+      else if (v.eventType === 'first_feature_click') firstFeatureClick += 1;
+      else if (v.eventType === 'sign_in') signIn += 1;
+      else if (v.eventType === 'ai_message_sent') aiMessageSent += 1;
+      else if (v.eventType === 'share_click') shareClick += 1;
+    });
+    return { appOpen, firstFeatureClick, signIn, aiMessageSent, shareClick };
+  }, [visitors]);
 
   const egyptCount = useMemo(
     () => visitors.filter((v) => v.country.includes('مصر')).length,
@@ -292,7 +310,7 @@ export const VisitorAnalyticsPanel: React.FC<VisitorAnalyticsPanelProps> = ({
   const baseShareUrl = useMemo(() => {
     const raw =
       appUrl ||
-      (typeof window !== 'undefined' ? window.location.origin : 'https://mamiz.app');
+      (typeof window !== 'undefined' ? window.location.origin : 'https://mammies-4iq7.vercel.app');
     return raw.split('?')[0];
   }, [appUrl]);
 
@@ -300,12 +318,12 @@ export const VisitorAnalyticsPanel: React.FC<VisitorAnalyticsPanelProps> = ({
 
   const readyPostCopy = useMemo(() => {
     if (selectedCampaign === 'facebook_post') {
-      return `لو طفلك بيعاني من العناد أو خايفة عليه من مخاطر الموبايل…\nتطبيق mamiz المجاني للأمهات بيجمع لك:\n• متابعة أمان هاتف ابنك والموقع عند الحاجة\n• طبيبة أطفال واستشارات تربوية ذكية فوراً\n• جدول التطعيمات، متابعة الرضاعة، والمصحف المعلم\n\nافتحي التطبيق مباشرة من المتصفح بدون تحميل ثقيل:\n${trackedMarketingUrl}`;
+      return `لو طفلك بيعاني من العناد أو قلقانة عليه من الموبايل…\nتطبيق ماميز (Mammies) المجاني للأمهات بيجمع لك:\n• دليل حل العناد وشجار الإخوة ولوحة النجوم\n• طبيبة أطفال ومساعدة تربوية فوراً\n• جدول التطعيمات، متابعة الرضاعة، والمصحف المعلم\n\nافتحي التطبيق مباشرة من المتصفح بدون تحميل ثقيل:\n${trackedMarketingUrl}`;
     }
     if (selectedCampaign === 'whatsapp_group') {
-      return `أمهات الجروب الجميلات 🌸 تطبيق mamiz متاح دلوقتي مجاناً على المتصفح — فيه حلول لمشكلات العناد والمذاكرة، د. مريم للاستشارات، ورادار حماية الأسرة:\n${trackedMarketingUrl}`;
+      return `أمهات الجروب الجميلات 🌸 تطبيق ماميز (Mammies) متاح دلوقتي مجاناً على المتصفح — فيه حلول لمشكلات العناد والمذاكرة، د. مريم للاستشارات، ويوميات الرضيع:\n${trackedMarketingUrl}`;
     }
-    return `تطبيق mamiz الشامل للأم والأسرة — رعاية الطفل، أمان الهاتف، واستشارات فورية من هنا 👇\n${trackedMarketingUrl}`;
+    return `تطبيق ماميز (Mammies) الشامل للأم والأسرة — رعاية الطفل، التربية الإيجابية، واستشارات فورية من هنا 👇\n${trackedMarketingUrl}`;
   }, [selectedCampaign, trackedMarketingUrl]);
 
   const handleCopyTrackedUrl = () => {
@@ -437,6 +455,30 @@ export const VisitorAnalyticsPanel: React.FC<VisitorAnalyticsPanelProps> = ({
             <div className="text-xs text-orange-200 font-semibold tabular-nums">
               منهم {gulfOtherCount} بالخليج العربي
             </div>
+          </div>
+        </div>
+
+        {/* 5-Step Funnel Analytics Row */}
+        <div className="p-4 rounded-2xl bg-black/25 border border-white/15 space-y-3">
+          <div className="flex items-center justify-between text-xs sm:text-sm font-black text-white">
+            <span>تحليلات التفاعل والتحويل (Funnel Events)</span>
+            <span className="text-[11px] font-bold text-orange-200">مباشر من التطبيق</span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
+            {[
+              { label: 'فتح التطبيق', count: funnelStats.appOpen, color: 'text-white' },
+              { label: 'أول ضغطة ميزة', count: funnelStats.firstFeatureClick, color: 'text-amber-300' },
+              { label: 'تسجيل الدخول', count: funnelStats.signIn, color: 'text-emerald-300' },
+              { label: 'رسالة للمساعد', count: funnelStats.aiMessageSent, color: 'text-sky-300' },
+              { label: 'ضغط مشاركة', count: funnelStats.shareClick, color: 'text-[#FFBE7B]' },
+            ].map((ev) => (
+              <div key={ev.label} className="p-3 rounded-xl bg-white/10 space-y-1">
+                <div className={`text-xl font-black font-mono tabular-nums ${ev.color}`}>
+                  {ev.count}
+                </div>
+                <div className="text-[11px] font-bold text-orange-100">{ev.label}</div>
+              </div>
+            ))}
           </div>
         </div>
 

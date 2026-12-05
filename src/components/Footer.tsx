@@ -52,7 +52,7 @@ export const Footer: React.FC<FooterProps> = ({
         <div className="space-y-1.5 text-center sm:text-right">
           <div className="flex items-center justify-center sm:justify-start gap-2 font-black text-base text-white">
             <Heart className="w-5 h-5 text-[#FF7900] fill-current" strokeWidth={2.25} />
-            <span>mamiz · رعاية الأم والأسرة</span>
+            <span>ماميز (Mammies) · رعاية الأم والأسرة</span>
           </div>
           <p className="text-orange-100/90 max-w-lg leading-relaxed text-xs sm:text-sm">
             تطبيق ويب تقدمي لمتابعة الرضيع والحمل، أدوات التربية للأبناء، وأمان الأسرة مع تثبيت مباشر من المتصفح.
@@ -99,7 +99,7 @@ export const Footer: React.FC<FooterProps> = ({
             className="min-h-[44px] px-5 rounded-xl orange-luxury-accent hover:opacity-95 text-white font-black text-xs sm:text-sm transition flex items-center gap-2 cursor-pointer shrink-0 shadow-md"
           >
             <Download className="w-4 h-4" strokeWidth={2.25} />
-            <span>تثبيت تطبيق mamiz</span>
+            <span>تثبيت تطبيق ماميز (Mammies)</span>
           </button>
         </div>
       </div>

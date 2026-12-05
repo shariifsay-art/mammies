@@ -15,13 +15,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 async function isOwnerAuthorized(req: Request, apiKey: string): Promise<boolean> {
-  const providedPasscode = String(
-    req.headers['x-owner-passcode'] || req.query.key || req.query.pin || ''
-  ).trim();
-  if (providedPasscode === 'mammies2026') {
-    return true;
-  }
-
   const authUser = await verifyFirebaseBearerToken(req, apiKey);
   if (authUser && authUser.emailVerified && authUser.email.toLowerCase() === OWNER_EMAIL) {
     return true;
@@ -46,7 +39,7 @@ async function githubApi<T = unknown>(
     headers: {
       Accept: 'application/vnd.github+json',
       Authorization: `Bearer ${token}`,
-      'User-Agent': 'mamiz-deploy-helper',
+      'User-Agent': 'mammies-deploy-helper',
       'X-GitHub-Api-Version': '2022-11-28',
       ...(init.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
     },
@@ -103,35 +96,11 @@ export function registerSourceExportRoute(app: Express) {
   const fbConfig = loadFirebaseAppletConfig();
   const projectRoot = path.resolve(__dirname, '..');
 
-  app.get('/api/owner/download-source', async (req: Request, res: Response) => {
-    const isAuthorized = await isOwnerAuthorized(req, fbConfig.apiKey);
-    if (!isAuthorized) {
-      return res.status(401).json({
-        error: 'غير مصرح: يرجى تسجيل الدخول بحساب المالك (Google) أو كتابة رمز مرور المالك السريع (mammies2026).',
-      });
-    }
-
-    try {
-      const entries = collectProjectSourceFiles(projectRoot);
-      const zipBuffer = createZipBuffer(entries);
-
-      res.setHeader('Content-Type', 'application/zip');
-      res.setHeader('Content-Disposition', 'attachment; filename="mammies-full-source.zip"');
-      res.setHeader('Content-Length', String(zipBuffer.length));
-      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
-      res.setHeader('X-Archive-Files', String(entries.length));
-      return res.status(200).send(zipBuffer);
-    } catch (err) {
-      console.error('Source export error:', err);
-      return res.status(500).json({ error: 'حدث خطأ أثناء تجهيز ملف الكود المضغوط.' });
-    }
-  });
-
   app.get('/api/owner/download-dist', async (req: Request, res: Response) => {
     const isAuthorized = await isOwnerAuthorized(req, fbConfig.apiKey);
     if (!isAuthorized) {
       return res.status(401).json({
-        error: 'غير مصرح: يرجى تسجيل الدخول بحساب المالك أو كتابة رمز المرور.',
+        error: 'غير مصرح: يرجى تسجيل الدخول بحساب المالك المعتمد عبر Google.',
       });
     }
 
@@ -156,7 +125,7 @@ export function registerSourceExportRoute(app: Express) {
 
       const zipBuffer = createZipBuffer(entries);
       res.setHeader('Content-Type', 'application/zip');
-      res.setHeader('Content-Disposition', 'attachment; filename="mamiz-ready-site.zip"');
+      res.setHeader('Content-Disposition', 'attachment; filename="mammies-ready-site.zip"');
       res.setHeader('Content-Length', String(zipBuffer.length));
       res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
       res.setHeader('X-Archive-Files', String(entries.length));
@@ -222,7 +191,7 @@ export function registerSourceExportRoute(app: Express) {
             name: repoName,
             private: false,
             auto_init: false,
-            description: 'mamiz Parenting & Kids Safety App',
+            description: 'ماميز (Mammies) Parenting & Family Care App',
           },
         });
         if (!created.ok) {
@@ -254,8 +223,8 @@ export function registerSourceExportRoute(app: Express) {
           {
             method: 'PUT',
             body: {
-              message: 'Initialize mamiz repository',
-              content: Buffer.from('# mamiz\n\nSmart Parenting & Child Safety Platform.\n', 'utf8').toString('base64'),
+              message: 'Initialize Mammies repository',
+              content: Buffer.from('# ماميز (Mammies)\n\nSmart Parenting & Family Care Platform.\n', 'utf8').toString('base64'),
               branch: defaultBranch,
             },
           }
@@ -325,7 +294,7 @@ export function registerSourceExportRoute(app: Express) {
         {
           method: 'POST',
           body: {
-            message: 'Deploy mamiz app from mobile',
+            message: 'Deploy Mammies app update',
             tree: treeRes.data.sha,
             parents: [parentCommitSha],
           },

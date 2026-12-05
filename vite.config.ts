@@ -9,29 +9,14 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
-      {
-        name: 'package-mime-types',
-        configureServer(server) {
-          server.middlewares.use((req, res, next) => {
-            if (req.url && req.url.endsWith('.apk')) {
-              res.setHeader('Content-Type', 'application/vnd.android.package-archive');
-              res.setHeader('Content-Disposition', 'attachment; filename="Mammies-Kids-Safe-v1.0.apk"');
-            } else if (req.url && req.url.endsWith('.ipa')) {
-              res.setHeader('Content-Type', 'application/octet-stream');
-              res.setHeader('Content-Disposition', 'attachment; filename="Mammies-Kids-Safe-v1.0.ipa"');
-            }
-            next();
-          });
-        },
-      },
       VitePWA({
-        registerType: 'autoUpdate',
+        registerType: 'prompt',
         includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'icon.svg'],
         manifest: {
           id: '/',
-          name: 'mamiz — رعاية الأم والأسرة',
-          short_name: 'mamiz',
-          description: 'تطبيق mamiz لمتابعة الرضيع والحمل، أدوات التربية للأبناء، وأمان الأسرة ومشاركة الموقع بعد الربط',
+          name: 'ماميز (Mammies) — رعاية الأم والأسرة',
+          short_name: 'ماميز',
+          description: 'تطبيق ماميز (Mammies) لمتابعة الرضيع والحمل، أدوات التربية للأبناء، ورعاية الأسرة',
           theme_color: '#C2410C',
           background_color: '#351005',
           display: 'standalone',
@@ -74,7 +59,6 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          skipWaiting: true,
           clientsClaim: true,
           cleanupOutdatedCaches: true,
           globPatterns: ['**/*.{js,css,ico,png,svg,woff,woff2}'],

@@ -224,6 +224,59 @@ export function initRetargetingPixels(metaPixelId?: string, tiktokPixelId?: stri
   }
 }
 
+export type AppAnalyticsEvent =
+  | 'app_open'
+  | 'first_feature_click'
+  | 'sign_in'
+  | 'ai_message_sent'
+  | 'share_click';
+
+export async function trackAppEvent(
+  eventType: AppAnalyticsEvent,
+  eventLabel?: string,
+  user?: User | null
+) {
+  if (typeof window === 'undefined') return;
+  try {
+    const ua = String(navigator.userAgent || '').slice(0, 350);
+    const referrer = String(detectReferrerLabel()).slice(0, 350);
+    const country = String(detectCountryLabel()).slice(0, 60);
+    const url = String(window.location.href || '').slice(0, 500);
+    const deviceType = detectDeviceCategory(ua);
+    const gender = getSavedAudienceGender();
+
+    const payload: Record<string, any> = {
+      timestamp: serverTimestamp(),
+      userAgent: ua || 'Unknown',
+      referrer,
+      country,
+      url,
+      deviceType,
+      interestSection: (eventLabel || eventType).slice(0, 60),
+      audienceGender: gender,
+      eventType,
+      eventLabel: (eventLabel || eventType).slice(0, 80),
+    };
+
+    if (user && user.emailVerified && user.email) {
+      payload.visitorUid = user.uid.slice(0, 128);
+      payload.visitorName = (user.displayName || user.email.split('@')[0] || 'مستخدم').slice(0, 100);
+      payload.visitorEmail = user.email.slice(0, 200);
+    }
+
+    await addDoc(collection(db, 'visitors'), payload);
+
+    if (window.fbq && window.__mammiesMetaPixelInit) {
+      window.fbq('trackCustom', eventType, { label: eventLabel || '' });
+    }
+    if (window.ttq && window.__mammiesTiktokPixelInit) {
+      window.ttq.track(eventType, { content_name: eventLabel || eventType });
+    }
+  } catch {
+    // Never interrupt UX if analytics write fails
+  }
+}
+
 export function trackSectionInterest(section: string) {
   if (typeof window === 'undefined') return;
   try {

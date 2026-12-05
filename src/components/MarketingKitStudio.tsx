@@ -59,7 +59,7 @@ export const MarketingKitStudio: React.FC<MarketingKitStudioProps> = ({ appUrl }
   const cleanBaseUrl = useMemo(() => {
     const raw =
       appUrl ||
-      (typeof window !== 'undefined' ? window.location.origin : 'https://mamiz.app');
+      (typeof window !== 'undefined' ? window.location.origin : 'https://mammies-4iq7.vercel.app');
     return raw.split('?')[0];
   }, [appUrl]);
 
@@ -101,7 +101,7 @@ export const MarketingKitStudio: React.FC<MarketingKitStudioProps> = ({ appUrl }
 
   const fullPromoCardCopy = useMemo(
     () =>
-      `🧡 تطبيق Mamiz — رفيق الأم والأسرة الشامل في مكان واحد!\n\nودّعي الحيرة والقلق على أولادك… تطبيق واحد يجمع لكِ كل ما تحتاجينه يومياً:\n\n📡 رادار الأسرة وأمان هاتف الأبناء:\nمتابعة الموقع المباشر GPS، البطارية، تنظيم وقت الشاشة، قفل الهاتف عن بُعد، وزر طوارئ SOS.\n\n🩺 عيادة الطبيبة والمستشارة الذكية (24 ساعة):\nاستشارات فورية مع د. مريم لطب الأطفال وأ. سلمى للدعم الأسري والتربوي.\n\n🌱 ركن التربية الإيجابية ولوحة النجوم:\nحلول عملية للعناد وشجار الإخوة ونظام مكافآت يشجع طفلك بدون صراخ.\n\n📖 المصحف المعلم للأطفال:\nتلاوة وترديد قصار السور بأسلوب سهل ومحبب.\n\n👶 يوميات الرضيع والحمل والتطعيمات:\nسجل الرضاعة والوجبات، جدول التطعيمات الإلزامية، وحاسبة موعد الولادة.\n\n📲 يفتح فوراً من المتصفح (بدون تحميل ثقيل على أندرويد وآيفون):\n👇 جرّبيه مجاناً الآن من هنا:\n${cleanBaseUrl}?utm_source=promo_card\n\n#تطبيق_ماميز #Mamiz #رعاية_الأم_والطفل #حماية_الأطفال #تربية_إيجابية #أمهات_مصر #أمهات_السعودية`,
+      `🧡 تطبيق ماميز (Mammies) — رفيق الأم والأسرة الشامل في مكان واحد!\n\nودّعي الحيرة والقلق على أولادك… تطبيق واحد يجمع لكِ كل ما تحتاجينه يومياً:\n\n📡 رادار الأسرة وأمان هاتف الأبناء:\nمتابعة الموقع المباشر GPS، البطارية، تنظيم وقت الشاشة، قفل الهاتف عن بُعد، وزر طوارئ SOS.\n\n🩺 عيادة الطبيبة والمستشارة الذكية (24 ساعة):\nاستشارات فورية مع د. مريم لطب الأطفال وأ. سلمى للدعم الأسري والتربوي.\n\n🌱 ركن التربية الإيجابية ولوحة النجوم:\nحلول عملية للعناد وشجار الإخوة ونظام مكافآت يشجع طفلك بدون صراخ.\n\n📖 المصحف المعلم للأطفال:\nتلاوة وترديد قصار السور بأسلوب سهل ومحبب.\n\n👶 يوميات الرضيع والحمل والتطعيمات:\nسجل الرضاعة والوجبات، جدول التطعيمات الإلزامية، وحاسبة موعد الولادة.\n\n📲 يفتح فوراً من المتصفح (بدون تحميل ثقيل على أندرويد وآيفون):\n👇 جرّبيه مجاناً الآن من هنا:\n${cleanBaseUrl}?utm_source=promo_card\n\n#تطبيق_ماميز #Mammies #رعاية_الأم_والطفل #حماية_الأطفال #تربية_إيجابية #أمهات_مصر #أمهات_السعودية`,
     [cleanBaseUrl]
   );
 
@@ -114,11 +114,11 @@ export const MarketingKitStudio: React.FC<MarketingKitStudioProps> = ({ appUrl }
         formatLabel: 'بوست مربع 1:1',
         title: 'حماية هاتف الأبناء وراحة بال الأم',
         posterHeadline: 'اطمئني على أولادكِ لحظة بلحظة',
-        posterSubline: 'رادار الأسرة · تنبيهات الأمان · متابعة وقت الشاشة في تطبيق Mamiz',
+        posterSubline: 'رادار الأسرة · تنبيهات الأمان · متابعة وقت الشاشة في تطبيق ماميز (Mammies)',
         image: fbSafetyImg,
         aspectClass: 'aspect-square',
         utmSource: 'facebook_safety_post',
-        body: `سؤال لكل أم: لما ابنك ياخد الموبايل أو يروح المدرسة، بتفضلي قلقانة عليه؟ 🧡\n\nفي تطبيق Mamiz جمعنا لكِ راحة بالك في مكان واحد:\n• متابعة أمان هاتف ابنك والموقع عند اللزوم بعد موافقتكم وربط الجهاز\n• تنظيم وقت الشاشة ومنع السهر على الموبايل\n• تنبيه استغاثة فوري بضغطة زر وقت الطوارئ\n\nبدون تحميل تقيل — بيفتح فوراً من المتصفح ومجاني للتجربة 👇\n${cleanBaseUrl}?utm_source=facebook_safety_post`,
+        body: `سؤال لكل أم: لما ابنك ياخد الموبايل أو يروح المدرسة، بتفضلي قلقانة عليه؟ 🧡\n\nفي تطبيق ماميز (Mammies) جمعنا لكِ راحة بالك في مكان واحد:\n• متابعة أمان هاتف ابنك والموقع عند اللزوم بعد موافقتكم وربط الجهاز\n• تنظيم وقت الشاشة ومنع السهر على الموبايل\n• تنبيه استغاثة فوري بضغطة زر وقت الطوارئ\n\nبدون تحميل تقيل — بيفتح فوراً من المتصفح ومجاني للتجربة 👇\n${cleanBaseUrl}?utm_source=facebook_safety_post`,
       },
       {
         id: 'tiktok-screen-reel',
@@ -127,11 +127,11 @@ export const MarketingKitStudio: React.FC<MarketingKitStudioProps> = ({ appUrl }
         formatLabel: 'غلاف طولي 9:16',
         title: 'فيديو قصير: إزاي توقفي العناد والخناق على الموبايل؟',
         posterHeadline: 'طفلك عنيد بسبب الموبايل؟',
-        posterSubline: '3 خطوات عملية من تطبيق Mamiz بدل الصراخ والعقاب',
+        posterSubline: '3 خطوات عملية من تطبيق ماميز (Mammies) بدل الصراخ والعقاب',
         image: tiktokReelImg,
         aspectClass: 'aspect-[9/16] max-h-[340px] mx-auto',
         utmSource: 'tiktok_parenting_reel',
-        body: `جربتي كل الطرق مع طفلك العنيد ولسه بيتعصب وقت قفل الموبايل؟ ✋\n\nالأمر مش محتاج صراخ — محتاج خطة واضحة:\n1️⃣ بدلي وقت الموبايل بنظام النجوم والمكافآت اليومية\n2️⃣ استخدمي جمل بديلة تهدي الطفل وقت نوبة الغضب\n3️⃣ حددي وقت الشاشة بوضوح قبل اللعب\n\nكل الخطط السلوكية + استشارة د. مريم وأ. سلمى موجودة مجاناً في تطبيق Mamiz — الرابط في البايو أو اكتبي «ماميز» وهنبعتهولك 🧡\n${cleanBaseUrl}?utm_source=tiktok_parenting_reel`,
+        body: `جربتي كل الطرق مع طفلك العنيد ولسه بيتعصب وقت قفل الموبايل؟ ✋\n\nالأمر مش محتاج صراخ — محتاج خطة واضحة:\n1️⃣ بدلي وقت الموبايل بنظام النجوم والمكافآت اليومية\n2️⃣ استخدمي جمل بديلة تهدي الطفل وقت نوبة الغضب\n3️⃣ حددي وقت الشاشة بوضوح قبل اللعب\n\nكل الخطط السلوكية + استشارة د. مريم وأ. سلمى موجودة مجاناً في تطبيق ماميز (Mammies) — الرابط في البايو أو اكتبي «ماميز» وهنبعتهولك 🧡\n${cleanBaseUrl}?utm_source=tiktok_parenting_reel`,
       },
       {
         id: 'fb-doctor-baby',
@@ -144,7 +144,7 @@ export const MarketingKitStudio: React.FC<MarketingKitStudioProps> = ({ appUrl }
         image: doctorCareImg,
         aspectClass: 'aspect-[4/3]',
         utmSource: 'facebook_clinic_post',
-        body: `كل أم جديدة بتسأل نفسها بالليل: الرضعة دي كفاية؟ معاد التطعيم الجاي إمتى؟ الحرارة دي طبيعية؟ 🩺\n\nتطبيق Mamiz بقى رفيقك اليومي في البيت:\n• د. مريم للاستشارات التربوية ورعاية الأطفال 24 ساعة\n• سجل كامل للرضاعة والوجبات والتطعيمات الإلزامية\n• ركن المصحف المعلم لترديد قصار السور مع طفلك\n\nافتحي التطبيق وثبّتيه على شاشة موبايلك في 5 ثواني 👇\n${cleanBaseUrl}?utm_source=facebook_clinic_post`,
+        body: `كل أم جديدة بتسأل نفسها بالليل: الرضعة دي كفاية؟ معاد التطعيم الجاي إمتى؟ الحرارة دي طبيعية؟ 🩺\n\nتطبيق ماميز (Mammies) بقى رفيقك اليومي في البيت:\n• د. مريم للاستشارات التربوية ورعاية الأطفال 24 ساعة\n• سجل كامل للرضاعة والوجبات والتطعيمات الإلزامية\n• ركن المصحف المعلم لترديد قصار السور مع طفلك\n\nافتحي التطبيق وثبّتيه على شاشة موبايلك في 5 ثواني 👇\n${cleanBaseUrl}?utm_source=facebook_clinic_post`,
       },
     ],
     [cleanBaseUrl]
@@ -156,19 +156,19 @@ export const MarketingKitStudio: React.FC<MarketingKitStudioProps> = ({ appUrl }
         id: 'reel-hook-curiosity',
         style: 'جذب التفاعل والتعليقات (الأعلى وصولاً)',
         hook: 'السر اللي ريّح أعصاب أمهات كتير من خناق الموبايل والعناد… 🧡',
-        caption: `السر اللي ريّح أعصاب أمهات كتير من خناق الموبايل والعناد… 🧡\n\nبدل ما تصرخي كل يوم وقت النوم أو المذاكرة، تطبيق Mamiz حطلك:\n✨ خطط عملية للتعامل مع العناد وشجار الإخوة من سن سنتين لـ 15 سنة\n🛡️ متابعة أمان هاتف الطفل ووقت الشاشة بموافقته\n🩺 طبيبة ذكية ومستشارة أسرية معاكي في أي وقت\n📖 والمصحف المعلم لحفظ قصار السور للأطفال\n\n👇 اكتبي كلمة «ماميز» في التعليقات وهنرسلك رابط التشغيل المباشر، أو افتحيه من الرابط في البايو:\n${cleanBaseUrl}?utm_source=reels_bio\n\n#ماميز #Mamiz #تربية_الأطفال #الأمومة #حماية_الأطفال #تعديل_السلوك #أمهات_مصر #أمهات_السعودية`,
+        caption: `السر اللي ريّح أعصاب أمهات كتير من خناق الموبايل والعناد… 🧡\n\nبدل ما تصرخي كل يوم وقت النوم أو المذاكرة، تطبيق ماميز (Mammies) حطلك:\n✨ خطط عملية للتعامل مع العناد وشجار الإخوة من سن سنتين لـ 15 سنة\n🛡️ متابعة أمان هاتف الطفل ووقت الشاشة بموافقته\n🩺 طبيبة ذكية ومستشارة أسرية معاكي في أي وقت\n📖 والمصحف المعلم لحفظ قصار السور للأطفال\n\n👇 اكتبي كلمة «ماميز» في التعليقات وهنرسلك رابط التشغيل المباشر، أو افتحيه من الرابط في البايو:\n${cleanBaseUrl}?utm_source=reels_bio\n\n#ماميز #Mammies #تربية_الأطفال #الأمومة #حماية_الأطفال #تعديل_السلوك #أمهات_مصر #أمهات_السعودية`,
       },
       {
         id: 'reel-hook-problem',
         style: 'حل مشكلة فورية للأم (مناسب لفيديو 15–30 ثانية)',
         hook: 'لو طفلك بيرفض يسيب التابلت أو الموبايل، شوفي الدقيقة دي للآخر! 👇',
-        caption: `لو طفلك بيرفض يسيب التابلت أو الموبايل، شوفي الفيديو ده للآخر! 👇\n\nتطبيق Mamiz صُمم مخصوص عشان يريح كل أم ويوفرلها:\n• لوحة نجوم ومكافآت تحفز الطفل بدون عصبية\n• رادار أمان الأسرة ومتابعة الموقع بعد الربط\n• يوميات الرضيع وجدول التطعيمات بالكامل\n\nجرّبيه مجاناً من المتصفح فوراً (بدون مساحة تخزين كبيرة) — الرابط في البايو 📲\n${cleanBaseUrl}?utm_source=tiktok_short_reel\n\n#تيك_توك_أمهات #تربية_إيجابية #أمومة_واعية #تطبيق_ماميز #MamizApp #نصائح_تربوية`,
+        caption: `لو طفلك بيرفض يسيب التابلت أو الموبايل، شوفي الفيديو ده للآخر! 👇\n\nتطبيق ماميز (Mammies) صُمم مخصوص عشان يريح كل أم ويوفرلها:\n• لوحة نجوم ومكافآت تحفز الطفل بدون عصبية\n• رادار أمان الأسرة ومتابعة الموقع بعد الربط\n• يوميات الرضيع وجدول التطعيمات بالكامل\n\nجرّبيه مجاناً من المتصفح فوراً (بدون مساحة تخزين كبيرة) — الرابط في البايو 📲\n${cleanBaseUrl}?utm_source=tiktok_short_reel\n\n#تيك_توك_أمهات #تربية_إيجابية #أمومة_واعية #تطبيق_ماميز #MammiesApp #نصائح_تربوية`,
       },
       {
         id: 'reel-hook-newborn',
         style: 'للأمهات الحوامل والرضع (الطبيبة والتطعيمات)',
         hook: 'مفيش أم جديدة ينفع تستغنى عن الـ 3 أدوات دول على موبايلها! 👶✨',
-        caption: `مفيش أم جديدة ينفع تستغنى عن الـ 3 أدوات دول على موبايلها! 👶✨\n\n1️⃣ حاسبة الحمل وسجل الرضاعة والوجبات\n2️⃣ تنبيهات التطعيمات الإلزامية عشان متفوتيش معاد\n3️⃣ استشارة د. مريم للرد على أسئلتك في أي وقت بالليل\n\nكل ده في تطبيق واحد مجاني للتجربة — افتحي Mamiz من الرابط في البايو أو ابعتيلي رسالة 🧡\n${cleanBaseUrl}?utm_source=reels_newborn\n\n#رعاية_الرضيع #تطعيمات_الأطفال #حامل #أم_جديدة #تطبيق_ماميز #رعاية_الأم`,
+        caption: `مفيش أم جديدة ينفع تستغنى عن الـ 3 أدوات دول على موبايلها! 👶✨\n\n1️⃣ حاسبة الحمل وسجل الرضاعة والوجبات\n2️⃣ تنبيهات التطعيمات الإلزامية عشان متفوتيش معاد\n3️⃣ استشارة د. مريم للرد على أسئلتك في أي وقت بالليل\n\nكل ده في تطبيق واحد مجاني للتجربة — افتحي ماميز (Mammies) من الرابط في البايو أو ابعتيلي رسالة 🧡\n${cleanBaseUrl}?utm_source=reels_newborn\n\n#رعاية_الرضيع #تطعيمات_الأطفال #حامل #أم_جديدة #تطبيق_ماميز #رعاية_الأم`,
       },
     ],
     [cleanBaseUrl]
@@ -274,7 +274,7 @@ export const MarketingKitStudio: React.FC<MarketingKitStudioProps> = ({ appUrl }
       ctx.font = '900 34px Cairo, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('تطبيق mamiz', badgeX + badgeW / 2, badgeY + badgeH / 2 + 2);
+      ctx.fillText('تطبيق ماميز (Mammies)', badgeX + badgeW / 2, badgeY + badgeH / 2 + 2);
 
       // Bottom Arabic Headline & Subline
       ctx.direction = 'rtl';
@@ -294,7 +294,7 @@ export const MarketingKitStudio: React.FC<MarketingKitStudioProps> = ({ appUrl }
       const dataUrl = canvas.toDataURL('image/png');
       const dl = document.createElement('a');
       dl.href = dataUrl;
-      dl.download = `mamiz-${tpl.id}-poster.png`;
+      dl.download = `mammies-${tpl.id}-poster.png`;
       document.body.appendChild(dl);
       dl.click();
       document.body.removeChild(dl);
@@ -309,7 +309,7 @@ export const MarketingKitStudio: React.FC<MarketingKitStudioProps> = ({ appUrl }
     try {
       if (navigator.share) {
         await navigator.share({
-          title: 'بطاقة تعريف تطبيق Mamiz',
+          title: 'بطاقة تعريف تطبيق ماميز (Mammies)',
           text: fullPromoCardCopy,
           url: `${cleanBaseUrl}?utm_source=promo_card_share`,
         });
@@ -388,7 +388,7 @@ export const MarketingKitStudio: React.FC<MarketingKitStudioProps> = ({ appUrl }
 
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '900 58px Cairo, sans-serif';
-      ctx.fillText('تطبيق Mamiz — ماميز', width - 240, 166);
+      ctx.fillText('تطبيق ماميز (Mammies)', width - 240, 166);
 
       ctx.fillStyle = '#FFEDD5';
       ctx.font = '700 28px Cairo, sans-serif';
@@ -485,7 +485,7 @@ export const MarketingKitStudio: React.FC<MarketingKitStudioProps> = ({ appUrl }
       const dataUrl = canvas.toDataURL('image/png');
       const dl = document.createElement('a');
       dl.href = dataUrl;
-      dl.download = 'mamiz-official-promo-card.png';
+      dl.download = 'mammies-official-promo-card.png';
       document.body.appendChild(dl);
       dl.click();
       document.body.removeChild(dl);
@@ -506,7 +506,7 @@ export const MarketingKitStudio: React.FC<MarketingKitStudioProps> = ({ appUrl }
           <div className="space-y-1.5">
             <div className="flex items-center gap-2.5 text-lg sm:text-xl font-black text-white">
               <Clapperboard className="w-6 h-6 text-[#FF9E44]" strokeWidth={2.3} />
-              <span>استوديو التسويق الجاهز لـ Mamiz (فيسبوك وتيك توك)</span>
+              <span>استوديو التسويق الجاهز لـ ماميز (Mammies) (فيسبوك وتيك توك)</span>
             </div>
             <p className="text-sm text-orange-100/95 leading-relaxed max-w-2xl">
               قوالب صور احترافية ونصوص جاهزة للنشر، مع أوصاف مخصّصة لجذب المشاهدات أسفل الريلز وجدول أفضل أوقات تفاعل الأمهات في مصر والسعودية.
@@ -542,7 +542,7 @@ export const MarketingKitStudio: React.FC<MarketingKitStudioProps> = ({ appUrl }
           <div className="flex items-center gap-3.5">
             <img
               src={appIconMark}
-              alt="أيقونة تطبيق Mamiz"
+              alt="أيقونة تطبيق ماميز (Mammies)"
               className="w-16 h-16 rounded-2xl object-cover border-2 border-[#FF9E44] shadow-md shrink-0"
               referrerPolicy="no-referrer"
             />
@@ -552,7 +552,7 @@ export const MarketingKitStudio: React.FC<MarketingKitStudioProps> = ({ appUrl }
                 <span>بطاقة التعريف الرسمية الشاملة للتسويق</span>
               </div>
               <h3 className="text-xl sm:text-2xl font-black text-white">
-                تطبيق Mamiz — ماميز لراحة الأم وأمان الأسرة
+                تطبيق ماميز (Mammies) لراحة الأم وأمان الأسرة
               </h3>
               <p className="text-xs sm:text-sm text-orange-100/90 font-semibold">
                 احفظ البطاقة كصورة بوستر جاهزة للنشر، أو انسخ النص التعريفي الكامل لجميع المنصات بضغطة زر.
@@ -670,7 +670,7 @@ export const MarketingKitStudio: React.FC<MarketingKitStudioProps> = ({ appUrl }
                   {/* Scrim Preview showing how the exported poster looks */}
                   <div className="absolute inset-0 bg-linear-to-t from-[#240A03]/90 via-[#240A03]/25 to-transparent flex flex-col justify-between p-3.5 pointer-events-none">
                     <div className="self-start px-2.5 py-1 rounded-lg bg-[#FF7900] text-white text-xs font-black shadow">
-                      mamiz
+                      ماميز (Mammies)
                     </div>
                     <div className="space-y-0.5 text-right">
                       <div className="text-sm sm:text-base font-black text-white leading-snug">
