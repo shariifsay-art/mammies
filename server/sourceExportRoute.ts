@@ -76,9 +76,12 @@ async function githubApi<T = unknown>(
   };
 }
 
-function parseRepoInput(rawRepo: string): { owner?: string; repo?: string } {
+export function parseRepoInput(rawRepo: string): { owner?: string; repo?: string } {
   let cleaned = rawRepo.trim();
+  cleaned = cleaned.replace(/^git@github\.com:/i, '');
   cleaned = cleaned.replace(/^https?:\/\/(www\.)?github\.com\//i, '');
+  cleaned = cleaned.replace(/^(www\.)?github\.com\//i, '');
+  cleaned = cleaned.split('?')[0].split('#')[0];
   cleaned = cleaned.replace(/\.git$/i, '');
   cleaned = cleaned.replace(/^\/+|\/+$/g, '');
 
@@ -91,7 +94,7 @@ function parseRepoInput(rawRepo: string): { owner?: string; repo?: string } {
     /^[a-zA-Z0-9._-]+$/.test(parts[0]) &&
     /^[a-zA-Z0-9._-]+$/.test(parts[1])
   ) {
-    return { owner: parts[0], repo: parts[1] };
+    return { owner: parts[0], repo: parts[1].replace(/\.git$/i, '') };
   }
   return {};
 }

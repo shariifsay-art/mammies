@@ -38,6 +38,7 @@ import {
   Clapperboard,
   Terminal,
   Rocket,
+  Copy,
 } from 'lucide-react';
 import { AIChatModal } from './AIChatModal';
 import { OrderHistory } from './OrderHistory';
@@ -210,6 +211,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
     branch: string;
     filesCount: number;
   } | null>(null);
+  const [ghUrlCopied, setGhUrlCopied] = useState(false);
   const [isQuickAiOpen, setIsQuickAiOpen] = useState(false);
   const [isDevAssistantOpen, setIsDevAssistantOpen] = useState(true);
   const [isOwnerUnlocked, setIsOwnerUnlocked] = useState(() => {
@@ -366,13 +368,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
         }),
       });
 
-      const data = (await response.json()) as {
+      const rawText = await response.text();
+      let data: {
         ok?: boolean;
         error?: string;
         repoUrl?: string;
         branch?: string;
         filesCount?: number;
-      };
+      } = {};
+      if (rawText) {
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          throw new Error(
+            'أداة الرفع المباشر تعمل من داخل رابط المعاينة في AI Studio فقط وليس من موقع Vercel الثابت.'
+          );
+        }
+      }
 
       if (!response.ok || !data.ok) {
         throw new Error(data.error || 'تعذر الرفع إلى GitHub.');
@@ -1156,11 +1168,32 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
                     </span>
                   </div>
                   <p className="text-xs text-stone-700 dark:text-stone-300 font-semibold leading-relaxed">
-                    الآن ارجع لصفحة <strong>Vercel</strong> واضغط <strong>Deploy</strong> (وبعد ما يفتح رابط الموقع ضيفه في نطاقات تسجيل الدخول في Firebase من الزر بالأعلى).
+                    للمشروع المنشور مسبقاً (`mammies-4iq7.vercel.app`): يقوم <strong>Vercel</strong> بالتحديث التلقائي خلال دقيقة دون إنشاء مشروع جديد. وللاستيراد الأول استخدم الرابط المنسوخ بالضبط.
                   </p>
+                  {ghPushResult.repoUrl && (
+                    <div className="p-2.5 rounded-xl bg-white dark:bg-[#12100F] border border-emerald-200 dark:border-[#2E2A27] flex items-center justify-between gap-2 text-xs font-mono" dir="ltr">
+                      <span className="truncate text-stone-800 dark:text-stone-200">{ghPushResult.repoUrl}</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(ghPushResult.repoUrl);
+                          setGhUrlCopied(true);
+                          setTimeout(() => setGhUrlCopied(false), 2200);
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-sans font-bold text-[11px] flex items-center gap-1 shrink-0 cursor-pointer"
+                      >
+                        {ghUrlCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                        <span>{ghUrlCopied ? 'تم النسخ' : 'نسخ رابط GitHub'}</span>
+                      </button>
+                    </div>
+                  )}
                   <div className="flex flex-wrap gap-2">
                     <a
-                      href="https://vercel.com/new"
+                      href={
+                        ghPushResult.repoUrl
+                          ? `https://vercel.com/new/import?s=${encodeURIComponent(ghPushResult.repoUrl)}`
+                          : 'https://vercel.com/new'
+                      }
                       target="_blank"
                       rel="noopener noreferrer"
                       className="min-h-[40px] px-4 rounded-xl bg-stone-900 text-white font-black text-xs flex items-center gap-2"
@@ -1168,17 +1201,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
                       <span>3) افتح Vercel واضغط Deploy</span>
                       <ExternalLink className="w-3.5 h-3.5" />
                     </a>
-                    {ghPushResult.repoUrl && (
-                      <a
-                        href={ghPushResult.repoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="min-h-[40px] px-4 rounded-xl bg-white dark:bg-[#12100F] border border-stone-300 dark:border-[#2E2A27] text-stone-800 dark:text-stone-200 font-bold text-xs flex items-center gap-2"
-                      >
-                        <span>عرض الريبو على GitHub</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-                    )}
+                    <a
+                      href="https://vercel.com/dashboard"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-[40px] px-4 rounded-xl bg-white dark:bg-[#12100F] border border-stone-300 dark:border-[#2E2A27] text-stone-800 dark:text-stone-200 font-bold text-xs flex items-center gap-2"
+                    >
+                      <span>لوحة Vercel (لمتابعة التحديث التلقائي)</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
                   </div>
                 </div>
               )}

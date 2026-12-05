@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { collectProjectSourceFiles, crc32, createZipBuffer } from './zipBuilder.ts';
+import { parseRepoInput } from './sourceExportRoute.ts';
 
 test('crc32 produces standard IEEE 802.3 checksum', () => {
   assert.equal(crc32(Buffer.from('123456789', 'utf8')), 0xcbf43926);
@@ -64,4 +65,16 @@ test('collectProjectSourceFiles includes web + Android Kotlin files and strictly
       `Must exclude secret env file: ${name}`
     );
   }
+});
+
+test('parseRepoInput normalizes plain repo names and full GitHub URLs with queries or branches', () => {
+  assert.deepEqual(parseRepoInput('mammies'), { repo: 'mammies' });
+  assert.deepEqual(parseRepoInput('https://github.com/user1/mammies.git'), {
+    owner: 'user1',
+    repo: 'mammies',
+  });
+  assert.deepEqual(parseRepoInput('github.com/user1/mammies/tree/main?tab=repositories'), {
+    owner: 'user1',
+    repo: 'mammies',
+  });
 });
