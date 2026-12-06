@@ -1099,15 +1099,26 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({ appUrl, on
         )
       )}
 
-      {/* Explicit Mom PWA vs Separate Android Child App Architecture Notice */}
-      <div className="mb-6 p-4 sm:p-5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border-2 border-amber-300 dark:border-amber-800/60 space-y-2">
+      {/* Explicit Mom PWA vs Unified Android App Architecture Notice */}
+      <div className="mb-6 p-4 sm:p-5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border-2 border-amber-300 dark:border-amber-800/60 space-y-3">
         <div className="flex items-center gap-2 text-xs sm:text-sm font-black text-amber-900 dark:text-amber-200">
           <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
-          <span>توضيح مهم: هاتف الأم يستخدم الرابط (PWA)، وهاتف الطفل يحتاج تطبيق أندرويد منفصل</span>
+          <span>توضيح مهم: وضع الأم (PWA أو APK) ووضع الطفل (Android APK)</span>
         </div>
         <p className="text-xs text-amber-900/90 dark:text-amber-200/90 leading-relaxed">
-          يعمل هاتف الأم من هذا الرابط مباشرة كتطبيق ويب (PWA). أما المزايا الحساسة على جهاز الطفل مثل التتبع اللحظي المستمر للموقع في الخلفية أو قفل الشاشة والتطبيقات عن بُعد، فتحتاج تثبيت <strong>تطبيق أندرويد منفصل خاص بهاتف الطفل (Android Companion App)</strong> فور إتاحته ولا تعمل عبر المتصفح وحده.
+          هاتف الأم يعمل مباشرة من هذا الرابط (PWA) أو عبر نسخة الأندرويد الموحدة (باختيار <strong>وضع الأم</strong>). أما التتبع اللحظي المستمر في الخلفية وحساب وقت الشاشة وقفل الشاشة وحظر التطبيقات على جهاز الطفل فيتطلبان تثبيت <strong>تطبيق الأندرويد الموحد واختيار وضع الطفل</strong> مع منحه الأذونات المطلوبة.
         </p>
+        {/^https:\/\/.+/i.test((appConfig.androidApkUrl || '').trim()) && (
+          <a
+            href={appConfig.androidApkUrl.trim()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[42px] px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-black text-xs items-center gap-2 transition shadow-sm"
+          >
+            <Smartphone className="w-4 h-4" />
+            <span>تحميل تطبيق الأندرويد الموحد (وضع الأم + وضع الطفل APK)</span>
+          </a>
+        )}
       </div>
 
       {/* 3-Step Visual Pairing Quick Guide */}
@@ -1553,8 +1564,24 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({ appUrl, on
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => {
-                        showToast('تم تحديث إشارات GPS بنجاح. موقع الطفل محدث وفوري.', 'success');
+                      onClick={async () => {
+                        if (!isCloudMode || !user || !activeChild) {
+                          showToast('تم إرسال طلب تحديث الموقع (معاينة).', 'success');
+                          return;
+                        }
+                        try {
+                          const res = await dispatchParentalCommand({
+                            childId: activeChild.id,
+                            parentUid: user.uid,
+                            childUid: activeChild.childUid || activeChild.id,
+                            commandType: 'REQUEST_LOCATION',
+                            targetValue: 'now',
+                            fcmToken: activeChild.fcmToken,
+                          });
+                          showToast(res.noteAr, 'success');
+                        } catch (err) {
+                          handleFirestoreError(err, OperationType.WRITE, `children/${activeChild.id}/commands`);
+                        }
                       }}
                       className="min-h-[36px] px-3.5 rounded-xl bg-[#1D4ED8] hover:bg-blue-700 text-white font-bold text-xs transition flex items-center gap-1.5 cursor-pointer shadow-sm"
                     >

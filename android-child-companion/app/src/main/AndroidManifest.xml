@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
@@ -12,13 +14,17 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
 
     <application
         android:allowBackup="false"
-        android:label="ماميز - حماية الطفل"
+        android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.Material3.DayNight.NoActionBar">
 
+        <!-- Unified Entry: Mode Selector (Mom Mode / Child Mode) & Child Protection Dashboard -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -27,9 +33,32 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="mammies"
+                    android:host="app" />
+            </intent-filter>
         </activity>
 
-        <!-- 1. Firebase Cloud Messaging Receiver (Remote Lock / Block / Ring / GPS) -->
+        <!-- Mom Mode Activity: Opens Mammies Web Dashboard cleanly -->
+        <activity
+            android:name=".MomModeActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <!-- Lock Screen / Blocked App Notice Activity for Child Mode -->
+        <activity
+            android:name=".LockScreenActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true" />
+
+        <!-- 1. Firebase Cloud Messaging Receiver (Remote Lock / Block / Ring / GPS / Quota) -->
         <service
             android:name=".MammiesFirebaseMessagingService"
             android:exported="false">
@@ -38,14 +67,26 @@
             </intent-filter>
         </service>
 
-        <!-- 2. Background GPS + Battery + Realtime Sync Foreground Service -->
+        <!-- 2. Background GPS + Battery + UsageStats + Realtime Firestore Listener Service -->
         <service
             android:name=".LocationForegroundService"
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="location" />
 
-        <!-- 3. Device Admin Receiver for Real System Screen Lock -->
+        <!-- 3. Boot Receiver: Auto-start background Child Mode protection on device reboot -->
+        <receiver
+            android:name=".BootReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 4. Device Admin Receiver for Remote Lock & Anti-Uninstall Warning -->
         <receiver
             android:name=".MammiesDeviceAdminReceiver"
             android:exported="true"
@@ -58,7 +99,7 @@
             </intent-filter>
         </receiver>
 
-        <!-- 4. Accessibility Service for Real-Time Blocked Apps Enforcement -->
+        <!-- 5. Accessibility Service for Real-Time Blocked Apps & Screen Quota Enforcement -->
         <service
             android:name=".AppBlockerAccessibilityService"
             android:exported="true"

@@ -1,0 +1,61 @@
+name: Build Mammies Unified Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'android-child-companion/**'
+      - '.github/workflows/build-android-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build Unified Android APK (Mom + Child)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Android APK
+        working-directory: android-child-companion
+        run: gradle assembleDebug --no-daemon
+
+      - name: Prepare Unified APK file
+        run: cp android-child-companion/app/build/outputs/apk/debug/app-debug.apk mammies-unified-v1.1.apk
+
+      - name: Upload APK Workflow Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mammies-unified-apk
+          path: mammies-unified-v1.1.apk
+
+      - name: Publish to GitHub Release (latest-apk)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-apk
+          name: تطبيق ماميز الموحد للأندرويد (وضع الأم + وضع الطفل)
+          body: |
+            نسخة أندرويد الموحدة من ماميز (Mammies):
+            - وضع الأم: لوحة التحكم ومتابعة الأبناء الكاملة.
+            - وضع الطفل: التتبع في الخلفية، حساب وقت الشاشة، قفل الشاشة عن بُعد، وحظر التطبيقات.
+            انسخ الرابط المباشر للملف `mammies-unified-v1.1.apk` وضعه في لوحة تحكم المالك داخل التطبيق.
+          files: mammies-unified-v1.1.apk
+          prerelease: false
+          make_latest: true

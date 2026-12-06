@@ -1,14 +1,18 @@
 package com.mammies.kidssafety
 
 import android.Manifest
+import android.app.AlertDialog
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.text.InputType
+import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -22,6 +26,7 @@ import com.google.android.gms.common.api.ApiException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.SetOptions
 import com.google.firebase.messaging.FirebaseMessaging
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -31,12 +36,17 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var auth: FirebaseAuth
     private lateinit var tvStatus: TextView
+    private lateinit var tvChildTelemetry: TextView
+    private lateinit var layoutModeSelector: LinearLayout
+    private lateinit var layoutChildSetup: LinearLayout
+    private lateinit var layoutChildActive: LinearLayout
     private lateinit var etChildName: EditText
     private lateinit var etPairingCode: EditText
+    private lateinit var etMotherPin: EditText
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { /* Permissions handled gracefully */ }
+    ) { }
 
     private val googleSignInLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -46,64 +56,274 @@ class MainActivity : AppCompatActivity() {
             val account = task.getResult(ApiException::class.java)
             val cred = GoogleAuthProvider.getCredential(account.idToken, null)
             auth.signInWithCredential(cred).addOnSuccessListener {
-                tvStatus.text = "تم تسجيل الدخول: ${account.email}"
-                Toast.makeText(this, "تم تسجيل الدخول بنجاح!", Toast.LENGTH_SHORT).show()
+                refreshUi()
+                Toast.makeText(this, "تم تسجيل الدخول بحساب Google!", Toast.LENGTH_SHORT).show()
             }
         } catch (e: Exception) {
-            Toast.makeText(this, "فشل تسجيل الدخول: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+            Toast.makeText(
+                this,
+                "تعذر تسجيل دخول Google (يمكنك إكمال الربط مباشرة بكود ماما MOM-): ${e.localizedMessage}",
+                Toast.LENGTH_LONG
+            ).show()
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Check if already configured in Mom Mode and not explicitly switching mode
+        val showPicker = intent.getBooleanExtra("show_mode_picker", false)
+        if (!showPicker && MammiesConstants.getAppMode(this) == "mom") {
+            startActivity(Intent(this, MomModeActivity::class.java))
+            finish()
+            return
+        }
+
         setContentView(R.layout.activity_main)
 
         auth = FirebaseAuth.getInstance()
         tvStatus = findViewById(R.id.tvStatus)
+        tvChildTelemetry = findViewById(R.id.tvChildTelemetry)
+        layoutModeSelector = findViewById(R.id.layoutModeSelector)
+        layoutChildSetup = findViewById(R.id.layoutChildSetup)
+        layoutChildActive = findViewById(R.id.layoutChildActive)
         etChildName = findViewById(R.id.etChildName)
         etPairingCode = findViewById(R.id.etPairingCode)
+        etMotherPin = findViewById(R.id.etMotherPin)
 
-        requestCorePermissions()
-        refreshStatusBanner()
+        // Mode picker actions
+        findViewById<Button>(R.id.btnSelectMomMode).setOnClickListener {
+            MammiesConstants.saveAppMode(this, "mom")
+            startActivity(Intent(this, MomModeActivity::class.java))
+            finish()
+        }
 
+        findViewById<Button>(R.id.btnSelectChildMode).setOnClickListener {
+            MammiesConstants.saveAppMode(this, "child")
+            requestCorePermissions()
+            refreshUi()
+        }
+
+        // Child setup actions
         findViewById<Button>(R.id.btnGoogleSignIn).setOnClickListener { startGoogleSignIn() }
-        findViewById<Button>(R.id.btnPairDevice).setOnClickListener {
-            runWithBiometricGuard(
-                title = "تحقق المالك والأم",
-                subtitle = "استخدم البصمة أو الوجه لتأكيد ربط الهاتف"
-            ) {
-                pairWithParentCode()
-            }
+        findViewById<Button>(R.id.btnPairDevice).setOnClickListener { pairWithParentCode() }
+        findViewById<Button>(R.id.btnEnableBgLocation).setOnClickListener { requestBackgroundLocation() }
+        findViewById<Button>(R.id.btnEnableUsageStats).setOnClickListener {
+            startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+            Toast.makeText(this, "فعّلي صلاحية الوصول لبيانات الاستخدام لتطبيق ماميز", Toast.LENGTH_LONG).show()
         }
-        findViewById<Button>(R.id.btnEnableAdmin).setOnClickListener {
-            runWithBiometricGuard(
-                title = "تحقق المالك والأم",
-                subtitle = "المصادقة البيومترية لتفعيل صلاحية قفل الشاشة"
-            ) {
-                promptDeviceAdmin()
-            }
+        findViewById<Button>(R.id.btnEnableAdmin).setOnClickListener { promptDeviceAdmin() }
+        findViewById<Button>(R.id.btnEnableAccessibility).setOnClickListener { promptAccessibility() }
+        findViewById<Button>(R.id.btnBackToModePicker).setOnClickListener {
+            MammiesConstants.saveAppMode(this, null)
+            refreshUi()
         }
-        findViewById<Button>(R.id.btnEnableAccessibility).setOnClickListener {
-            runWithBiometricGuard(
-                title = "تحقق المالك والأم",
-                subtitle = "المصادقة البيومترية لتفعيل خدمة حظر التطبيقات"
-            ) {
-                promptAccessibility()
-            }
-        }
+
+        // Active Child Dashboard actions
         findViewById<Button>(R.id.btnSos).setOnClickListener { sendSosAlert() }
         findViewById<Button>(R.id.btnSafeCheckIn).setOnClickListener { sendSafeCheckIn() }
+        findViewById<Button>(R.id.btnSyncNow).setOnClickListener {
+            LocationForegroundService.triggerImmediateSync(this)
+            Toast.makeText(this, "جاري إرسال الموقع والاستخدام المحدّث لماما...", Toast.LENGTH_SHORT).show()
+            refreshUi()
+        }
+        findViewById<Button>(R.id.btnParentSettings).setOnClickListener {
+            verifyMotherAccess {
+                MammiesConstants.grantTemporaryUnlockGrace(this)
+                showParentOptionsDialog()
+            }
+        }
 
-        if (MammiesConstants.getChildDocId(this) != null) {
+        if (MammiesConstants.getAppMode(this) == "child" && MammiesConstants.getChildDocId(this) != null) {
             startProtectionService()
+        }
+
+        refreshUi()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshUi()
+    }
+
+    private fun refreshUi() {
+        val mode = MammiesConstants.getAppMode(this)
+        val childDocId = MammiesConstants.getChildDocId(this)
+
+        when {
+            mode != "child" -> {
+                layoutModeSelector.visibility = View.VISIBLE
+                layoutChildSetup.visibility = View.GONE
+                layoutChildActive.visibility = View.GONE
+                tvStatus.text = "نسخة موحدة لهاتف الأم وهاتف الطفل بنفس الرابط"
+            }
+            childDocId == null -> {
+                layoutModeSelector.visibility = View.GONE
+                layoutChildSetup.visibility = View.VISIBLE
+                layoutChildActive.visibility = View.GONE
+                val user = auth.currentUser
+                tvStatus.text = if (user != null && !user.isAnonymous) {
+                    "وضع الطفل · مسجل كـ ${user.email ?: "حساب ماما"}. أدخلي كود الربط."
+                } else {
+                    "وضع الطفل · أدخلي اسم الطفل وكود الربط MOM- من هاتف ماما."
+                }
+            }
+            else -> {
+                layoutModeSelector.visibility = View.GONE
+                layoutChildSetup.visibility = View.GONE
+                layoutChildActive.visibility = View.VISIBLE
+                val childName = MammiesConstants.getChildName(this)
+                val code = MammiesConstants.getPairingCode(this) ?: ""
+                val used = MammiesConstants.getUsedMinutes(this)
+                val allowed = MammiesConstants.getAllowedMinutes(this)
+                val lockedText = if (MammiesConstants.isScreenLocked(this)) "مقفول بأمر ماما 🔒" else "نشط ومراقب بأمان 🛡️"
+                tvStatus.text = "هاتف $childName ($code) — $lockedText"
+                tvChildTelemetry.text =
+                    "${MammiesConstants.getLastTelemetry(this)}\nالحد اليومي المسموح: $allowed دقيقة (المستخدم: $used دقيقة)"
+            }
         }
     }
 
-    private fun runWithBiometricGuard(
-        title: String,
-        subtitle: String,
-        onVerified: () -> Unit
-    ) {
+    private fun requestCorePermissions() {
+        val perms = mutableListOf(
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            perms.add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        permissionLauncher.launch(perms.toTypedArray())
+    }
+
+    private fun requestBackgroundLocation() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            permissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION))
+        } else {
+            requestCorePermissions()
+        }
+        Toast.makeText(this, "اختاري (السماح طوال الوقت) للموقع لضمان التتبع في الخلفية", Toast.LENGTH_LONG).show()
+    }
+
+    private fun startGoogleSignIn() {
+        try {
+            val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                .requestIdToken(getString(R.string.default_web_client_id))
+                .requestEmail()
+                .build()
+            val client = GoogleSignIn.getClient(this, gso)
+            googleSignInLauncher.launch(client.signInIntent)
+        } catch (e: Exception) {
+            Toast.makeText(this, "يمكنك إتمام الربط مباشرة بكود ماما بدون Google", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun pairWithParentCode() {
+        val code = etPairingCode.text.toString().trim().uppercase(Locale.US)
+        val pin = etMotherPin.text.toString().trim()
+        if (!code.startsWith("MOM-")) {
+            Toast.makeText(this, "أدخلي كود ربط صحيح يبدأ بـ MOM-", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (pin.length < 4 && !MammiesConstants.hasMotherPin(this)) {
+            Toast.makeText(this, "أنشئي رمز سري للأم من 4 إلى 6 أرقام لحماية الإعدادات", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (pin.length >= 4) {
+            MammiesConstants.saveMotherPin(this, pin)
+        }
+
+        val currentUser = auth.currentUser
+        if (currentUser != null) {
+            completePairingWithUid(currentUser.uid, code)
+        } else {
+            auth.signInAnonymously()
+                .addOnSuccessListener { res ->
+                    val uid = res.user?.uid ?: return@addOnSuccessListener
+                    completePairingWithUid(uid, code)
+                }
+                .addOnFailureListener { e ->
+                    Toast.makeText(this, "تعذر الاتصال بـ Firebase: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+                }
+        }
+    }
+
+    private fun completePairingWithUid(childUid: String, code: String) {
+        val childName = etChildName.text.toString().trim().ifEmpty { "طفلي" }
+        val db = MammiesConstants.firestore()
+        db.collection("pairings").document(code).get()
+            .addOnSuccessListener { invite ->
+                if (!invite.exists() || invite.getBoolean("active") != true) {
+                    Toast.makeText(this, "كود الربط غير نشط أو غير موجود في هاتف ماما", Toast.LENGTH_LONG).show()
+                    return@addOnSuccessListener
+                }
+
+                val parentUid = invite.getString("parentUid") ?: return@addOnSuccessListener
+                val childDocId = "${parentUid}_${childUid}"
+
+                FirebaseMessaging.getInstance().token.addOnCompleteListener { tokenTask ->
+                    val fcmToken = if (tokenTask.isSuccessful) tokenTask.result else ""
+                    val payload = hashMapOf(
+                        "parentUid" to parentUid,
+                        "childUid" to childUid,
+                        "pairingCode" to code,
+                        "name" to childName.take(60),
+                        "deviceName" to "${Build.MANUFACTURER} ${Build.MODEL}".take(100),
+                        "battery" to 90,
+                        "isCharging" to false,
+                        "isOnline" to true,
+                        "distanceMeters" to 0,
+                        "locationName" to "متصل بتطبيق ماميز أندرويد الموحد",
+                        "allowedMinutes" to 120,
+                        "usedMinutes" to UsageStatsHelper.getTodayUsedMinutes(this),
+                        "isLocked" to false,
+                        "sosActive" to false,
+                        "fcmToken" to fcmToken,
+                        "platform" to "android",
+                        "blockedApps" to emptyList<String>(),
+                        "createdAt" to FieldValue.serverTimestamp(),
+                        "updatedAt" to FieldValue.serverTimestamp()
+                    )
+
+                    db.collection("children").document(childDocId).set(payload, SetOptions.merge())
+                        .addOnSuccessListener {
+                            MammiesConstants.saveChildSession(this, childDocId, code, childName)
+                            startProtectionService()
+                            LocationForegroundService.triggerImmediateSync(this)
+                            refreshUi()
+                            Toast.makeText(this, "تم ربط هاتف الطفل وتفعيل الحماية في الخلفية!", Toast.LENGTH_LONG).show()
+                        }
+                        .addOnFailureListener { e ->
+                            Toast.makeText(this, "خطأ في الربط: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+                        }
+                }
+            }
+            .addOnFailureListener { e ->
+                Toast.makeText(this, "خطأ في التحقق من الكود: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+            }
+    }
+
+    private fun verifyMotherAccess(onVerified: () -> Unit) {
+        if (MammiesConstants.hasMotherPin(this)) {
+            val input = EditText(this).apply {
+                inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+                hint = "رمز الأم السري"
+            }
+            AlertDialog.Builder(this)
+                .setTitle("تحقق الأم")
+                .setMessage("أدخلي رمز الأم السري للوصول إلى الإعدادات")
+                .setView(input)
+                .setPositiveButton("تأكيد") { _, _ ->
+                    if (MammiesConstants.verifyMotherPin(this, input.text.toString())) {
+                        onVerified()
+                    } else {
+                        Toast.makeText(this, "رمز الأم غير صحيح", Toast.LENGTH_SHORT).show()
+                    }
+                }
+                .setNegativeButton("إلغاء", null)
+                .show()
+            return
+        }
+
         val biometricManager = BiometricManager.from(this)
         val authenticators = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             BiometricManager.Authenticators.BIOMETRIC_STRONG or
@@ -124,122 +344,51 @@ class MainActivity : AppCompatActivity() {
             executor,
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                    super.onAuthenticationSucceeded(result)
                     onVerified()
-                }
-
-                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                    super.onAuthenticationError(errorCode, errString)
-                    Toast.makeText(
-                        this@MainActivity,
-                        "يتطلب هذا الإجراء التحقق بالبصمة أو الوجه للمتابعة",
-                        Toast.LENGTH_SHORT
-                    ).show()
                 }
             }
         )
-
         val builder = BiometricPrompt.PromptInfo.Builder()
-            .setTitle(title)
-            .setSubtitle(subtitle)
+            .setTitle("تحقق الأم")
+            .setSubtitle("المصادقة البيومترية لفتح إعدادات الحماية")
             .setAllowedAuthenticators(authenticators)
-
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             builder.setNegativeButtonText("إلغاء")
         }
-
         prompt.authenticate(builder.build())
     }
 
-    private fun requestCorePermissions() {
-        val perms = mutableListOf(
-            Manifest.permission.ACCESS_FINE_LOCATION,
-            Manifest.permission.ACCESS_COARSE_LOCATION
+    private fun showParentOptionsDialog() {
+        val options = arrayOf(
+            "تفعيل صلاحيات الحماية (الموقع / الوقت / القفل / الحظر)",
+            "التبديل إلى وضع الأم",
+            "فك ربط هاتف الطفل وإعادة الإعداد"
         )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            perms.add(Manifest.permission.POST_NOTIFICATIONS)
-        }
-        permissionLauncher.launch(perms.toTypedArray())
-    }
-
-    private fun refreshStatusBanner() {
-        val docId = MammiesConstants.getChildDocId(this)
-        val user = auth.currentUser
-        tvStatus.text = when {
-            docId != null -> "الجهاز مربوط ومراقب بأمان ($docId)"
-            user != null -> "مسجل الدخول كـ ${user.email}. أدخل كود ماما لإتمام الربط."
-            else -> "اضغط رقم 1 لتسجيل الدخول ثم أدخل كود الربط من هاتف ماما."
-        }
-    }
-
-    private fun startGoogleSignIn() {
-        val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-            .requestIdToken(getString(R.string.default_web_client_id))
-            .requestEmail()
-            .build()
-        val client = GoogleSignIn.getClient(this, gso)
-        googleSignInLauncher.launch(client.signInIntent)
-    }
-
-    private fun pairWithParentCode() {
-        val user = auth.currentUser
-        if (user == null) {
-            Toast.makeText(this, "يرجى تسجيل الدخول بحساب Google أولاً", Toast.LENGTH_SHORT).show()
-            return
-        }
-        val code = etPairingCode.text.toString().trim().uppercase(Locale.US)
-        val childName = etChildName.text.toString().trim().ifEmpty { user.displayName ?: "طفلي" }
-        if (!code.startsWith("MOM-")) {
-            Toast.makeText(this, "أدخل كود ربط صحيح يبدأ بـ MOM-", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        val db = MammiesConstants.firestore()
-        db.collection("pairings").document(code).get().addOnSuccessListener { invite ->
-            if (!invite.exists() || invite.getBoolean("active") != true) {
-                Toast.makeText(this, "الكود غير نشط في هاتف ماما", Toast.LENGTH_LONG).show()
-                return@addOnSuccessListener
-            }
-
-            val parentUid = invite.getString("parentUid") ?: return@addOnSuccessListener
-            val childDocId = "${parentUid}_${user.uid}"
-
-            FirebaseMessaging.getInstance().token.addOnCompleteListener { tokenTask ->
-                val fcmToken = if (tokenTask.isSuccessful) tokenTask.result else ""
-                val payload = hashMapOf(
-                    "parentUid" to parentUid,
-                    "childUid" to user.uid,
-                    "pairingCode" to code,
-                    "name" to childName.take(60),
-                    "deviceName" to "${Build.MANUFACTURER} ${Build.MODEL}".take(100),
-                    "battery" to 90,
-                    "isCharging" to false,
-                    "isOnline" to true,
-                    "distanceMeters" to 0,
-                    "locationName" to "متصل بتطبيق ماميز أندرويد",
-                    "allowedMinutes" to 120,
-                    "usedMinutes" to 0,
-                    "isLocked" to false,
-                    "sosActive" to false,
-                    "fcmToken" to fcmToken,
-                    "platform" to "android",
-                    "blockedApps" to emptyList<String>(),
-                    "createdAt" to FieldValue.serverTimestamp(),
-                    "updatedAt" to FieldValue.serverTimestamp()
-                )
-
-                db.collection("children").document(childDocId).set(payload)
-                    .addOnSuccessListener {
-                        MammiesConstants.saveChildDocId(this, childDocId)
-                        refreshStatusBanner()
-                        startProtectionService()
-                        Toast.makeText(this, "تم ربط الهاتف بنجاح!", Toast.LENGTH_LONG).show()
+        AlertDialog.Builder(this)
+            .setTitle("إعدادات الأم")
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> {
+                        layoutModeSelector.visibility = View.GONE
+                        layoutChildSetup.visibility = View.VISIBLE
+                        layoutChildActive.visibility = View.GONE
                     }
-                    .addOnFailureListener { e ->
-                        Toast.makeText(this, "خطأ في الربط: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+                    1 -> {
+                        stopService(Intent(this, LocationForegroundService::class.java))
+                        MammiesConstants.saveAppMode(this, "mom")
+                        startActivity(Intent(this, MomModeActivity::class.java))
+                        finish()
                     }
+                    2 -> {
+                        stopService(Intent(this, LocationForegroundService::class.java))
+                        MammiesConstants.clearChildSession(this)
+                        MammiesConstants.saveAppMode(this, null)
+                        refreshUi()
+                    }
+                }
             }
-        }
+            .setNegativeButton("إغلاق", null)
+            .show()
     }
 
     private fun promptDeviceAdmin() {
@@ -248,7 +397,7 @@ class MainActivity : AppCompatActivity() {
             putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, comp)
             putExtra(
                 DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                "مطلوب لتنفيذ قفل الشاشة وقت النوم والمذاكرة بأمر من ماما."
+                "مطلوب لقفل الشاشة وقت النوم والمذاكرة ومنع الحذف العشوائي بأمر من ماما."
             )
         }
         startActivity(intent)
@@ -256,7 +405,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun promptAccessibility() {
         startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-        Toast.makeText(this, "فعّل خيار (ماميز - حماية تطبيقات الطفل)", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, "فعّلي خيار (ماميز - حماية تطبيقات الطفل)", Toast.LENGTH_LONG).show()
     }
 
     private fun sendSosAlert() {

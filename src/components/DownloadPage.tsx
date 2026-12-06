@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { DeviceInfo } from '../utils/pwa-utils';
 import { Language, Theme } from '../utils/translations';
+import { useFirebase } from '../contexts/FirebaseContext';
 
 interface DownloadPageProps {
   deviceInfo: DeviceInfo;
@@ -38,7 +39,11 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({
   onOpenInstallModal,
   onBackToApp,
 }) => {
+  const { appConfig } = useFirebase();
   const isAr = language === 'ar';
+  const validApkUrl = /^https:\/\/.+/i.test((appConfig.androidApkUrl || '').trim())
+    ? appConfig.androidApkUrl.trim()
+    : '';
 
   const [copied, setCopied] = useState(false);
   const [activeGuideTab, setActiveGuideTab] = useState<'android' | 'ios' | 'desktop'>(
@@ -197,14 +202,27 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={onOpenInstallModal}
-              className="w-full min-h-[52px] py-3.5 px-6 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <Smartphone className="w-4 h-4" />
-              <span>{isAr ? 'عرض خطوات التثبيت على هاتفكِ' : 'View Install Steps for Your Device'}</span>
-            </button>
+            <div className="space-y-2.5">
+              {validApkUrl && (
+                <a
+                  href={validApkUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full min-h-[52px] py-3.5 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm transition flex items-center justify-center gap-2 shadow-sm"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>{isAr ? 'تحميل تطبيق الأندرويد الموحد (وضع الأم + الطفل APK)' : 'Download Unified Android APK (Mom + Child)'}</span>
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={onOpenInstallModal}
+                className="w-full min-h-[52px] py-3.5 px-6 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Smartphone className="w-4 h-4" />
+                <span>{isAr ? 'عرض خطوات التثبيت على هاتفكِ' : 'View Install Steps for Your Device'}</span>
+              </button>
+            </div>
           </div>
         </div>
 

@@ -320,8 +320,12 @@ export function registerSourceExportRoute(app: Express) {
       );
 
       if (!updateRefRes.ok) {
+        const msg = updateRefRes.message || String(updateRefRes.status);
+        const needsWorkflowScope = /workflow/i.test(msg);
         return res.status(500).json({
-          error: `تعذر تحديث الفرع الرئيسي ${defaultBranch} (${updateRefRes.message || updateRefRes.status}).`,
+          error: needsWorkflowScope
+            ? 'كود GitHub يحتاج صلاحية workflow لبناء ملف الـ APK تلقائياً. اضغطي «1) فتح GitHub Token جاهز» (مضاف به repo + workflow) وأعيدي الرفع.'
+            : `تعذر تحديث الفرع الرئيسي ${defaultBranch} (${msg}).`,
         });
       }
 

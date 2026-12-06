@@ -63,6 +63,7 @@ export interface AppConfig {
   fawryServiceCode: string;
   paymentInstructions: string;
   customStoreUrl: string;
+  androidApkUrl: string;
   customerServiceWhatsapp: string;
   customerServicePhone: string;
   customerServiceWelcomeMsg: string;
@@ -91,6 +92,7 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   fawryServiceCode: '78890',
   paymentInstructions: 'تحويل المحفظة الإلكترونية على رقم 01100460241 وتأكيد الدفع عبر زر الواتساب.',
   customStoreUrl: '',
+  androidApkUrl: '',
   customerServiceWhatsapp: '201220711637',
   customerServicePhone: '01220711637',
   customerServiceWelcomeMsg: 'أهلاً بكِ في خدمة عملاء ماميز! كيف يمكننا مساعدتك اليوم؟',
@@ -197,6 +199,7 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               return raw;
             })(),
             customStoreUrl: String(data.customStoreUrl ?? DEFAULT_APP_CONFIG.customStoreUrl),
+            androidApkUrl: String(data.androidApkUrl ?? DEFAULT_APP_CONFIG.androidApkUrl),
             customerServiceWhatsapp: (() => {
               const raw = String(data.customerServiceWhatsapp ?? '').trim();
               if (

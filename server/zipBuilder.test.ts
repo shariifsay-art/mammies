@@ -51,6 +51,24 @@ test('collectProjectSourceFiles includes web + Android Kotlin files and strictly
     names.has('android-child-companion/app/src/main/java/com/mammies/kidssafety/MainActivity.kt')
   );
   assert.ok(
+    names.has('android-child-companion/app/src/main/java/com/mammies/kidssafety/MomModeActivity.kt')
+  );
+  assert.ok(
+    names.has('android-child-companion/app/src/main/java/com/mammies/kidssafety/LockScreenActivity.kt')
+  );
+  assert.ok(
+    names.has('android-child-companion/app/src/main/java/com/mammies/kidssafety/BootReceiver.kt')
+  );
+  assert.ok(
+    names.has('android-child-companion/app/src/main/java/com/mammies/kidssafety/UsageStatsHelper.kt')
+  );
+  assert.ok(
+    names.has('android-child-companion/app/google-services.json')
+  );
+  assert.ok(
+    names.has('.github/workflows/build-android-apk.yml')
+  );
+  assert.ok(
     names.has('child-monitor-android/app/src/main/java/com/mammies/childmonitor/MainActivity.kt')
   );
 

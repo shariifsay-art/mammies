@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="28dp"
+    android:background="#1C1917">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="🔒"
+        android:textSize="52sp"
+        android:layout_marginBottom="14dp" />
+
+    <TextView
+        android:id="@+id/tvLockHeadline"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="الشاشة مقفلة الآن بأمر من ماما"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:textColor="#FFFFFF"
+        android:gravity="center"
+        android:layout_marginBottom="10dp" />
+
+    <TextView
+        android:id="@+id/tvLockReason"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="تطبيق ماميز يحمي وقت مذاكرتك ونومك. يمكنك إرسال استغاثة SOS في الطوارئ فقط."
+        android:textSize="14sp"
+        android:textColor="#D6D3D1"
+        android:gravity="center"
+        android:layout_marginBottom="28dp" />
+
+    <Button
+        android:id="@+id/btnLockSos"
+        android:layout_width="200dp"
+        android:layout_height="56dp"
+        android:text="SOS استغاثة طارئة"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:backgroundTint="#BE123C"
+        android:textColor="#FFFFFF"
+        android:layout_marginBottom="14dp" />
+
+    <Button
+        android:id="@+id/btnMotherPinUnlock"
+        android:layout_width="200dp"
+        android:layout_height="48dp"
+        android:text="إدخال رمز الأم"
+        android:textSize="14sp"
+        android:backgroundTint="#0F766E"
+        android:textColor="#FFFFFF" />
+
+</LinearLayout>

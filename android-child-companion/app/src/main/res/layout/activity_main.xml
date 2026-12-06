@@ -3,108 +3,301 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#FAF8F5"
-    android:padding="20dp">
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:gravity="center_horizontal">
+        android:padding="20dp">
 
+        <!-- Header -->
         <TextView
             android:id="@+id/tvTitle"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="تطبيق ماميز · حماية هاتف الطفل"
-            android:textSize="22sp"
+            android:text="ماميز (Mammies)"
+            android:textSize="24sp"
             android:textStyle="bold"
             android:textColor="#1C1917"
-            android:layout_marginTop="16dp" />
+            android:gravity="center"
+            android:layout_marginTop="12dp" />
 
         <TextView
             android:id="@+id/tvStatus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="سجّل الدخول بحساب Google ثم أدخل كود الربط الموجود في هاتف ماما."
-            android:textSize="14sp"
+            android:text="نسخة موحدة لهاتف الأم وهاتف الطفل"
+            android:textSize="13sp"
             android:textColor="#57534E"
             android:gravity="center"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="20dp" />
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="18dp" />
 
-        <Button
-            android:id="@+id/btnGoogleSignIn"
+        <!-- SECTION 1: MODE PICKER -->
+        <LinearLayout
+            android:id="@+id/layoutModeSelector"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:text="1. تسجيل الدخول بحساب Google"
-            android:backgroundTint="#1C1917"
-            android:textColor="#FFFFFF"
-            android:layout_marginBottom="16dp" />
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="visible">
 
-        <EditText
-            android:id="@+id/etChildName"
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="اختاري وضع هذا الهاتف:"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="#1C1917"
+                android:layout_marginBottom="12dp" />
+
+            <!-- Mom Mode Card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="#FFFFFF"
+                android:padding="16dp"
+                android:layout_marginBottom="12dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="👩‍👧 أنا الأم — لوحة التحكم والمتابعة"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="#9F1239" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="تفتح لوحة ماميز الكاملة لمتابعة موقع طفلك على الخريطة، وقت الشاشة، حظر التطبيقات، قفل الهاتف عن بُعد، واستلام تنبيهات SOS."
+                    android:textSize="13sp"
+                    android:textColor="#57534E"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginBottom="12dp" />
+
+                <Button
+                    android:id="@+id/btnSelectMomMode"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:text="دخول وضع الأم الآن"
+                    android:backgroundTint="#B83B5E"
+                    android:textColor="#FFFFFF" />
+            </LinearLayout>
+
+            <!-- Child Mode Card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="#FFFFFF"
+                android:padding="16dp"
+                android:layout_marginBottom="12dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="🧒 هذا هاتف الطفل — الحماية والمراقبة"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="#0F766E" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="يُفعّل التتبع المستمر للموقع في الخلفية، حساب وقت الشاشة، حظر التطبيقات، قفل الشاشة عن بُعد، والحماية برمز الأم ضد الحذف."
+                    android:textSize="13sp"
+                    android:textColor="#57534E"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginBottom="12dp" />
+
+                <Button
+                    android:id="@+id/btnSelectChildMode"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:text="إعداد وضع الطفل على هذا الهاتف"
+                    android:backgroundTint="#0F766E"
+                    android:textColor="#FFFFFF" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- SECTION 2: CHILD SETUP (UNPAIRED) -->
+        <LinearLayout
+            android:id="@+id/layoutChildSetup"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:hint="اسم الطفل (مثال: كريم)"
-            android:background="@android:drawable/edit_text"
-            android:padding="12dp"
-            android:layout_marginBottom="10dp" />
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
 
-        <EditText
-            android:id="@+id/etPairingCode"
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="إعداد الحماية لهاتف الطفل"
+                android:textSize="17sp"
+                android:textStyle="bold"
+                android:textColor="#0F766E"
+                android:layout_marginBottom="8dp" />
+
+            <Button
+                android:id="@+id/btnGoogleSignIn"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:text="اختياري: تسجيل الدخول بحساب Google"
+                android:backgroundTint="#1C1917"
+                android:textColor="#FFFFFF"
+                android:layout_marginBottom="10dp" />
+
+            <EditText
+                android:id="@+id/etChildName"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:hint="اسم الطفل (مثال: كريم)"
+                android:background="@android:drawable/edit_text"
+                android:padding="10dp"
+                android:layout_marginBottom="8dp" />
+
+            <EditText
+                android:id="@+id/etPairingCode"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:hint="كود الربط من هاتف ماما (مثال: MOM-7890)"
+                android:inputType="textCapCharacters"
+                android:background="@android:drawable/edit_text"
+                android:padding="10dp"
+                android:layout_marginBottom="8dp" />
+
+            <EditText
+                android:id="@+id/etMotherPin"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:hint="أنشئي رمز سري للأم (4-6 أرقام لحماية الإعدادات)"
+                android:inputType="numberPassword"
+                android:maxLength="6"
+                android:background="@android:drawable/edit_text"
+                android:padding="10dp"
+                android:layout_marginBottom="12dp" />
+
+            <Button
+                android:id="@+id/btnPairDevice"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="ربط الهاتف وتفعيل خدمة الخلفية الآن"
+                android:backgroundTint="#B83B5E"
+                android:textColor="#FFFFFF"
+                android:layout_marginBottom="14dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="أذونات الحماية الكاملة (يوصى بتفعيلها جميعاً):"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:textColor="#1C1917"
+                android:layout_marginBottom="6dp" />
+
+            <Button
+                android:id="@+id/btnEnableBgLocation"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:text="1. صلاحية الموقع الدائم في الخلفية"
+                android:backgroundTint="#1D4ED8"
+                android:textColor="#FFFFFF"
+                android:layout_marginBottom="8dp" />
+
+            <Button
+                android:id="@+id/btnEnableUsageStats"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:text="2. صلاحية حساب وقت الشاشة (Usage Access)"
+                android:backgroundTint="#0F766E"
+                android:textColor="#FFFFFF"
+                android:layout_marginBottom="8dp" />
+
+            <Button
+                android:id="@+id/btnEnableAdmin"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:text="3. صلاحية قفل الشاشة ومنع الحذف (Device Admin)"
+                android:backgroundTint="#0F766E"
+                android:textColor="#FFFFFF"
+                android:layout_marginBottom="8dp" />
+
+            <Button
+                android:id="@+id/btnEnableAccessibility"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:text="4. تفعيل خدمة حظر التطبيقات (Accessibility)"
+                android:backgroundTint="#0F766E"
+                android:textColor="#FFFFFF"
+                android:layout_marginBottom="12dp" />
+
+            <Button
+                android:id="@+id/btnBackToModePicker"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:text="رجوع لاختيار وضع الأم / الطفل"
+                android:backgroundTint="#78716C"
+                android:textColor="#FFFFFF" />
+        </LinearLayout>
+
+        <!-- SECTION 3: ACTIVE CHILD DASHBOARD (PAIRED) -->
+        <LinearLayout
+            android:id="@+id/layoutChildActive"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:hint="كود الربط (مثال: MOM-7890)"
-            android:inputType="textCapCharacters"
-            android:background="@android:drawable/edit_text"
-            android:padding="12dp"
-            android:layout_marginBottom="12dp" />
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:visibility="gone">
 
-        <Button
-            android:id="@+id/btnPairDevice"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:text="2. ربط الهاتف بحساب ماما الآن"
-            android:backgroundTint="#B83B5E"
-            android:textColor="#FFFFFF"
-            android:layout_marginBottom="20dp" />
+            <TextView
+                android:id="@+id/tvChildTelemetry"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#FFFFFF"
+                android:padding="14dp"
+                android:text="جاري مزامنة بيانات الحماية..."
+                android:textSize="13sp"
+                android:textColor="#1C1917"
+                android:layout_marginBottom="16dp" />
 
-        <Button
-            android:id="@+id/btnEnableAdmin"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:text="3. تفعيل صلاحية قفل الشاشة (Device Admin)"
-            android:backgroundTint="#0F766E"
-            android:textColor="#FFFFFF"
-            android:layout_marginBottom="10dp" />
+            <Button
+                android:id="@+id/btnSos"
+                android:layout_width="180dp"
+                android:layout_height="180dp"
+                android:text="SOS\nاستغاثة طارئة"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:backgroundTint="#BE123C"
+                android:textColor="#FFFFFF"
+                android:layout_marginBottom="14dp" />
 
-        <Button
-            android:id="@+id/btnEnableAccessibility"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:text="4. تفعيل خدمة حظر التطبيقات (Accessibility)"
-            android:backgroundTint="#0F766E"
-            android:textColor="#FFFFFF"
-            android:layout_marginBottom="24dp" />
+            <Button
+                android:id="@+id/btnSafeCheckIn"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="أنا وصلت بأمان يا ماما"
+                android:backgroundTint="#0F766E"
+                android:textColor="#FFFFFF"
+                android:layout_marginBottom="14dp" />
 
-        <Button
-            android:id="@+id/btnSos"
-            android:layout_width="180dp"
-            android:layout_height="180dp"
-            android:text="SOS\nاستغاثة طارئة"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:backgroundTint="#BE123C"
-            android:textColor="#FFFFFF"
-            android:layout_marginBottom="14dp" />
+            <Button
+                android:id="@+id/btnSyncNow"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:text="تحديث الموقع الآن"
+                android:backgroundTint="#1D4ED8"
+                android:textColor="#FFFFFF"
+                android:layout_marginBottom="18dp" />
 
-        <Button
-            android:id="@+id/btnSafeCheckIn"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:text="أنا وصلت بأمان يا ماما"
-            android:backgroundTint="#0F766E"
-            android:textColor="#FFFFFF" />
+            <Button
+                android:id="@+id/btnParentSettings"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:text="🔒 إعدادات الأم / تغيير الوضع (يتطلب رمز الأم)"
+                android:backgroundTint="#44403C"
+                android:textColor="#FFFFFF" />
+        </LinearLayout>
 
     </LinearLayout>
 </ScrollView>

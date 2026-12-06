@@ -16,6 +16,7 @@ import confetti from 'canvas-confetti';
 import { QRCodeSVG } from 'qrcode.react';
 import { DeviceInfo, getInstallSteps } from '../utils/pwa-utils';
 import { clearPwaCacheAndReload } from '../utils/pwaDiagnostics';
+import { useFirebase } from '../contexts/FirebaseContext';
 import appIconMark from '../assets/images/mammies_icon_mark.jpg';
 
 interface InstallModalProps {
@@ -37,11 +38,15 @@ export const InstallModal: React.FC<InstallModalProps> = ({
   onInstall,
   appUrl,
 }) => {
+  const { appConfig } = useFirebase();
   const [activeTab, setActiveTab] = useState<'prompt' | 'qr' | 'guide'>('prompt');
   const [installStatus, setInstallStatus] = useState<'idle' | 'installing' | 'success'>('idle');
   const [copiedLink, setCopiedLink] = useState(false);
 
   if (!isOpen) return null;
+  const validApkUrl = /^https:\/\/.+/i.test((appConfig.androidApkUrl || '').trim())
+    ? appConfig.androidApkUrl.trim()
+    : '';
 
   const triggerConfetti = () => {
     confetti({
@@ -233,8 +238,20 @@ export const InstallModal: React.FC<InstallModalProps> = ({
                 </div>
               )}
 
+              {validApkUrl && (
+                <a
+                  href={validApkUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full min-h-[50px] py-3 px-5 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-black text-sm transition flex items-center justify-center gap-2 shadow-sm"
+                >
+                  <Smartphone className="w-4 h-4" />
+                  <span>تحميل تطبيق الأندرويد الموحد (وضع الأم + وضع الطفل .apk)</span>
+                </a>
+              )}
+
               <div className="p-3.5 rounded-2xl bg-blue-50/70 dark:bg-blue-950/25 border border-blue-200 dark:border-blue-800/40 text-xs text-stone-700 dark:text-stone-300 leading-relaxed">
-                <strong>ملاحظة التثبيت:</strong> هاتف الأم يستخدم هذا الرابط المباشر (PWA)، بينما يحتاج هاتف الطفل إلى تطبيق أندرويد منفصل عند توفره للربط الدائم.
+                <strong>ملاحظة التثبيت:</strong> هاتف الأم يستخدم هذا الرابط المباشر (PWA)، ويمكن للأندرويد استخدام ملف APK الموحد لوضع الأم ووضع الطفل.
               </div>
 
               <div className="grid grid-cols-2 gap-2.5 text-xs text-stone-600 dark:text-stone-300">

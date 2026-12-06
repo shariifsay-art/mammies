@@ -168,6 +168,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
   const [fawryServiceCode, setFawryServiceCode] = useState(appConfig.fawryServiceCode);
   const [paymentInstructions, setPaymentInstructions] = useState(appConfig.paymentInstructions);
   const [customStoreUrl, setCustomStoreUrl] = useState(appConfig.customStoreUrl);
+  const [androidApkUrl, setAndroidApkUrl] = useState(appConfig.androidApkUrl);
 
   // Customer Service Dialog state
   const [customerServiceWhatsapp, setCustomerServiceWhatsapp] = useState(appConfig.customerServiceWhatsapp);
@@ -357,6 +358,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
     setFawryServiceCode(appConfig.fawryServiceCode);
     setPaymentInstructions(appConfig.paymentInstructions);
     setCustomStoreUrl(appConfig.customStoreUrl);
+    setAndroidApkUrl(appConfig.androidApkUrl);
     setCustomerServiceWhatsapp(appConfig.customerServiceWhatsapp);
     setCustomerServicePhone(appConfig.customerServicePhone);
     setCustomerServiceWelcomeMsg(appConfig.customerServiceWelcomeMsg);
@@ -704,6 +706,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
     fawryServiceCode?: string;
     paymentInstructions?: string;
     customStoreUrl?: string;
+    androidApkUrl?: string;
     customerServiceWhatsapp?: string;
     customerServicePhone?: string;
     customerServiceWelcomeMsg?: string;
@@ -733,6 +736,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
         fawryServiceCode: (partial.fawryServiceCode ?? fawryServiceCode).slice(0, 30),
         paymentInstructions: (partial.paymentInstructions ?? paymentInstructions).slice(0, 1000),
         customStoreUrl: (partial.customStoreUrl ?? customStoreUrl).slice(0, 240),
+        androidApkUrl: (partial.androidApkUrl ?? androidApkUrl).slice(0, 400),
         customerServiceWhatsapp: (partial.customerServiceWhatsapp ?? customerServiceWhatsapp).slice(0, 40),
         customerServicePhone: (partial.customerServicePhone ?? customerServicePhone).slice(0, 40),
         customerServiceWelcomeMsg: (partial.customerServiceWelcomeMsg ?? customerServiceWelcomeMsg).slice(0, 400),
@@ -964,11 +968,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
               <div className="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="text-xs text-stone-700 dark:text-stone-200 leading-relaxed font-semibold">
                   <span className="font-black text-emerald-700 dark:text-emerald-400">الخطوة 1:</span>{' '}
-                  افتح رابط GitHub التالي (الصلاحية متعلمة جاهزة) ← انزل للأسفل واضغط{' '}
+                  افتح رابط GitHub التالي (صلاحيات <code className="font-mono">repo + workflow</code> متعلمة جاهزة لبناء الـ APK تلقائياً) ← انزل للأسفل واضغط{' '}
                   <strong className="font-black">Generate token</strong> ثم انسخ الكود.
                 </div>
                 <a
-                  href="https://github.com/settings/tokens/new?scopes=repo&description=mammies-deploy"
+                  href="https://github.com/settings/tokens/new?scopes=repo,workflow&description=mammies-deploy"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="min-h-[42px] px-4 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-white dark:hover:bg-stone-100 text-white dark:text-stone-900 font-black text-xs flex items-center justify-center gap-2 shrink-0 transition"
@@ -1081,9 +1085,54 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
                       <span>لوحة Vercel (لمتابعة التحديث التلقائي)</span>
                       <ExternalLink className="w-3.5 h-3.5" />
                     </a>
+                    {ghPushResult.repoUrl && (
+                      <a
+                        href={`${ghPushResult.repoUrl}/actions`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="min-h-[40px] px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-black text-xs flex items-center gap-2"
+                      >
+                        <Smartphone className="w-3.5 h-3.5" />
+                        <span>متابعة بناء ملف الـ APK تلقائياً</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
                   </div>
                 </div>
               )}
+
+              {/* Unified Android APK Direct Download URL Setting */}
+              <div className="p-4 rounded-2xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-xs font-black text-stone-900 dark:text-stone-100 flex items-center gap-2">
+                    <Smartphone className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                    <span>رابط ملف الأندرويد الموحد المباشر (وضع الأم + وضع الطفل APK)</span>
+                  </div>
+                  <span className="text-[10px] text-stone-500 font-mono">GitHub Releases Direct URL</span>
+                </div>
+                <p className="text-[11px] text-stone-600 dark:text-stone-400 leading-relaxed">
+                  بعد اكتمال الرفع لـ GitHub، يبني GitHub Actions ملف <code className="font-mono">mammies-unified-v1.1.apk</code> تلقائياً في قسم <strong>Releases</strong> (أو رابط مباشر بصيغة <code className="font-mono" dir="ltr">https://github.com/&lt;user&gt;/&lt;repo&gt;/releases/download/latest-apk/mammies-unified-v1.1.apk</code>). الصق الرابط هنا ليظهر زر التحميل المباشر على نفس رابط الموقع لجميع الزوار.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="url"
+                    value={androidApkUrl}
+                    onChange={(e) => setAndroidApkUrl(e.target.value)}
+                    placeholder="https://github.com/username/mammies/releases/download/latest-apk/mammies-unified-v1.1.apk"
+                    dir="ltr"
+                    className="flex-1 min-h-[40px] px-3 rounded-xl bg-white dark:bg-[#191614] border border-stone-200 dark:border-[#2E2A27] text-xs font-mono text-stone-900 dark:text-white"
+                  />
+                  <button
+                    type="button"
+                    disabled={isSaving}
+                    onClick={() => saveConfigUpdates({ androidApkUrl })}
+                    className="min-h-[40px] px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer shrink-0 disabled:opacity-60"
+                  >
+                    <Check className="w-3.5 h-3.5" />
+                    <span>حفظ رابط الـ APK</span>
+                  </button>
+                </div>
+              </div>
 
               <div className="pt-2 border-t border-stone-200 dark:border-[#2E2A27] flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[11px] text-stone-500 dark:text-stone-400 font-semibold">

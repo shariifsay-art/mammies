@@ -30,6 +30,7 @@
         "proPlanEnabled": { "type": "boolean" },
         "maintenanceMode": { "type": "boolean" },
         "supportContact": { "type": "string", "maxLength": 160 },
+        "androidApkUrl": { "type": "string", "maxLength": 400 },
         "metaPixelId": { "type": "string", "maxLength": 40 },
         "tiktokPixelId": { "type": "string", "maxLength": 40 },
         "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },

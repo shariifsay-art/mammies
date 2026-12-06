@@ -85,6 +85,7 @@ service cloud.firestore {
           'fawryServiceCode',
           'paymentInstructions',
           'customStoreUrl',
+          'androidApkUrl',
           'customerServiceWhatsapp',
           'customerServicePhone',
           'customerServiceWelcomeMsg',
@@ -113,6 +114,7 @@ service cloud.firestore {
         && (!('fawryServiceCode' in data) || (data.fawryServiceCode is string && data.fawryServiceCode.size() <= 60))
         && (!('paymentInstructions' in data) || (data.paymentInstructions is string && data.paymentInstructions.size() <= 1000))
         && (!('customStoreUrl' in data) || (data.customStoreUrl is string && data.customStoreUrl.size() <= 300))
+        && (!('androidApkUrl' in data) || (data.androidApkUrl is string && data.androidApkUrl.size() <= 400))
         && (!('customerServiceWhatsapp' in data) || (data.customerServiceWhatsapp is string && data.customerServiceWhatsapp.size() <= 60))
         && (!('customerServicePhone' in data) || (data.customerServicePhone is string && data.customerServicePhone.size() <= 60))
         && (!('customerServiceWelcomeMsg' in data) || (data.customerServiceWelcomeMsg is string && data.customerServiceWelcomeMsg.size() <= 500))
@@ -506,19 +508,39 @@ service cloud.firestore {
       allow delete: if isVerifiedUser() && isValidId(code) && (existing().parentUid == request.auth.uid || isAdmin());
     }
 
-    // 6. Real Paired Child Devices (Strictly Mother-Linked or Admin only)
+    // 6. Real Paired Child Devices (Strictly Mother-Linked or Linked Child Device or Admin)
     match /children/{childId} {
       allow get: if isVerifiedUser()
         && isValidId(childId)
-        && (existing().parentUid == request.auth.uid || isAdmin());
+        && (
+          existing().parentUid == request.auth.uid ||
+          existing().childUid == request.auth.uid ||
+          isAdmin()
+        );
       allow list: if isVerifiedUser()
-        && (existing().parentUid == request.auth.uid || isAdmin());
+        && (
+          existing().parentUid == request.auth.uid ||
+          existing().childUid == request.auth.uid ||
+          isAdmin()
+        );
       allow create: if isVerifiedUser()
         && isValidId(childId)
         && isValidChildDevice(incoming())
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time
-        && (incoming().parentUid == request.auth.uid || isAdmin());
+        && (
+          incoming().parentUid == request.auth.uid ||
+          isAdmin() ||
+          (
+            incoming().childUid == request.auth.uid &&
+            childId == incoming().parentUid + '_' + request.auth.uid &&
+            incoming().isLocked == false &&
+            (!('appLockActive' in incoming()) || incoming().appLockActive == false) &&
+            exists(/databases/$(database)/documents/pairings/$(incoming().pairingCode)) &&
+            get(/databases/$(database)/documents/pairings/$(incoming().pairingCode)).data.active == true &&
+            get(/databases/$(database)/documents/pairings/$(incoming().pairingCode)).data.parentUid == incoming().parentUid
+          )
+        );
       allow update: if isVerifiedUser()
         && isValidId(childId)
         && isValidChildDevice(incoming())
@@ -527,13 +549,26 @@ service cloud.firestore {
         && incoming().pairingCode == existing().pairingCode
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
-        && (existing().parentUid == request.auth.uid || isAdmin())
-        && incoming().diff(existing()).affectedKeys().hasOnly([
-          'name', 'deviceName', 'allowedMinutes', 'isLocked', 'appLockActive', 'sosActive',
-          'distanceMeters', 'locationName', 'battery', 'isCharging', 'isOnline',
-          'usedMinutes', 'lat', 'lng', 'sosTime', 'safeCheckInTime',
-          'blockedApps', 'updatedAt'
-        ]);
+        && (
+          (
+            (existing().parentUid == request.auth.uid || isAdmin()) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'deviceName', 'allowedMinutes', 'isLocked', 'appLockActive', 'sosActive',
+              'distanceMeters', 'locationName', 'battery', 'isCharging', 'isOnline',
+              'usedMinutes', 'lat', 'lng', 'sosTime', 'safeCheckInTime',
+              'fcmToken', 'platform', 'blockedApps', 'updatedAt'
+            ])
+          ) ||
+          (
+            existing().childUid == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'deviceName', 'battery', 'isCharging', 'isOnline',
+              'lat', 'lng', 'distanceMeters', 'locationName',
+              'usedMinutes', 'sosActive', 'sosTime', 'safeCheckInTime',
+              'fcmToken', 'platform', 'updatedAt'
+            ])
+          )
+        );
       allow delete: if isVerifiedUser()
         && isValidId(childId)
         && (existing().parentUid == request.auth.uid || isAdmin());
@@ -543,9 +578,17 @@ service cloud.firestore {
         allow get: if isVerifiedUser()
           && isValidId(childId)
           && isValidId(commandId)
-          && (existing().parentUid == request.auth.uid || isAdmin());
+          && (
+            existing().parentUid == request.auth.uid ||
+            existing().childUid == request.auth.uid ||
+            isAdmin()
+          );
         allow list: if isVerifiedUser()
-          && (existing().parentUid == request.auth.uid || isAdmin());
+          && (
+            existing().parentUid == request.auth.uid ||
+            existing().childUid == request.auth.uid ||
+            isAdmin()
+          );
         allow create: if isVerifiedUser()
           && isValidId(childId)
           && isValidId(commandId)
@@ -568,8 +611,17 @@ service cloud.firestore {
           && incoming().commandType == existing().commandType
           && incoming().createdAt == existing().createdAt
           && incoming().updatedAt == request.time
-          && (existing().parentUid == request.auth.uid || isAdmin())
-          && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'fcmMessageId', 'updatedAt']);
+          && (
+            (
+              (existing().parentUid == request.auth.uid || isAdmin()) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'fcmMessageId', 'updatedAt'])
+            ) ||
+            (
+              existing().childUid == request.auth.uid &&
+              incoming().status == 'acknowledged' &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            )
+          );
         allow delete: if isVerifiedUser()
           && isValidId(childId)
           && isValidId(commandId)
@@ -577,7 +629,7 @@ service cloud.firestore {
       }
     }
 
-    // 7. Child Companion Live Locations (/locations/{code} - Linked Mother or Admin only)
+    // 7. Child Companion Live Locations (/locations/{code} - Linked Mother, Linked Child Device, or Admin only)
     match /locations/{code} {
       allow get: if isVerifiedUser()
         && isValidId(code)
@@ -585,7 +637,10 @@ service cloud.firestore {
           isAdmin() ||
           (
             exists(/databases/$(database)/documents/pairings/$(code)) &&
-            get(/databases/$(database)/documents/pairings/$(code)).data.parentUid == request.auth.uid
+            (
+              get(/databases/$(database)/documents/pairings/$(code)).data.parentUid == request.auth.uid ||
+              exists(/databases/$(database)/documents/children/$(get(/databases/$(database)/documents/pairings/$(code)).data.parentUid + '_' + request.auth.uid))
+            )
           )
         );
       allow list: if isAdmin();
@@ -598,7 +653,10 @@ service cloud.firestore {
           isAdmin() ||
           (
             exists(/databases/$(database)/documents/pairings/$(code)) &&
-            get(/databases/$(database)/documents/pairings/$(code)).data.parentUid == request.auth.uid
+            (
+              get(/databases/$(database)/documents/pairings/$(code)).data.parentUid == request.auth.uid ||
+              exists(/databases/$(database)/documents/children/$(get(/databases/$(database)/documents/pairings/$(code)).data.parentUid + '_' + request.auth.uid))
+            )
           )
         );
       allow update: if isVerifiedUser()
@@ -613,7 +671,10 @@ service cloud.firestore {
           isAdmin() ||
           (
             exists(/databases/$(database)/documents/pairings/$(code)) &&
-            get(/databases/$(database)/documents/pairings/$(code)).data.parentUid == request.auth.uid
+            (
+              get(/databases/$(database)/documents/pairings/$(code)).data.parentUid == request.auth.uid ||
+              exists(/databases/$(database)/documents/children/$(get(/databases/$(database)/documents/pairings/$(code)).data.parentUid + '_' + request.auth.uid))
+            )
           )
         );
       allow delete: if isVerifiedUser()

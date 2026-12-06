@@ -1,0 +1,34 @@
+{
+  "project_info": {
+    "project_number": "576180530249",
+    "project_id": "fluent-kite-mv0ns",
+    "storage_bucket": "fluent-kite-mv0ns.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:576180530249:android:97bed2d58984cadebaa398",
+        "android_client_info": {
+          "package_name": "com.mammies.kidssafety"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "576180530249-8i7ks15ivgm0pv4fl310r33uc0u9q136.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBJTGF7HVdHqx__rb4LzDDv4W5pJdeTT2s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

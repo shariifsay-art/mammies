@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   Clock,
   Megaphone,
+  Smartphone,
 } from 'lucide-react';
 import { Language, Theme } from '../utils/translations';
 import { DeviceInfo } from '../utils/pwa-utils';
@@ -90,6 +91,9 @@ export const HomeHub: React.FC<HomeHubProps> = ({
   const rawWa = (appConfig.customerServiceWhatsapp || '201220711637').replace(/[^0-9]/g, '');
   const cleanWa = rawWa.startsWith('01') && rawWa.length === 11 ? `2${rawWa}` : rawWa || '201220711637';
   const isPaidPlan = Boolean(userProfile?.plan && userProfile.plan !== 'free');
+  const validApkUrl = /^https:\/\/.+/i.test((appConfig.androidApkUrl || '').trim())
+    ? appConfig.androidApkUrl.trim()
+    : '';
 
   const handleInstallAction = async () => {
     if (isInstallable && onInstall) {
@@ -284,6 +288,18 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                   <Download className="w-4 h-4 shrink-0" strokeWidth={2.25} />
                   <span>{isAr ? 'تثبيت تطبيق الأم (PWA)' : 'Install Mom App (PWA)'}</span>
                 </button>
+              )}
+
+              {validApkUrl && (
+                <a
+                  href={validApkUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[46px] px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-black transition flex items-center gap-2 shadow-md"
+                >
+                  <Smartphone className="w-4 h-4 shrink-0" strokeWidth={2.25} />
+                  <span>{isAr ? 'تحميل تطبيق الأندرويد الموحد (APK)' : 'Download Unified Android APK'}</span>
+                </a>
               )}
 
               <button
