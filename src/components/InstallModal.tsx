@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { QRCodeSVG } from 'qrcode.react';
-import { DeviceInfo, getInstallSteps } from '../utils/pwa-utils';
+import { DeviceInfo, getInstallSteps, normalizeApkDownloadUrl } from '../utils/pwa-utils';
 import { clearPwaCacheAndReload } from '../utils/pwaDiagnostics';
 import { useFirebase } from '../contexts/FirebaseContext';
 import appIconMark from '../assets/images/mammies_icon_mark.jpg';
@@ -44,9 +44,7 @@ export const InstallModal: React.FC<InstallModalProps> = ({
   const [copiedLink, setCopiedLink] = useState(false);
 
   if (!isOpen) return null;
-  const validApkUrl = /^https:\/\/.+/i.test((appConfig.androidApkUrl || '').trim())
-    ? appConfig.androidApkUrl.trim()
-    : '';
+  const validApkUrl = normalizeApkDownloadUrl(appConfig.androidApkUrl);
 
   const triggerConfetti = () => {
     confetti({

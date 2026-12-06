@@ -8,6 +8,7 @@ import {
   verifyPairingCode,
   calculateSafeZoneStatus,
   calculateScreenTime,
+  normalizeApkDownloadUrl,
 } from './pwa-utils';
 
 test('detectDevice identifies iPhone userAgent correctly', () => {
@@ -82,4 +83,17 @@ test('validateManifestSummary validates short_name length and icons', () => {
   const result = validateManifestSummary(validManifest);
   assert.equal(result.isValid, true);
   assert.equal(result.issues.length, 0);
+});
+
+test('normalizeApkDownloadUrl converts GitHub release tag URL into direct APK download URL', () => {
+  assert.equal(
+    normalizeApkDownloadUrl('https://github.com/shariifsay-art/mammies/releases/tag/latest-apk'),
+    'https://github.com/shariifsay-art/mammies/releases/download/latest-apk/mammies-unified-v1.1.apk'
+  );
+  assert.equal(
+    normalizeApkDownloadUrl('https://github.com/shariifsay-art/mammies/releases/download/latest-apk/mammies-unified-v1.1.apk'),
+    'https://github.com/shariifsay-art/mammies/releases/download/latest-apk/mammies-unified-v1.1.apk'
+  );
+  assert.equal(normalizeApkDownloadUrl('http://insecure.example/app.apk'), '');
+  assert.equal(normalizeApkDownloadUrl(''), '');
 });

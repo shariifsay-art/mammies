@@ -49,6 +49,7 @@ import {
   verifyPairingCode,
   calculateSafeZoneStatus,
   calculateScreenTime,
+  normalizeApkDownloadUrl,
 } from '../utils/pwa-utils';
 
 import {
@@ -1108,17 +1109,20 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({ appUrl, on
         <p className="text-xs text-amber-900/90 dark:text-amber-200/90 leading-relaxed">
           هاتف الأم يعمل مباشرة من هذا الرابط (PWA) أو عبر نسخة الأندرويد الموحدة (باختيار <strong>وضع الأم</strong>). أما التتبع اللحظي المستمر في الخلفية وحساب وقت الشاشة وقفل الشاشة وحظر التطبيقات على جهاز الطفل فيتطلبان تثبيت <strong>تطبيق الأندرويد الموحد واختيار وضع الطفل</strong> مع منحه الأذونات المطلوبة.
         </p>
-        {/^https:\/\/.+/i.test((appConfig.androidApkUrl || '').trim()) && (
-          <a
-            href={appConfig.androidApkUrl.trim()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-[42px] px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-black text-xs items-center gap-2 transition shadow-sm"
-          >
-            <Smartphone className="w-4 h-4" />
-            <span>تحميل تطبيق الأندرويد الموحد (وضع الأم + وضع الطفل APK)</span>
-          </a>
-        )}
+        {(() => {
+          const apkUrl = normalizeApkDownloadUrl(appConfig.androidApkUrl);
+          return apkUrl ? (
+            <a
+              href={apkUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[42px] px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-black text-xs items-center gap-2 transition shadow-sm"
+            >
+              <Smartphone className="w-4 h-4" />
+              <span>تحميل تطبيق الأندرويد الموحد (وضع الأم + وضع الطفل APK)</span>
+            </a>
+          ) : null;
+        })()}
       </div>
 
       {/* 3-Step Visual Pairing Quick Guide */}

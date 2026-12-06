@@ -11,7 +11,7 @@ import {
   Home,
   ArrowRight,
 } from 'lucide-react';
-import { DeviceInfo } from '../utils/pwa-utils';
+import { DeviceInfo, normalizeApkDownloadUrl } from '../utils/pwa-utils';
 import { Language, Theme } from '../utils/translations';
 import { useFirebase } from '../contexts/FirebaseContext';
 
@@ -41,9 +41,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({
 }) => {
   const { appConfig } = useFirebase();
   const isAr = language === 'ar';
-  const validApkUrl = /^https:\/\/.+/i.test((appConfig.androidApkUrl || '').trim())
-    ? appConfig.androidApkUrl.trim()
-    : '';
+  const validApkUrl = normalizeApkDownloadUrl(appConfig.androidApkUrl);
 
   const [copied, setCopied] = useState(false);
   const [activeGuideTab, setActiveGuideTab] = useState<'android' | 'ios' | 'desktop'>(

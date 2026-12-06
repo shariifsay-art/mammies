@@ -66,6 +66,6 @@ object UsageStatsHelper {
                 totalForegroundMs += entry.totalTimeInForeground
             }
         }
-        return (totalForegroundMs / 60_000L).toInt().coerceAtLeast(0)
+        return (totalForegroundMs / 60_000L).toInt().coerceIn(0, 1440)
     }
 }

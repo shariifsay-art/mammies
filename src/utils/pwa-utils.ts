@@ -241,3 +241,22 @@ export function calculateScreenTime(allowedMinutes: number, usedMinutes: number)
   };
 }
 
+/**
+ * Normalizes an Android APK URL so a GitHub Release tag page URL
+ * (e.g. https://github.com/user/repo/releases/tag/latest-apk) resolves
+ * directly to the 1-tap downloadable APK asset.
+ */
+export function normalizeApkDownloadUrl(rawUrl?: string | null): string {
+  const trimmed = (rawUrl || '').trim();
+  if (!/^https:\/\/.+/i.test(trimmed)) return '';
+  const ghTagMatch = trimmed.match(
+    /^https:\/\/github\.com\/([^/\s]+)\/([^/\s]+)\/releases\/tag\/([^/?#\s]+)\/?$/i
+  );
+  if (ghTagMatch) {
+    const [, owner, repo, tag] = ghTagMatch;
+    return `https://github.com/${owner}/${repo}/releases/download/${tag}/mammies-unified-v1.1.apk`;
+  }
+  return trimmed;
+}
+
+

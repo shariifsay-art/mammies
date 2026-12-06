@@ -33,6 +33,9 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Accept Android SDK Licenses
+        run: yes | "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
       - name: Build Android APK
         working-directory: android-child-companion
         run: gradle assembleDebug --no-daemon

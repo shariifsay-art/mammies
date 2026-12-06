@@ -9,12 +9,13 @@ class MammiesFirebaseMessagingService : FirebaseMessagingService() {
     override fun onNewToken(token: String) {
         super.onNewToken(token)
         val childDocId = MammiesConstants.getChildDocId(applicationContext) ?: return
+        if (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser == null) return
         MammiesConstants.firestore()
             .collection("children")
             .document(childDocId)
             .update(
                 mapOf(
-                    "fcmToken" to token,
+                    "fcmToken" to token.take(512),
                     "platform" to "android",
                     "updatedAt" to FieldValue.serverTimestamp()
                 )

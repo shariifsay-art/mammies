@@ -28,9 +28,11 @@ import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.SetOptions
+import java.util.Locale
 
 class LocationForegroundService : Service() {
 
@@ -125,6 +127,7 @@ class LocationForegroundService : Service() {
             .collection("children")
             .document(childDocId)
             .addSnapshotListener { snap, _ ->
+                if (MammiesConstants.getAppMode(applicationContext) != "child") return@addSnapshotListener
                 if (snap == null || !snap.exists()) return@addSnapshotListener
                 val isLocked = snap.getBoolean("isLocked") ?: false
                 val appLockActive = snap.getBoolean("appLockActive") ?: false
@@ -148,15 +151,19 @@ class LocationForegroundService : Service() {
 
     private fun startListeningToRemoteCommands() {
         val childDocId = MammiesConstants.getChildDocId(applicationContext) ?: return
+        val currentUid = FirebaseAuth.getInstance().currentUser?.uid ?: return
         commandsListener?.remove()
         commandsListener = MammiesConstants.firestore()
             .collection("children")
             .document(childDocId)
             .collection("commands")
-            .whereEqualTo("status", "pending")
+            .whereEqualTo("childUid", currentUid)
             .addSnapshotListener { snaps, _ ->
+                if (MammiesConstants.getAppMode(applicationContext) != "child") return@addSnapshotListener
                 if (snaps == null || snaps.isEmpty) return@addSnapshotListener
                 for (doc in snaps.documents) {
+                    val status = doc.getString("status") ?: continue
+                    if (status != "queued" && status != "dispatched") continue
                     val cmdType = doc.getString("commandType") ?: continue
                     val targetValue = doc.getString("targetValue") ?: ""
                     executeCommand(applicationContext, cmdType, targetValue)
@@ -241,6 +248,7 @@ class LocationForegroundService : Service() {
         }
 
         fun executeCommand(context: Context, commandType: String, targetValue: String) {
+            if (MammiesConstants.getAppMode(context) != "child") return
             when (commandType) {
                 "LOCK_SCREEN" -> {
                     MammiesConstants.setScreenLocked(context, true)
@@ -260,16 +268,19 @@ class LocationForegroundService : Service() {
                 "SET_TIME_LIMIT" -> {
                     val mins = targetValue.toIntOrNull()
                     if (mins != null) {
-                        MammiesConstants.setAllowedMinutes(context, mins)
+                        MammiesConstants.setAllowedMinutes(context, mins.coerceIn(0, 1440))
                     }
                 }
                 "BLOCK_APPS" -> {
-                    val ids = if (targetValue == "none" || targetValue.isBlank()) {
-                        emptyList()
-                    } else {
-                        targetValue.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+                    when (targetValue.trim()) {
+                        "app_lock_active" -> MammiesConstants.setAppLockActive(context, true)
+                        "app_lock_inactive" -> MammiesConstants.setAppLockActive(context, false)
+                        "none", "" -> MammiesConstants.saveBlockedApps(context, emptyList())
+                        else -> {
+                            val ids = targetValue.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+                            MammiesConstants.saveBlockedApps(context, ids)
+                        }
                     }
-                    MammiesConstants.saveBlockedApps(context, ids)
                 }
                 "RING_ALARM" -> {
                     try {
@@ -287,6 +298,8 @@ class LocationForegroundService : Service() {
         }
 
         fun syncTelemetryAndLocation(context: Context, location: Location?) {
+            if (MammiesConstants.getAppMode(context) != "child") return
+            if (FirebaseAuth.getInstance().currentUser == null) return
             val childDocId = MammiesConstants.getChildDocId(context) ?: return
             val pairingCode = MammiesConstants.getPairingCode(context)
 
@@ -298,7 +311,7 @@ class LocationForegroundService : Service() {
             val isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
                 status == BatteryManager.BATTERY_STATUS_FULL
 
-            val usedMinutes = UsageStatsHelper.getTodayUsedMinutes(context)
+            val usedMinutes = UsageStatsHelper.getTodayUsedMinutes(context).coerceIn(0, 1440)
             MammiesConstants.setUsedMinutes(context, usedMinutes)
 
             val updates = mutableMapOf<String, Any>(
@@ -315,9 +328,10 @@ class LocationForegroundService : Service() {
             if (location != null) {
                 updates["lat"] = location.latitude
                 updates["lng"] = location.longitude
-                updates["locationName"] =
-                    "GPS أندرويد مباشر (${String.format("%.4f", location.latitude)}, ${String.format("%.4f", location.longitude)})"
-                telemetrySummary += "\nآخر موقع: ${String.format("%.4f", location.latitude)}, ${String.format("%.4f", location.longitude)}"
+                val latStr = String.format(Locale.US, "%.4f", location.latitude)
+                val lngStr = String.format(Locale.US, "%.4f", location.longitude)
+                updates["locationName"] = "GPS أندرويد مباشر ($latStr, $lngStr)".take(180)
+                telemetrySummary += "\nآخر موقع: $latStr, $lngStr"
             }
 
             MammiesConstants.saveLastTelemetry(context, telemetrySummary)
@@ -326,7 +340,7 @@ class LocationForegroundService : Service() {
 
             if (!pairingCode.isNullOrBlank() && location != null) {
                 val locPayload = hashMapOf(
-                    "pairingCode" to pairingCode,
+                    "pairingCode" to pairingCode.take(20),
                     "latitude" to location.latitude,
                     "longitude" to location.longitude,
                     "accuracy" to location.accuracy.toDouble(),

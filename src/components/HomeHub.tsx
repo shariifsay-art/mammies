@@ -19,7 +19,7 @@ import {
   Smartphone,
 } from 'lucide-react';
 import { Language, Theme } from '../utils/translations';
-import { DeviceInfo } from '../utils/pwa-utils';
+import { DeviceInfo, normalizeApkDownloadUrl } from '../utils/pwa-utils';
 import { useFirebase } from '../contexts/FirebaseContext';
 import { AppTab } from './BottomNavBar';
 import {
@@ -91,9 +91,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
   const rawWa = (appConfig.customerServiceWhatsapp || '201220711637').replace(/[^0-9]/g, '');
   const cleanWa = rawWa.startsWith('01') && rawWa.length === 11 ? `2${rawWa}` : rawWa || '201220711637';
   const isPaidPlan = Boolean(userProfile?.plan && userProfile.plan !== 'free');
-  const validApkUrl = /^https:\/\/.+/i.test((appConfig.androidApkUrl || '').trim())
-    ? appConfig.androidApkUrl.trim()
-    : '';
+  const validApkUrl = normalizeApkDownloadUrl(appConfig.androidApkUrl);
 
   const handleInstallAction = async () => {
     if (isInstallable && onInstall) {

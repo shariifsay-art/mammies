@@ -242,7 +242,15 @@ class MainActivity : AppCompatActivity() {
                     completePairingWithUid(uid, code)
                 }
                 .addOnFailureListener { e ->
-                    Toast.makeText(this, "تعذر الاتصال بـ Firebase: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+                    val rawMsg = e.localizedMessage ?: ""
+                    val friendly = if (rawMsg.contains("ADMIN_ONLY_OPERATION", ignoreCase = true) ||
+                        rawMsg.contains("not allowed", ignoreCase = true)
+                    ) {
+                        "يلزم تفعيل Anonymous Auth في Firebase Console (Authentication -> Sign-in method) أو تسجيل الدخول بحساب Google."
+                    } else {
+                        "تعذر الاتصال بـ Firebase: $rawMsg"
+                    }
+                    Toast.makeText(this, friendly, Toast.LENGTH_LONG).show()
                 }
         }
     }
@@ -259,42 +267,71 @@ class MainActivity : AppCompatActivity() {
 
                 val parentUid = invite.getString("parentUid") ?: return@addOnSuccessListener
                 val childDocId = "${parentUid}_${childUid}"
+                val childRef = db.collection("children").document(childDocId)
 
                 FirebaseMessaging.getInstance().token.addOnCompleteListener { tokenTask ->
-                    val fcmToken = if (tokenTask.isSuccessful) tokenTask.result else ""
-                    val payload = hashMapOf(
-                        "parentUid" to parentUid,
-                        "childUid" to childUid,
-                        "pairingCode" to code,
-                        "name" to childName.take(60),
-                        "deviceName" to "${Build.MANUFACTURER} ${Build.MODEL}".take(100),
-                        "battery" to 90,
-                        "isCharging" to false,
-                        "isOnline" to true,
-                        "distanceMeters" to 0,
-                        "locationName" to "متصل بتطبيق ماميز أندرويد الموحد",
-                        "allowedMinutes" to 120,
-                        "usedMinutes" to UsageStatsHelper.getTodayUsedMinutes(this),
-                        "isLocked" to false,
-                        "sosActive" to false,
-                        "fcmToken" to fcmToken,
-                        "platform" to "android",
-                        "blockedApps" to emptyList<String>(),
-                        "createdAt" to FieldValue.serverTimestamp(),
-                        "updatedAt" to FieldValue.serverTimestamp()
-                    )
+                    val fcmToken = (if (tokenTask.isSuccessful) tokenTask.result else "").orEmpty().take(512)
+                    val safeUsedMinutes = UsageStatsHelper.getTodayUsedMinutes(this).coerceIn(0, 1440)
+                    val safeDeviceName = "${Build.MANUFACTURER} ${Build.MODEL}".take(100)
 
-                    db.collection("children").document(childDocId).set(payload, SetOptions.merge())
-                        .addOnSuccessListener {
-                            MammiesConstants.saveChildSession(this, childDocId, code, childName)
-                            startProtectionService()
-                            LocationForegroundService.triggerImmediateSync(this)
-                            refreshUi()
-                            Toast.makeText(this, "تم ربط هاتف الطفل وتفعيل الحماية في الخلفية!", Toast.LENGTH_LONG).show()
+                    childRef.get().addOnSuccessListener { existingSnap ->
+                        if (existingSnap.exists()) {
+                            childRef.update(
+                                mapOf(
+                                    "deviceName" to safeDeviceName,
+                                    "isOnline" to true,
+                                    "usedMinutes" to safeUsedMinutes,
+                                    "fcmToken" to fcmToken,
+                                    "platform" to "android",
+                                    "updatedAt" to FieldValue.serverTimestamp()
+                                )
+                            ).addOnSuccessListener {
+                                MammiesConstants.saveChildSession(this, childDocId, code, childName)
+                                startProtectionService()
+                                LocationForegroundService.triggerImmediateSync(this)
+                                refreshUi()
+                                Toast.makeText(this, "تم تحديث ربط هاتف الطفل وتفعيل الحماية في الخلفية!", Toast.LENGTH_LONG).show()
+                            }.addOnFailureListener { e ->
+                                Toast.makeText(this, "خطأ في تحديث الربط: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+                            }
+                        } else {
+                            val payload = hashMapOf(
+                                "parentUid" to parentUid,
+                                "childUid" to childUid,
+                                "pairingCode" to code,
+                                "name" to childName.take(60),
+                                "deviceName" to safeDeviceName,
+                                "battery" to 90,
+                                "isCharging" to false,
+                                "isOnline" to true,
+                                "distanceMeters" to 0,
+                                "locationName" to "متصل بتطبيق ماميز أندرويد الموحد",
+                                "allowedMinutes" to 120,
+                                "usedMinutes" to safeUsedMinutes,
+                                "isLocked" to false,
+                                "sosActive" to false,
+                                "fcmToken" to fcmToken,
+                                "platform" to "android",
+                                "blockedApps" to emptyList<String>(),
+                                "createdAt" to FieldValue.serverTimestamp(),
+                                "updatedAt" to FieldValue.serverTimestamp()
+                            )
+
+                            childRef.set(payload)
+                                .addOnSuccessListener {
+                                    MammiesConstants.saveChildSession(this, childDocId, code, childName)
+                                    startProtectionService()
+                                    LocationForegroundService.triggerImmediateSync(this)
+                                    refreshUi()
+                                    Toast.makeText(this, "تم ربط هاتف الطفل وتفعيل الحماية في الخلفية!", Toast.LENGTH_LONG).show()
+                                }
+                                .addOnFailureListener { e ->
+                                    Toast.makeText(this, "خطأ في الربط: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+                                }
                         }
-                        .addOnFailureListener { e ->
-                            Toast.makeText(this, "خطأ في الربط: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
-                        }
+                    }.addOnFailureListener { e ->
+                        Toast.makeText(this, "خطأ في التحقق من الجهاز: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+                    }
                 }
             }
             .addOnFailureListener { e ->
