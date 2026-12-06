@@ -110,6 +110,7 @@ export const VisitorAnalyticsPanel: React.FC<VisitorAnalyticsPanelProps> = ({
   const [metaInput, setMetaInput] = useState(metaPixelId);
   const [tiktokInput, setTiktokInput] = useState(tiktokPixelId);
   const [copiedEmail, setCopiedEmail] = useState<string | null>(null);
+  const [copiedAllEmails, setCopiedAllEmails] = useState(false);
 
   useEffect(() => {
     setMetaInput(metaPixelId);
@@ -342,6 +343,20 @@ export const VisitorAnalyticsPanel: React.FC<VisitorAnalyticsPanelProps> = ({
     navigator.clipboard?.writeText(email);
     setCopiedEmail(email);
     setTimeout(() => setCopiedEmail(null), 2000);
+  };
+
+  const handleCopyAllIdentifiedEmails = () => {
+    const all = Array.from(
+      new Set(
+        identifiedVisitors
+          .map((p) => p.email.trim().toLowerCase())
+          .filter((e) => e && e.includes('@') && e !== 'shariifsay@gmail.com')
+      )
+    );
+    if (all.length === 0) return;
+    navigator.clipboard?.writeText(all.join(', '));
+    setCopiedAllEmails(true);
+    setTimeout(() => setCopiedAllEmails(false), 2500);
   };
 
   if (!isAdmin) {
@@ -787,14 +802,26 @@ export const VisitorAnalyticsPanel: React.FC<VisitorAnalyticsPanelProps> = ({
 
             {/* Identified / Signed-In Visitors List for Direct Retargeting */}
             <div className="lg:col-span-6 p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#1B1917] border border-orange-900/15 dark:border-[#FF7900]/30 space-y-4 shadow-sm">
-              <div className="flex items-center justify-between gap-2 pb-3 border-b border-stone-200 dark:border-[#2E2A27]">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-200 dark:border-[#2E2A27]">
                 <h4 className="text-base font-black text-stone-900 dark:text-white flex items-center gap-2">
                   <UserCheck className="w-5 h-5 text-[#EA580C]" strokeWidth={2.35} />
                   <span>الزوار المعرّفون لإعادة الاستهداف ({identifiedVisitors.length})</span>
                 </h4>
-                <span className="text-xs font-bold text-stone-500 dark:text-stone-400">
-                  سجلّوا بحساب Google
-                </span>
+                <div className="flex items-center gap-2">
+                  {identifiedVisitors.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleCopyAllIdentifiedEmails}
+                      className="min-h-[32px] px-3 rounded-lg orange-luxury-accent text-white text-xs font-black flex items-center gap-1.5 cursor-pointer shadow-xs"
+                    >
+                      {copiedAllEmails ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{copiedAllEmails ? 'تم نسخ جميع الإيميلات' : 'نسخ كل الإيميلات'}</span>
+                    </button>
+                  )}
+                  <span className="text-xs font-bold text-stone-500 dark:text-stone-400">
+                    سجلّوا بحساب Google
+                  </span>
+                </div>
               </div>
 
               {identifiedVisitors.length === 0 ? (

@@ -686,14 +686,14 @@ service cloud.firestore {
     // 8. Subscription Requests (Manual transfers & payment confirmations)
     match /subscription_requests/{requestId} {
       allow get: if isValidId(requestId)
-        && (isAdmin() || (isSignedIn() && existing().uid == request.auth.uid) || (!isSignedIn() && existing().uid == 'guest'));
-      allow list: if isAdmin() || (isSignedIn() && request.auth.uid != null);
+        && (isAdmin() || (isVerifiedUser() && existing().uid == request.auth.uid));
+      allow list: if isAdmin() || (isVerifiedUser() && existing().uid == request.auth.uid);
       allow create: if isValidId(requestId)
         && isValidSubscriptionRequest(incoming())
         && incoming().status == 'pending'
         && incoming().createdAt == request.time;
       allow update: if isValidId(requestId)
-        && (isAdmin() || (isSignedIn() && existing().uid == request.auth.uid))
+        && (isAdmin() || (isVerifiedUser() && existing().uid == request.auth.uid))
         && incoming().createdAt == existing().createdAt
         && incoming().uid == existing().uid
         && incoming().updatedAt == request.time

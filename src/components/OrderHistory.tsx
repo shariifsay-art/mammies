@@ -65,31 +65,29 @@ export const OrderHistory: React.FC<OrderHistoryProps> = ({
   const [loading, setLoading] = useState(true);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
-  const [emailLookup, setEmailLookup] = useState('');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
-  const effectiveEmail = (emailLookup || user?.email || userProfile?.email || '').trim().toLowerCase();
+  const getTimestampMs = (ts: any): number => {
+    if (!ts) return 0;
+    if (typeof ts.toMillis === 'function') return ts.toMillis();
+    if (typeof ts.toDate === 'function') return ts.toDate().getTime();
+    const d = new Date(ts);
+    return Number.isNaN(d.getTime()) ? 0 : d.getTime();
+  };
 
   useEffect(() => {
     setLoading(true);
     let q;
 
     if (isAdmin) {
-      // Admin sees all subscription orders
+      // Admin sees all subscription orders (single-field orderBy requires no composite index)
       q = query(collection(db, 'subscription_requests'), orderBy('createdAt', 'desc'));
-    } else if (user?.uid) {
-      // User sees orders matching their UID or email
+    } else if (user?.uid && user.emailVerified) {
+      // Verified user sees only their own orders (single-field where; sorted client-side to avoid composite index failure)
       q = query(
         collection(db, 'subscription_requests'),
-        where('uid', '==', user.uid),
-        orderBy('createdAt', 'desc')
-      );
-    } else if (effectiveEmail) {
-      q = query(
-        collection(db, 'subscription_requests'),
-        where('email', '==', effectiveEmail),
-        orderBy('createdAt', 'desc')
+        where('uid', '==', user.uid)
       );
     } else {
       setOrders([]);
@@ -100,27 +98,29 @@ export const OrderHistory: React.FC<OrderHistoryProps> = ({
     const unsub = onSnapshot(
       q,
       (snap) => {
-        const list: OrderItem[] = snap.docs.map((d) => {
-          const data = d.data();
-          return {
-            id: d.id,
-            uid: String(data.uid || ''),
-            name: String(data.name || 'مشتركة'),
-            email: String(data.email || ''),
-            phone: String(data.phone || ''),
-            plan: String(data.plan || 'monthly'),
-            planTitle: String(data.planTitle || 'باقة ماميز Pro'),
-            amountEgp: Number(data.amountEgp || 49),
-            transferRefNumber: String(data.transferRefNumber || 'تحويل مباشر'),
-            status: (data.status === 'approved'
-              ? 'approved'
-              : data.status === 'rejected'
-              ? 'rejected'
-              : 'pending') as 'pending' | 'approved' | 'rejected',
-            createdAt: data.createdAt,
-            approvedAt: data.approvedAt,
-          };
-        });
+        const list: OrderItem[] = snap.docs
+          .map((d) => {
+            const data = d.data();
+            return {
+              id: d.id,
+              uid: String(data.uid || ''),
+              name: String(data.name || 'مشتركة'),
+              email: String(data.email || ''),
+              phone: String(data.phone || ''),
+              plan: String(data.plan || 'monthly'),
+              planTitle: String(data.planTitle || 'باقة ماميز Pro'),
+              amountEgp: Number(data.amountEgp || 49),
+              transferRefNumber: String(data.transferRefNumber || 'تحويل مباشر'),
+              status: (data.status === 'approved'
+                ? 'approved'
+                : data.status === 'rejected'
+                ? 'rejected'
+                : 'pending') as 'pending' | 'approved' | 'rejected',
+              createdAt: data.createdAt,
+              approvedAt: data.approvedAt,
+            };
+          })
+          .sort((a, b) => getTimestampMs(b.createdAt) - getTimestampMs(a.createdAt));
         setOrders(list);
         setLoading(false);
       },
@@ -131,7 +131,7 @@ export const OrderHistory: React.FC<OrderHistoryProps> = ({
     );
 
     return () => unsub();
-  }, [isAdmin, user?.uid, effectiveEmail]);
+  }, [isAdmin, user?.uid, user?.emailVerified]);
 
   const copyRef = (refText: string, id: string) => {
     navigator.clipboard?.writeText(refText);
@@ -153,11 +153,14 @@ export const OrderHistory: React.FC<OrderHistoryProps> = ({
         ...(newStatus === 'approved' ? { approvedAt: serverTimestamp() } : {}),
       });
 
-      // 2. If approved, automatically upgrade user to 'pro'
+      // 2. If approved, automatically upgrade user to chosen Pro tier
+      const planToAssign = ['pro_1', 'pro_2', 'pro_3', 'pro'].includes(order.plan)
+        ? order.plan
+        : 'pro_2';
       if (newStatus === 'approved' && order.uid && order.uid !== 'guest') {
         const userRef = doc(db, 'users', order.uid);
         await updateDoc(userRef, {
-          plan: 'pro',
+          plan: planToAssign,
           updatedAt: serverTimestamp(),
         });
       }
@@ -302,14 +305,13 @@ export const OrderHistory: React.FC<OrderHistoryProps> = ({
         </div>
 
         {!isAdmin && !user && (
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <input
-              type="email"
-              value={emailLookup}
-              onChange={(e) => setEmailLookup(e.target.value)}
-              placeholder={isAr ? 'بحث بالبريد المسجل...' : 'Search by email...'}
-              className="min-h-[38px] px-3 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] text-xs font-mono w-full sm:w-60"
-            />
+          <div className="flex items-center gap-2 text-xs font-bold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 px-3 py-1.5 rounded-xl">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>
+              {isAr
+                ? 'سجّلي الدخول بحساب Google لعرض سجل طلباتكِ بأمان.'
+                : 'Sign in with Google to securely view your order history.'}
+            </span>
           </div>
         )}
       </div>
@@ -325,7 +327,9 @@ export const OrderHistory: React.FC<OrderHistoryProps> = ({
           <Clock className="w-8 h-8 text-stone-400 mx-auto" />
           <p className="text-xs text-stone-600 dark:text-stone-400">
             {isAr
-              ? 'لا توجد طلبات اشتراك مسجلة حالياً.'
+              ? !isAdmin && !user
+                ? 'يرجى تسجيل الدخول بحساب Google لعرض حالة طلبات اشتراككِ.'
+                : 'لا توجد طلبات اشتراك مسجلة حالياً.'
               : 'No subscription orders found.'}
           </p>
           {onOpenStore && (

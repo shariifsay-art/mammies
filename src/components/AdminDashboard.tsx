@@ -61,6 +61,15 @@ import {
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import { useFirebase, UserProfile } from '../contexts/FirebaseContext';
 import { CHILD_PROBLEMS, AgeGroup } from '../utils/problemSolverData';
+import {
+  ANNOUNCEMENT_BODY_MAX,
+  ANNOUNCEMENT_TITLE_MAX,
+  buildBulkBccMailto,
+  buildRelaunchAnnouncementPreset,
+  buildRelaunchSocialPost,
+  detectInstapayTypo,
+  extractUniqueRegisteredEmails,
+} from '../utils/reengagementHelpers';
 
 interface AdminDashboardProps {
   appUrl: string;
@@ -214,6 +223,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
   const [ghUrlCopied, setGhUrlCopied] = useState(false);
   const [isQuickAiOpen, setIsQuickAiOpen] = useState(false);
   const [isDevAssistantOpen, setIsDevAssistantOpen] = useState(true);
+  const [copiedAllEmails, setCopiedAllEmails] = useState(false);
+  const [copiedEmailTemplate, setCopiedEmailTemplate] = useState(false);
+  const [copiedRelaunchPost, setCopiedRelaunchPost] = useState(false);
 
   const handleDownloadReadyDist = async () => {
     if (isDownloadingDist) return;
@@ -508,6 +520,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
       await updateDoc(doc(db, 'subscription_requests', reqItem.id), {
         status: 'approved',
         approvedAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
       });
 
       const planToAssign = ['pro_1', 'pro_2', 'pro_3', 'pro'].includes(reqItem.plan) ? reqItem.plan : 'pro_2';
@@ -794,6 +807,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
       u.displayName.toLowerCase().includes(userSearch.toLowerCase()) ||
       u.email.toLowerCase().includes(userSearch.toLowerCase())
   );
+  const instapayTypoWarning = detectInstapayTypo(instapayHandle);
+  const registeredEmails = extractUniqueRegisteredEmails(usersList, visitorsList);
+  const bulkBcc = buildBulkBccMailto(registeredEmails, appUrl);
+  const relaunchSocialPost = buildRelaunchSocialPost(appUrl);
 
   return (
     <section
@@ -1828,6 +1845,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
                       className="w-full min-h-[40px] px-3.5 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] text-xs font-mono font-bold"
                     />
                     <span className="text-[10px] text-stone-500 mt-1 block">عنوان IPA أو رقم هاتف التحويل اللحظي</span>
+                    {instapayTypoWarning && (
+                      <div className="mt-2 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-[11px] font-bold space-y-1.5">
+                        <div className="flex items-start gap-1.5">
+                          <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+                          <span>{instapayTypoWarning}</span>
+                        </div>
+                        {instapayHandle.includes('@') && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const prefix = instapayHandle.split('@')[0].trim();
+                              setInstapayHandle(`${prefix}@instapay`);
+                            }}
+                            className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-black cursor-pointer"
+                          >
+                            تصحيح تلقائي إلى {instapayHandle.split('@')[0].trim()}@instapay (ثم اضغط حفظ)
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   <div>
@@ -2055,6 +2092,57 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
                 />
               </div>
 
+              {/* Bulk Re-engagement & Email Outreach Box */}
+              <div className="p-4 rounded-2xl bg-orange-50/80 dark:bg-orange-950/20 border border-orange-200 dark:border-orange-900/50 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs sm:text-sm font-black text-stone-900 dark:text-orange-100 flex items-center gap-2">
+                    <Send className="w-4 h-4 text-[#EA580C]" />
+                    <span>مراسلة واسترجاع المسجلين ({registeredEmails.length} بريد متاح)</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={registeredEmails.length === 0}
+                      onClick={() => {
+                        navigator.clipboard?.writeText(registeredEmails.join(', '));
+                        setCopiedAllEmails(true);
+                        setTimeout(() => setCopiedAllEmails(false), 2500);
+                      }}
+                      className="min-h-[36px] px-3 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-white dark:hover:bg-stone-100 text-white dark:text-stone-900 font-bold text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
+                    >
+                      {copiedAllEmails ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{copiedAllEmails ? 'تم نسخ الإيميلات' : 'نسخ جميع الإيميلات'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(`${bulkBcc.subject}\n\n${bulkBcc.bodyText}`);
+                        setCopiedEmailTemplate(true);
+                        setTimeout(() => setCopiedEmailTemplate(false), 2500);
+                      }}
+                      className="min-h-[36px] px-3 rounded-xl border border-stone-300 dark:border-[#3A3430] bg-white dark:bg-[#1B1917] text-stone-800 dark:text-stone-200 font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                    >
+                      {copiedEmailTemplate ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5 text-[#EA580C]" />}
+                      <span>{copiedEmailTemplate ? 'تم نسخ الرسالة' : 'نسخ نص رسالة الاعتذار'}</span>
+                    </button>
+
+                    {registeredEmails.length > 0 && (
+                      <a
+                        href={bulkBcc.mailtoUrl}
+                        className="min-h-[36px] px-3.5 rounded-xl orange-luxury-accent text-white font-black text-xs flex items-center gap-1.5 shadow-xs"
+                      >
+                        <Send className="w-3.5 h-3.5" />
+                        <span>إرسال بريد جماعي (BCC) الآن</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+                <p className="text-[11px] text-stone-600 dark:text-stone-300 leading-relaxed">
+                  ملاحظة تقنية: الحسابات التي سجّلت بـ Google يظهر بريدها هنا للمراسلة المباشرة. أما الزوار المجهولون الذين فتحوا الرابط دون تسجيل دخول فلا يكشف المتصفح أرقامهم أو إيميلاتهم — ويتم استرجاعهم عبر <strong>«شريط الإعلان العلوي المباشر»</strong> في تبويب الإعلانات + <strong>منشور التحديث</strong> في جروبات/حملات الإعلان + <strong>Meta/TikTok Pixel</strong>.
+                </p>
+              </div>
+
               {/* Pending Subscription Requests Card */}
               {subscriptionRequests.length > 0 && (
                 <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800/60 space-y-3">
@@ -2190,37 +2278,64 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
           {activeTab === 'broadcast' && (
             <div className="space-y-5">
               <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] space-y-4">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-sm font-bold text-stone-900 dark:text-stone-100">
                     <Bell className="w-4 h-4 text-amber-600" />
                     <span>بث إعلان فوري أعلى التطبيق لجميع المستخدمات</span>
                   </div>
-                  <label className="flex items-center gap-2 text-xs font-bold cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={notifActive}
-                      onChange={(e) => setNotifActive(e.target.checked)}
-                      className="w-4 h-4 accent-[#1D4ED8]"
-                    />
-                    <span>{notifActive ? 'ظاهر الآن' : 'مخفي'}</span>
-                  </label>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const preset = buildRelaunchAnnouncementPreset();
+                        setNotifTitle(preset.title);
+                        setNotifBody(preset.body);
+                        setNotifActive(true);
+                      }}
+                      className="min-h-[34px] px-3 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/50 dark:hover:bg-amber-900/60 text-amber-900 dark:text-amber-200 font-black text-xs flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>تعبئة رسالة حل العطل (24 ساعة مجاناً)</span>
+                    </button>
+                    <label className="flex items-center gap-2 text-xs font-bold cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={notifActive}
+                        onChange={(e) => setNotifActive(e.target.checked)}
+                        className="w-4 h-4 accent-[#1D4ED8]"
+                      />
+                      <span>{notifActive ? 'ظاهر الآن' : 'مخفي'}</span>
+                    </label>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <input
-                    type="text"
-                    value={notifTitle}
-                    onChange={(e) => setNotifTitle(e.target.value)}
-                    placeholder="عنوان الإعلان"
-                    className="min-h-[42px] bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] rounded-xl px-3 text-xs"
-                  />
-                  <input
-                    type="text"
-                    value={notifBody}
-                    onChange={(e) => setNotifBody(e.target.value)}
-                    placeholder="نص الرسالة لجميع الأمهات..."
-                    className="sm:col-span-2 min-h-[42px] bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] rounded-xl px-3 text-xs"
-                  />
+                  <div className="space-y-1">
+                    <input
+                      type="text"
+                      maxLength={ANNOUNCEMENT_TITLE_MAX}
+                      value={notifTitle}
+                      onChange={(e) => setNotifTitle(e.target.value)}
+                      placeholder="عنوان الإعلان"
+                      className="w-full min-h-[42px] bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] rounded-xl px-3 text-xs"
+                    />
+                    <div className="text-[10px] text-stone-500 font-mono text-left" dir="ltr">
+                      {notifTitle.length}/{ANNOUNCEMENT_TITLE_MAX}
+                    </div>
+                  </div>
+                  <div className="sm:col-span-2 space-y-1">
+                    <input
+                      type="text"
+                      maxLength={ANNOUNCEMENT_BODY_MAX}
+                      value={notifBody}
+                      onChange={(e) => setNotifBody(e.target.value)}
+                      placeholder="نص الرسالة لجميع الأمهات..."
+                      className="w-full min-h-[42px] bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] rounded-xl px-3 text-xs"
+                    />
+                    <div className="text-[10px] text-stone-500 font-mono text-left" dir="ltr">
+                      {notifBody.length}/{ANNOUNCEMENT_BODY_MAX}
+                    </div>
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">
@@ -2255,6 +2370,33 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
                       <span>إخفاء الإعلان</span>
                     </button>
                   )}
+                </div>
+
+                {/* Ready-to-copy Relaunch Message for Facebook / TikTok / WhatsApp */}
+                <div className="pt-4 border-t border-stone-200 dark:border-[#2E2A27] space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-xs font-black text-stone-900 dark:text-stone-100">
+                      منشور الاعتذار وإعلان عودة التطبيق للعمل (جاهز للنسخ على فيسبوك وتيك توك وواتساب لاسترجاع الزوار):
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(relaunchSocialPost);
+                        setCopiedRelaunchPost(true);
+                        setTimeout(() => setCopiedRelaunchPost(false), 2500);
+                      }}
+                      className="min-h-[34px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center gap-1.5 cursor-pointer"
+                    >
+                      {copiedRelaunchPost ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{copiedRelaunchPost ? 'تم نسخ منشور العودة' : 'نسخ منشور العودة بالكامل'}</span>
+                    </button>
+                  </div>
+                  <textarea
+                    readOnly
+                    value={relaunchSocialPost}
+                    rows={6}
+                    className="w-full p-3 rounded-2xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] text-xs text-stone-800 dark:text-stone-100 leading-relaxed"
+                  />
                 </div>
               </div>
 
