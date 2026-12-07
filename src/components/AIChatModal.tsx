@@ -160,15 +160,15 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({
   const getWelcomeText = (consultant: ConsultantType, lang: Language) => {
     if (consultant === 'salma') {
       if (lang === 'en') {
-        return `Welcome, dear Mama 🌸\n\nI am **Ms. Salma**, a smart AI assistant for family & parenting guidance in **ماميز (Mammies)** *(general guidance only, not a replacement for a licensed specialist)*.\n\nYou can also browse **"Pre-written Tips (Static Guide)"** below anytime without sign-in or internet AI.`;
+        return `Welcome, dear Mama 🌸\n\nI am **Ms. Salma**, your family & parenting guidance assistant in **ماميز (Mammies)** *(general guidance only, not a replacement for a licensed specialist)*.\n\nYou can also browse the **"Quick Parenting Tips Guide"** below anytime without sign-in.`;
       }
-      return `أهلاً بكِ يا ماما العزيزة 🌸\n\nأنا **أ. سلمى**، المساعد الذكي للإرشاد الأسري والتربوي في تطبيق **ماميز (Mammies)** *(للتوجيه العام فقط، ولا يغني عن المختص)*.\n\nيمكنكِ كتابة سؤالكِ هنا أو تصفّح **"نصائح جاهزة مكتوبة مسبقًا (لا تعتمد على الذكاء الاصطناعي)"** بالأسفل في أي وقت وبدون تسجيل دخول.`;
+      return `أهلاً بكِ يا ماما العزيزة 🌸\n\nأنا **أ. سلمى**، مساعدتكِ للإرشاد الأسري والتربوي في تطبيق **ماميز (Mammies)** *(للتوجيه العام فقط، ولا يغني عن المختص)*.\n\nيمكنكِ كتابة سؤالكِ هنا أو تصفّح **"دليل النصائح التربوية السريع"** بالأسفل في أي وقت وبدون تسجيل دخول.`;
     }
 
     if (lang === 'en') {
-      return `Welcome to **ماميز (Mammies)** Smart Assistant 🌸\n\nI am **Dr. Mariam**, an AI guidance assistant for general pediatric education and positive parenting *(never a substitute for a licensed doctor)*.\n\nAsk your question below or open **"Pre-written Tips (Static Guide)"** anytime without sign-in.`;
+      return `Welcome to **ماميز (Mammies)** Smart Assistant 🌸\n\nI am **Dr. Mariam**, your guidance assistant for general pediatric education and positive parenting *(never a substitute for a licensed doctor)*.\n\nAsk your question below or open the **"Quick Parenting Tips Guide"** anytime without sign-in.`;
     }
-    return `أهلاً بكِ يا ماما في المساعد الذكي لتطبيق **ماميز (Mammies)** 🌸\n\nأنا **د. مريم**، مساعد ذكي للمعلومات التربوية والصحية العامة *(للتثقيف العام فقط، ولا يغني عن زيارة الطبيب المختص)*.\n\nتفضلي بكتابة استفساركِ أو تصفّح **"نصائح جاهزة مكتوبة مسبقًا (لا تعتمد على الذكاء الاصطناعي)"** بالأسفل مباشرة وبدون تسجيل دخول.`;
+    return `أهلاً بكِ يا ماما في المساعد التربوي والصحي لتطبيق **ماميز (Mammies)** 🌸\n\nأنا **د. مريم**، مساعدتكِ للمعلومات التربوية والصحية العامة *(للتثقيف العام فقط، ولا يغني عن زيارة الطبيب المختص)*.\n\nتفضلي بكتابة استفساركِ أو تصفّح **"دليل النصائح التربوية السريع"** بالأسفل مباشرة وبدون تسجيل دخول.`;
   };
 
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -556,13 +556,13 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({
                 <div>
                   <h4 className="text-xs sm:text-sm font-black text-amber-700 dark:text-amber-300">
                     {isAr
-                      ? 'نصائح جاهزة مكتوبة مسبقًا (لا تعتمد على الذكاء الاصطناعي)'
-                      : 'Pre-written Parenting Tips (Static Guide — Not AI)'}
+                      ? 'دليل النصائح التربوية السريع'
+                      : 'Quick Parenting Tips Guide'}
                   </h4>
                   <p className="text-[11px] text-stone-500 dark:text-stone-400">
                     {isAr
-                      ? 'إرشادات ثابتة محررة مسبقًا تعمل فوراً بدون اتصال بالسيرفر أو تسجيل دخول.'
-                      : 'Curated static advice available immediately without AI or sign-in.'}
+                      ? 'إرشادات تربوية جاهزة ومباشرة في أي وقت وبدون تسجيل دخول.'
+                      : 'Curated parenting advice available immediately without sign-in.'}
                   </p>
                 </div>
               </div>
@@ -673,8 +673,8 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({
                           <BookOpen className="w-3.5 h-3.5" />
                           <span>
                             {isAr
-                              ? 'تصفّحي النصائح الجاهزة المكتوبة مسبقًا (لا تعتمد على الذكاء الاصطناعي)'
-                              : 'Open pre-written parenting tips (Static Guide)'}
+                              ? 'تصفّحي دليل النصائح التربوية السريع'
+                              : 'Open Quick Parenting Tips Guide'}
                           </span>
                         </button>
                       </div>

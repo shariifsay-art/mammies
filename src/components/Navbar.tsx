@@ -103,26 +103,26 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const navItems: Array<{ id: AppTab; ar: string; en: string }> = [
     { id: 'home', ar: 'الرئيسية', en: 'Home' },
-    { id: 'store', ar: 'المتجر والترقية', en: 'Store & Pro' },
-    { id: 'radar', ar: 'رادار الأبناء', en: 'Radar' },
+    { id: 'radar', ar: 'رادار الأسرة', en: 'Family Radar' },
     { id: 'clinic', ar: 'الطبيبة', en: 'Doctor' },
     { id: 'kids', ar: 'الأطفال', en: 'Kids' },
     { id: 'baby', ar: 'الرضيع', en: 'Baby' },
+    { id: 'store', ar: 'المتجر والترقية', en: 'Store & Pro' },
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full max-w-full backdrop-blur-md bg-[#FAF8F5]/95 dark:bg-[#12100F]/95 border-b border-orange-900/15 dark:border-[#FF7900]/25 transition-colors duration-200">
+    <header className="sticky top-0 z-40 w-full max-w-full backdrop-blur-md bg-white/95 dark:bg-[#111114]/95 border-b border-neutral-200/90 dark:border-white/10 transition-colors duration-200">
       <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-2 min-w-0">
         {/* Zone 1: Clean Brand Lockup */}
         <button
           type="button"
           onClick={() => onSelectTab('home')}
-          className="flex items-center gap-2 text-stone-900 dark:text-stone-50 hover:opacity-85 transition cursor-pointer min-w-0 shrink min-h-[44px]"
+          className="flex items-center gap-2.5 text-[#111114] dark:text-white hover:opacity-85 transition cursor-pointer min-w-0 shrink min-h-[44px]"
         >
           <img
             src={appIconMark}
             alt=""
-            className="w-8 h-8 rounded-xl object-cover shadow-xs ring-1 ring-[#FF7900]/40 shrink-0"
+            className="w-8 h-8 rounded-xl object-cover shadow-xs ring-1 ring-[#FF7900]/50 shrink-0"
             referrerPolicy="no-referrer"
           />
           <span className="text-base sm:text-lg font-black tracking-tight whitespace-nowrap truncate">
@@ -133,7 +133,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Zone 2: Clean Desktop Links Synced with App Destinations */}
         <nav
           aria-label={isAr ? 'التنقل الرئيسي' : 'Primary Navigation'}
-          className="hidden lg:flex items-center gap-5 text-sm sm:text-[15px] font-bold text-stone-800 dark:text-stone-100"
+          className="hidden lg:flex items-center gap-5 text-sm sm:text-[15px] font-bold text-neutral-700 dark:text-neutral-200"
         >
           {navItems.map((item) => {
             const active = !isAdminView && activeTab === item.id;
@@ -144,8 +144,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => onSelectTab(item.id)}
                 className={`py-2 border-b-2 transition whitespace-nowrap shrink-0 cursor-pointer ${
                   active
-                    ? 'border-[#FF7900] text-[#EA580C] dark:text-[#FF7900] font-black'
-                    : 'border-transparent hover:border-[#FF7900]/50 hover:text-stone-900 dark:hover:text-white'
+                    ? 'border-[#FF7900] text-[#FF7900] font-black'
+                    : 'border-transparent hover:border-[#FF7900]/50 hover:text-[#111114] dark:hover:text-white'
                 }`}
               >
                 {isAr ? item.ar : item.en}
@@ -154,28 +154,28 @@ export const Navbar: React.FC<NavbarProps> = ({
           })}
         </nav>
 
-        {/* Zone 3: Responsive Controls (Never overflows mobile 360px screens) */}
+        {/* Zone 3: Responsive My Orange Controls (Never overflows mobile 360px screens) */}
         <div className="flex items-center gap-1.5 shrink-0 relative">
           {/* Desktop Utility Controls */}
-          <div className="hidden lg:flex items-center gap-1.5 orange-luxury-card px-2 py-1 rounded-2xl">
+          <div className="hidden lg:flex items-center gap-1 bg-[#111114] border border-white/10 px-1.5 py-1 rounded-2xl text-white">
             <button
               type="button"
               onClick={onToggleTheme}
-              className="min-w-[38px] min-h-[38px] rounded-xl flex items-center justify-center text-orange-100 hover:bg-white/10 transition cursor-pointer"
+              className="min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-neutral-200 hover:bg-white/10 transition cursor-pointer"
               title={theme === 'dark' ? t.switchToLight : t.switchToDark}
               aria-label={theme === 'dark' ? t.switchToLight : t.switchToDark}
             >
               {theme === 'dark' ? (
                 <Sun className="w-4 h-4 text-[#FF7900]" strokeWidth={2.25} />
               ) : (
-                <Moon className="w-4 h-4 text-orange-100" strokeWidth={2.25} />
+                <Moon className="w-4 h-4 text-neutral-200" strokeWidth={2.25} />
               )}
             </button>
 
             <button
               type="button"
               onClick={onToggleLanguage}
-              className="min-h-[38px] px-2.5 rounded-xl flex items-center justify-center gap-1 text-xs font-bold text-orange-50 hover:bg-white/10 transition cursor-pointer whitespace-nowrap"
+              className="min-h-[36px] px-2.5 rounded-xl flex items-center justify-center gap-1 text-xs font-bold text-neutral-100 hover:bg-white/10 transition cursor-pointer whitespace-nowrap"
               title={isAr ? 'تبديل للغة الإنجليزية' : 'Switch to Arabic'}
             >
               <Globe className="w-4 h-4 text-[#FF7900]" strokeWidth={2.25} />
@@ -185,7 +185,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={handleShareApp}
-              className="min-w-[38px] min-h-[38px] rounded-xl flex items-center justify-center text-orange-100 hover:bg-white/10 transition cursor-pointer"
+              className="min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-neutral-200 hover:bg-white/10 transition cursor-pointer"
               title={isAr ? 'مشاركة التطبيق مع الأصدقاء والعائلة' : 'Share App'}
               aria-label={isAr ? 'مشاركة التطبيق' : 'Share App'}
             >
@@ -196,9 +196,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={onOpenPwaDiagnostics}
-                className="min-w-[38px] min-h-[38px] rounded-xl flex items-center justify-center text-orange-100 hover:bg-white/10 transition cursor-pointer"
-                title={isAr ? 'فحص PWA وتنظيف الكاش والذاكرة' : 'PWA Diagnostics & Cache'}
-                aria-label={isAr ? 'فحص PWA وتنظيف الكاش والذاكرة' : 'PWA Diagnostics & Cache'}
+                className="min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-neutral-200 hover:bg-white/10 transition cursor-pointer"
+                title={isAr ? 'تحديث التطبيق والذاكرة' : 'App Refresh & Diagnostics'}
+                aria-label={isAr ? 'تحديث التطبيق والذاكرة' : 'App Refresh & Diagnostics'}
               >
                 <Wrench className="w-4 h-4 text-[#FF7900]" strokeWidth={2.25} />
               </button>
@@ -207,24 +207,24 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={handleInstantRefresh}
-              className="min-h-[38px] px-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="min-h-[36px] px-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               title={isAr ? 'تحديث فوري وتجاوز الكاش' : 'Instant Refresh'}
             >
-              <RefreshCw className="w-3.5 h-3.5 text-emerald-400" strokeWidth={2.25} />
+              <RefreshCw className="w-3.5 h-3.5 text-[#FF7900]" strokeWidth={2.25} />
               <span>{isAr ? 'تحديث' : 'Refresh'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => onSelectTab('store')}
-              className={`min-h-[38px] px-3 rounded-xl text-xs font-black transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+              className={`min-h-[36px] px-3 rounded-xl text-xs font-black transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                 activeTab === 'store'
                   ? 'bg-[#FF7900] text-white shadow-xs'
-                  : 'bg-[#FF7900]/20 hover:bg-[#FF7900]/35 text-orange-100 border border-[#FF7900]/50'
+                  : 'bg-[#FF7900]/15 hover:bg-[#FF7900]/30 text-white border border-[#FF7900]/45'
               }`}
               title={isAr ? 'الباقات والاشتراك' : 'Plans & Subscription'}
             >
-              <Crown className="w-4 h-4 text-[#FF7900] shrink-0" strokeWidth={2.25} />
+              <Crown className="w-3.5 h-3.5 text-[#FF7900] shrink-0" strokeWidth={2.25} />
               <span>{isAr ? 'الباقات' : 'Plans'}</span>
             </button>
           </div>
@@ -236,9 +236,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => signInWithGoogle()}
               disabled={authLoading}
               title={isAr ? 'تسجيل الدخول وتفعيل التجربة المجانية 24 ساعة' : 'Sign in for 24h Free Trial'}
-              className="min-h-[40px] px-2.5 sm:px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap disabled:opacity-60 shadow-xs"
+              className="min-h-[40px] px-2.5 sm:px-3.5 rounded-xl bg-[#111114] dark:bg-white/10 hover:bg-[#1E1E24] border border-neutral-800 dark:border-white/15 text-white text-xs font-black transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap disabled:opacity-60 shadow-xs"
             >
-              <LogIn className="w-4 h-4 text-white shrink-0" strokeWidth={2.25} />
+              <LogIn className="w-4 h-4 text-[#FF7900] shrink-0" strokeWidth={2.25} />
               <span>{authLoading ? (isAr ? 'دخول...' : 'Wait...') : isAr ? 'دخول مجاني' : 'Free Trial'}</span>
             </button>
           ) : (
@@ -250,24 +250,24 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setAccountMenuOpen((o) => !o);
                 }}
                 aria-label={isAr ? 'حسابي' : 'My Account'}
-                className="min-h-[40px] px-2.5 sm:px-3 rounded-xl orange-luxury-card text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="min-h-[40px] px-2.5 sm:px-3 rounded-xl bg-[#111114] dark:bg-white/10 border border-[#FF7900]/40 text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
                 <UserCheck className="w-4 h-4 text-[#FF7900] shrink-0" strokeWidth={2.25} />
                 <span className="hidden sm:inline max-w-[90px] truncate">
                   {userProfile?.displayName?.split(' ')[0] || (isAr ? 'حسابي' : 'Account')}
                 </span>
-                {( (userProfile?.plan && userProfile.plan !== 'free') || isAdmin) && (
-                  <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" strokeWidth={2.25} />
+                {((userProfile?.plan && userProfile.plan !== 'free') || isAdmin) && (
+                  <Crown className="w-3.5 h-3.5 text-[#FF7900] shrink-0" strokeWidth={2.25} />
                 )}
               </button>
 
               {accountMenuOpen && (
-                <div className="absolute end-0 mt-2 w-64 rounded-2xl orange-luxury-card shadow-2xl p-3.5 space-y-2.5 z-50 text-xs">
-                  <div className="border-b border-[#FF7900]/30 pb-2.5">
+                <div className="absolute end-0 mt-2 w-64 rounded-2xl bg-[#111114] border border-[#FF7900]/40 text-white shadow-2xl p-3.5 space-y-2.5 z-50 text-xs">
+                  <div className="border-b border-white/10 pb-2.5">
                     <div className="font-black text-white truncate">
                       {userProfile?.displayName || user.displayName}
                     </div>
-                    <div className="text-[11px] text-orange-200/80 truncate">{user.email}</div>
+                    <div className="text-[11px] text-neutral-400 truncate">{user.email}</div>
                     <div className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-[#FF7900]">
                       {isAdmin
                         ? isAr
@@ -287,10 +287,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <button
                       type="button"
                       onClick={handleOwnerTripleTap}
-                      className="w-full min-h-[40px] px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-[#FF7900]/40 text-white font-bold flex items-center justify-between gap-2 cursor-pointer transition"
+                      className="w-full min-h-[40px] px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-[#FF7900]/40 text-white font-bold flex items-center justify-between gap-2 cursor-pointer transition"
                     >
                       <span className="flex items-center gap-2">
-                        <span className="w-3 h-3 rounded-full bg-[#2563EB] ring-1 ring-white/50 shrink-0" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#FF7900] shrink-0" />
                         <span>{isAr ? 'الإدارة والتحكم' : 'Management'}</span>
                       </span>
                     </button>
@@ -312,17 +312,17 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           )}
 
-          {/* Primary Install / Open CTA */}
+          {/* Primary Install / Open CTA (Signature Orange) */}
           <button
             type="button"
             onClick={onOpenInstallModal}
-            className="min-h-[40px] px-3 sm:px-3.5 rounded-xl orange-luxury-accent hover:opacity-95 text-white text-xs font-black transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-sm"
+            className="min-h-[40px] px-3 sm:px-3.5 rounded-xl orange-luxury-accent hover:opacity-95 text-white text-xs font-black transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
             <Download className="w-4 h-4 shrink-0" strokeWidth={2.25} />
             <span>{isInstalled ? (isAr ? 'فتح' : 'Open') : (isAr ? 'تثبيت' : 'Install')}</span>
           </button>
 
-          {/* Mobile Quick Tools Drawer Trigger (Blue Theme) */}
+          {/* Mobile Quick Tools Drawer Trigger (My Orange Carbon) */}
           <button
             type="button"
             onClick={() => {
@@ -330,28 +330,28 @@ export const Navbar: React.FC<NavbarProps> = ({
               setMobileMenuOpen((o) => !o);
             }}
             aria-label={isAr ? 'القائمة والأدوات' : 'Menu & Tools'}
-            className="lg:hidden min-w-[40px] min-h-[40px] rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] border border-blue-400/50 text-white flex items-center justify-center cursor-pointer transition shadow-sm"
+            className="lg:hidden min-w-[40px] min-h-[40px] rounded-xl bg-[#111114] hover:bg-[#1E1E24] border border-[#FF7900]/40 text-white flex items-center justify-center cursor-pointer transition shadow-sm"
           >
             {mobileMenuOpen ? (
-              <X className="w-5 h-5 text-white" strokeWidth={2.35} />
+              <X className="w-5 h-5 text-[#FF7900]" strokeWidth={2.35} />
             ) : (
               <Menu className="w-5 h-5 text-white" strokeWidth={2.35} />
             )}
           </button>
 
-          {/* Clean Mobile Tools Popover (Blue Sidebar Drawer) */}
+          {/* Clean Mobile Tools Popover (My Orange Carbon Drawer) */}
           {mobileMenuOpen && (
-            <div className="lg:hidden absolute end-0 top-12 w-64 rounded-2xl bg-gradient-to-b from-[#0F296D] via-[#1E3A8A] to-[#172554] border border-blue-400/45 text-white shadow-2xl p-3 space-y-2 z-50 text-xs">
+            <div className="lg:hidden absolute end-0 top-12 w-64 rounded-2xl bg-[#111114] border border-[#FF7900]/45 text-white shadow-2xl p-3 space-y-2 z-50 text-xs">
               <button
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   onSelectTab('store');
                 }}
-                className="w-full min-h-[44px] px-3 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] border border-blue-300/35 text-white font-black flex items-center justify-between cursor-pointer transition shadow-xs"
+                className="w-full min-h-[44px] px-3 rounded-xl orange-luxury-accent hover:opacity-95 text-white font-black flex items-center justify-between cursor-pointer transition"
               >
                 <span className="flex items-center gap-2">
-                  <Crown className="w-4 h-4 text-amber-300" strokeWidth={2.25} />
+                  <Crown className="w-4 h-4 text-white" strokeWidth={2.25} />
                   <span>{isAr ? 'متجر الباقات والترقية' : 'Plans & Pro Store'}</span>
                 </span>
               </button>
@@ -363,12 +363,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                     onToggleTheme();
                     setMobileMenuOpen(false);
                   }}
-                  className="min-h-[44px] px-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-blue-300/25 text-white font-bold flex items-center justify-center gap-1.5 cursor-pointer transition"
+                  className="min-h-[44px] px-2.5 rounded-xl bg-white/8 hover:bg-white/15 border border-white/15 text-white font-bold flex items-center justify-center gap-1.5 cursor-pointer transition"
                 >
                   {theme === 'dark' ? (
-                    <Sun className="w-4 h-4 text-sky-200" strokeWidth={2.25} />
+                    <Sun className="w-4 h-4 text-[#FF7900]" strokeWidth={2.25} />
                   ) : (
-                    <Moon className="w-4 h-4 text-sky-200" strokeWidth={2.25} />
+                    <Moon className="w-4 h-4 text-[#FF7900]" strokeWidth={2.25} />
                   )}
                   <span>{theme === 'dark' ? (isAr ? 'نهاري' : 'Light') : (isAr ? 'ليلي' : 'Dark')}</span>
                 </button>
@@ -379,9 +379,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                     onToggleLanguage();
                     setMobileMenuOpen(false);
                   }}
-                  className="min-h-[44px] px-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-blue-300/25 text-white font-bold flex items-center justify-center gap-1.5 cursor-pointer transition"
+                  className="min-h-[44px] px-2.5 rounded-xl bg-white/8 hover:bg-white/15 border border-white/15 text-white font-bold flex items-center justify-center gap-1.5 cursor-pointer transition"
                 >
-                  <Globe className="w-4 h-4 text-sky-200" strokeWidth={2.25} />
+                  <Globe className="w-4 h-4 text-[#FF7900]" strokeWidth={2.25} />
                   <span>{t.langToggle}</span>
                 </button>
               </div>
@@ -392,9 +392,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setMobileMenuOpen(false);
                   await handleShareApp();
                 }}
-                className="w-full min-h-[44px] px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-blue-300/25 text-white font-bold flex items-center gap-2 cursor-pointer transition"
+                className="w-full min-h-[44px] px-3 rounded-xl bg-white/8 hover:bg-white/15 border border-white/15 text-white font-bold flex items-center gap-2 cursor-pointer transition"
               >
-                <Share2 className="w-4 h-4 text-sky-200" strokeWidth={2.25} />
+                <Share2 className="w-4 h-4 text-[#FF7900]" strokeWidth={2.25} />
                 <span>{isAr ? 'مشاركة التطبيق مع الأسرة' : 'Share App'}</span>
               </button>
 
@@ -404,10 +404,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setMobileMenuOpen(false);
                   handleInstantRefresh();
                 }}
-                className="w-full min-h-[44px] px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-blue-300/25 text-white font-bold flex items-center gap-2 cursor-pointer transition"
+                className="w-full min-h-[44px] px-3 rounded-xl bg-white/8 hover:bg-white/15 border border-white/15 text-white font-bold flex items-center gap-2 cursor-pointer transition"
               >
-                <RefreshCw className="w-4 h-4 text-emerald-300" strokeWidth={2.25} />
-                <span>{isAr ? 'تحديث فوري وتنظيف الكاش' : 'Instant Refresh'}</span>
+                <RefreshCw className="w-4 h-4 text-[#FF7900]" strokeWidth={2.25} />
+                <span>{isAr ? 'تحديث التطبيق لأحدث إصدار' : 'Update App'}</span>
               </button>
 
               {isAdmin && onOpenPwaDiagnostics && (
@@ -417,10 +417,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                     setMobileMenuOpen(false);
                     onOpenPwaDiagnostics();
                   }}
-                  className="w-full min-h-[44px] px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-blue-300/25 text-white font-bold flex items-center gap-2 cursor-pointer transition"
+                  className="w-full min-h-[44px] px-3 rounded-xl bg-white/8 hover:bg-white/15 border border-white/15 text-white font-bold flex items-center gap-2 cursor-pointer transition"
                 >
-                  <Wrench className="w-4 h-4 text-sky-200" strokeWidth={2.25} />
-                  <span>{isAr ? 'فحص PWA والكاش' : 'PWA Diagnostics'}</span>
+                  <Wrench className="w-4 h-4 text-[#FF7900]" strokeWidth={2.25} />
+                  <span>{isAr ? 'إدارة تحديثات التطبيق' : 'App Diagnostics'}</span>
                 </button>
               )}
 
@@ -430,9 +430,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                     type="button"
                     onClick={handleOwnerTripleTap}
                     aria-label="Portal Access"
-                    className="p-2 flex items-center justify-center cursor-pointer opacity-80 hover:opacity-100 transition"
+                    className="p-2 flex items-center justify-center cursor-pointer opacity-75 hover:opacity-100 transition"
                   >
-                    <span className="w-3 h-3 rounded-full bg-[#020617] ring-2 ring-blue-300/70 inline-block" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#FF7900]/40 ring-1 ring-[#FF7900]/70 inline-block" />
                   </button>
                 </div>
               )}

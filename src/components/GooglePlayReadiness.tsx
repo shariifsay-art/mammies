@@ -70,7 +70,7 @@ export const GooglePlayReadiness: React.FC<GooglePlayReadinessProps> = ({
   const playStoreDescription = `ماميز (Mammies) - رفيق الأم والأسرة لرعاية الطفل والتربية الإيجابية
 
 الميزات الرئيسية:
-- ربط منظم بين لوحة الأم على الويب وتطبيق الأندرويد المنفصل لهاتف الطفل عند توفره.
+- ربط منظم وسهل بين هاتف الأم وهاتف الطفل لحماية الأسرة ومتابعة الأمان.
 - خطط عملية لحل مشكلات العناد والغيرة والمذاكرة وبناء العادات الإيجابية.
 - استشارات تربوية وصحية مساعدة ومحتوى تعليمي موجه للأم.
 - مفكرة رعاية الرضيع وجدول التطعيمات الإلزامية ودليل تغذية الطفل.
@@ -96,7 +96,7 @@ export const GooglePlayReadiness: React.FC<GooglePlayReadinessProps> = ({
         </h2>
         <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
           {isAr
-            ? 'بيانات رفع تطبيق ماميز (Mammies) على متجر جوجل بلاي، وخطة اختبار الـ 20 مجرّباً لمدة 14 يوماً، وحزمة الأيقونات الرسمية (تطبيق هاتف الطفل المنفصل يُبنى بحزمة أندرويد مستقلة).'
+            ? 'بيانات رفع تطبيق ماميز (Mammies) على متجر جوجل بلاي، وخطة اختبار الـ 20 مجرّباً لمدة 14 يوماً، وحزمة الأيقونات الرسمية.'
             : 'Google Play Console specs for Mammies, 14-day closed testing tracker, and official store icon kit.'}
         </p>
       </div>

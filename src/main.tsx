@@ -85,7 +85,7 @@ class AppErrorBoundary extends React.Component<
                 onClick={this.handleSafeMode}
                 className="w-full py-2.5 px-4 rounded-xl bg-stone-700 hover:bg-stone-600 text-stone-200 text-xs font-semibold transition cursor-pointer"
               >
-                🛡️ تشغيل الوضع المباشر (تجاوز كاش PWA)
+                🛡️ تشغيل الوضع المباشر بدون كاش
               </button>
 
               <button

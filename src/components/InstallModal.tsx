@@ -98,23 +98,23 @@ export const InstallModal: React.FC<InstallModalProps> = ({
                 تنزيل وتثبيت تطبيق ماميز (Mammies)
               </h2>
               <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-                رعاية الأم والطفل · تثبيت مباشر على هاتف الأم (PWA) بدون متجر
+                رعاية الأم والطفل · تثبيت سريع ومباشر على هاتفك
               </p>
             </div>
           </div>
 
           {/* Navigation Tabs */}
-          <div className="grid grid-cols-3 gap-1.5 mt-5 p-1 rounded-xl bg-[#F3EFE8] dark:bg-[#24211F] border border-stone-200 dark:border-[#2E2A27]">
+          <div className="grid grid-cols-3 gap-1.5 mt-5 p-1 rounded-xl bg-neutral-200/80 dark:bg-[#111114] border border-neutral-200 dark:border-white/10">
             <button
               type="button"
               onClick={() => setActiveTab('prompt')}
               className={`min-h-[40px] px-2 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer ${
                 activeTab === 'prompt'
-                  ? 'bg-white dark:bg-[#1B1917] text-stone-900 dark:text-white shadow-xs'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
+                  ? 'bg-white dark:bg-[#18181B] text-[#111114] dark:text-white shadow-xs'
+                  : 'text-neutral-600 dark:text-neutral-400 hover:text-[#111114] dark:hover:text-white'
               }`}
             >
-              <HardDriveDownload className="w-3.5 h-3.5 text-[#1D4ED8]" />
+              <HardDriveDownload className="w-3.5 h-3.5 text-[#FF7900]" />
               <span>التثبيت الفوري</span>
             </button>
             <button
@@ -122,11 +122,11 @@ export const InstallModal: React.FC<InstallModalProps> = ({
               onClick={() => setActiveTab('qr')}
               className={`min-h-[40px] px-2 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer ${
                 activeTab === 'qr'
-                  ? 'bg-white dark:bg-[#1B1917] text-stone-900 dark:text-white shadow-xs'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
+                  ? 'bg-white dark:bg-[#18181B] text-[#111114] dark:text-white shadow-xs'
+                  : 'text-neutral-600 dark:text-neutral-400 hover:text-[#111114] dark:hover:text-white'
               }`}
             >
-              <QrCode className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
+              <QrCode className="w-3.5 h-3.5 text-[#FF7900]" />
               <span>كود QR</span>
             </button>
             <button
@@ -134,11 +134,11 @@ export const InstallModal: React.FC<InstallModalProps> = ({
               onClick={() => setActiveTab('guide')}
               className={`min-h-[40px] px-2 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer ${
                 activeTab === 'guide'
-                  ? 'bg-white dark:bg-[#1B1917] text-stone-900 dark:text-white shadow-xs'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
+                  ? 'bg-white dark:bg-[#18181B] text-[#111114] dark:text-white shadow-xs'
+                  : 'text-neutral-600 dark:text-neutral-400 hover:text-[#111114] dark:hover:text-white'
               }`}
             >
-              <Smartphone className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
+              <Smartphone className="w-3.5 h-3.5 text-[#FF7900]" />
               <span>الخطوات</span>
             </button>
           </div>
@@ -178,12 +178,12 @@ export const InstallModal: React.FC<InstallModalProps> = ({
           ) : activeTab === 'prompt' ? (
             <div className="space-y-5">
               {/* Device Context */}
-              <div className="p-4 rounded-2xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] flex items-start gap-3">
-                <Smartphone className="w-5 h-5 text-[#1D4ED8] dark:text-[#60A5FA] shrink-0 mt-0.5" />
+              <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 flex items-start gap-3">
+                <Smartphone className="w-5 h-5 text-[#FF7900] shrink-0 mt-0.5" />
                 <div className="text-xs space-y-1">
                   <div className="font-bold">
                     جهازك الحالي:{' '}
-                    <span className="text-[#1D4ED8] dark:text-[#60A5FA]">
+                    <span className="text-[#FF7900]">
                       {deviceInfo.platform === 'ios'
                         ? 'آيفون / آيباد (Apple iOS)'
                         : deviceInfo.platform === 'android'
@@ -191,7 +191,7 @@ export const InstallModal: React.FC<InstallModalProps> = ({
                         : 'جهاز كمبيوتر / لابتوب (Desktop)'}
                     </span>
                   </div>
-                  <p className="text-stone-600 dark:text-stone-400 leading-relaxed">
+                  <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed">
                     {deviceInfo.platform === 'ios'
                       ? 'على أجهزة iOS، يتيح لك متصفح Safari إضافة التطبيق إلى شاشتك الرئيسية ليعمل كتطبيق كامل الشاشة.'
                       : deviceInfo.platform === 'android'
@@ -205,31 +205,31 @@ export const InstallModal: React.FC<InstallModalProps> = ({
                 <button
                   type="button"
                   onClick={handleNativeInstall}
-                  className="w-full min-h-[52px] py-3.5 px-6 rounded-2xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-bold text-sm transition flex items-center justify-center gap-2.5 cursor-pointer"
+                  className="w-full min-h-[52px] py-3.5 px-6 rounded-2xl orange-luxury-accent hover:opacity-95 text-white font-black text-sm transition flex items-center justify-center gap-2.5 cursor-pointer"
                 >
                   <Download className="w-5 h-5" />
                   <span>اضغط هنا لتثبيت التطبيق فوراً</span>
                 </button>
               ) : deviceInfo.platform === 'ios' ? (
-                <div className="p-4 rounded-2xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] space-y-2.5">
-                  <div className="flex items-center gap-2 text-[#1D4ED8] dark:text-[#60A5FA] font-bold text-sm">
+                <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-2.5">
+                  <div className="flex items-center gap-2 text-[#FF7900] font-bold text-sm">
                     <Share2 className="w-4 h-4" />
                     <span>طريقة التثبيت على آيفون (خطوتان بسيطتان):</span>
                   </div>
-                  <ol className="text-xs text-stone-700 dark:text-stone-300 space-y-1.5 pr-2 list-decimal list-inside leading-relaxed">
+                  <ol className="text-xs text-neutral-700 dark:text-neutral-300 space-y-1.5 pr-2 list-decimal list-inside leading-relaxed">
                     <li>اضغط على أيقونة <strong>المشاركة (Share)</strong> في أسفل متصفح Safari.</li>
                     <li>مرر للأسفل واضغط على <strong>"إضافة إلى الشاشة الرئيسية" (Add to Home Screen)</strong>.</li>
                     <li>اضغط على <strong>"إضافة" (Add)</strong>، وسيظهر التطبيق على شاشتك فوراً.</li>
                   </ol>
                 </div>
               ) : (
-                <div className="p-4 rounded-2xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] space-y-2.5 text-right">
-                  <div className="flex items-center gap-2 text-[#1D4ED8] dark:text-[#60A5FA] font-bold text-sm">
+                <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-2.5 text-right">
+                  <div className="flex items-center gap-2 text-[#FF7900] font-bold text-sm">
                     <Smartphone className="w-4 h-4" />
                     <span>التثبيت التلقائي عبر Chrome (بدون أخطاء):</span>
                   </div>
-                  <ol className="text-xs text-stone-700 dark:text-stone-300 space-y-1.5 pr-2 list-decimal list-inside leading-relaxed">
-                    <li>اضغط على قائمة الثلاث نقاط <code className="px-1.5 py-0.5 rounded bg-stone-200 dark:bg-[#24211F] font-mono">⋮</code> بأعلى المتصفح.</li>
+                  <ol className="text-xs text-neutral-700 dark:text-neutral-300 space-y-1.5 pr-2 list-decimal list-inside leading-relaxed">
+                    <li>اضغط على قائمة الثلاث نقاط <code className="px-1.5 py-0.5 rounded bg-neutral-200 dark:bg-[#27272A] font-mono">⋮</code> بأعلى المتصفح.</li>
                     <li>اختر <strong>"تثبيت التطبيق" (Install app)</strong> أو <strong>"إضافة إلى الشاشة الرئيسية"</strong>.</li>
                     <li>اضغط <strong>"تثبيت"</strong> وسيظهر التطبيق على هاتفك فوراً.</li>
                   </ol>
@@ -241,24 +241,24 @@ export const InstallModal: React.FC<InstallModalProps> = ({
                   href={validApkUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full min-h-[50px] py-3 px-5 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-black text-sm transition flex items-center justify-center gap-2 shadow-sm"
+                  className="w-full min-h-[50px] py-3 px-5 rounded-2xl bg-[#111114] hover:bg-[#FF7900] text-white font-black text-sm transition flex items-center justify-center gap-2 shadow-sm border border-[#FF7900]/40"
                 >
-                  <Smartphone className="w-4 h-4" />
-                  <span>تحميل تطبيق الأندرويد الموحد (وضع الأم + وضع الطفل .apk)</span>
+                  <Smartphone className="w-4 h-4 text-[#FF7900]" />
+                  <span>تحميل تطبيق ماميز للأندرويد</span>
                 </a>
               )}
 
-              <div className="p-3.5 rounded-2xl bg-blue-50/70 dark:bg-blue-950/25 border border-blue-200 dark:border-blue-800/40 text-xs text-stone-700 dark:text-stone-300 leading-relaxed">
-                <strong>ملاحظة التثبيت:</strong> هاتف الأم يستخدم هذا الرابط المباشر (PWA)، ويمكن للأندرويد استخدام ملف APK الموحد لوضع الأم ووضع الطفل.
+              <div className="p-3.5 rounded-2xl bg-[#FF7900]/10 border border-[#FF7900]/30 text-xs text-neutral-700 dark:text-neutral-300 leading-relaxed">
+                <strong>ملاحظة التثبيت:</strong> يمكنكِ تثبيت التطبيق على الشاشة الرئيسية مباشرة، أو تحميل تطبيق ماميز لأجهزة الأندرويد.
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5 text-xs text-stone-600 dark:text-stone-300">
-                <div className="p-3 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
+              <div className="grid grid-cols-2 gap-2.5 text-xs text-neutral-600 dark:text-neutral-300">
+                <div className="p-3 rounded-xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-[#FF7900] shrink-0" />
                   <span>حجم خفيف (&lt; 1MB)</span>
                 </div>
-                <div className="p-3 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] flex items-center gap-2">
-                  <WifiOff className="w-4 h-4 text-[#1D4ED8] dark:text-[#60A5FA] shrink-0" />
+                <div className="p-3 rounded-xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 flex items-center gap-2">
+                  <WifiOff className="w-4 h-4 text-[#FF7900] shrink-0" />
                   <span>يعمل بدون إنترنت</span>
                 </div>
               </div>
@@ -326,9 +326,9 @@ export const InstallModal: React.FC<InstallModalProps> = ({
                 {steps.map((st) => (
                   <div
                     key={st.step}
-                    className="p-3.5 rounded-2xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] flex items-start gap-3"
+                    className="p-3.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 flex items-start gap-3"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-[#1D4ED8]/10 text-[#1D4ED8] dark:text-[#60A5FA] flex items-center justify-center text-xs font-mono font-bold shrink-0">
+                    <div className="w-7 h-7 rounded-lg bg-[#FF7900]/15 text-[#FF7900] flex items-center justify-center text-xs font-mono font-bold shrink-0">
                       {st.step}
                     </div>
                     <div className="space-y-0.5 text-xs">
@@ -344,7 +344,7 @@ export const InstallModal: React.FC<InstallModalProps> = ({
 
         {/* Modal Footer */}
         <div className="px-6 py-3.5 border-t border-stone-200 dark:border-[#2E2A27] bg-[#FAF8F5] dark:bg-[#12100F] flex items-center justify-between text-xs text-stone-500 dark:text-stone-400">
-          <span>متوافق 100% مع معايير PWA</span>
+          <span>تطبيق ماميز (Mammies) للأسرة</span>
           <button
             type="button"
             onClick={onClose}

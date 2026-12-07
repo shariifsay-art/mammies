@@ -53,6 +53,17 @@ export interface RegisteredVisitorUser {
   plan: string;
 }
 
+export interface VisitorLeadEntry {
+  id: string;
+  contact: string;
+  contactType: 'whatsapp' | 'email';
+  name?: string;
+  source: string;
+  country: string;
+  deviceType?: string;
+  createdAt?: any;
+}
+
 interface VisitorAnalyticsPanelProps {
   visitors: VisitorEntry[];
   isAdmin: boolean;
@@ -61,9 +72,11 @@ interface VisitorAnalyticsPanelProps {
   compactOverview?: boolean;
   metaPixelId?: string;
   tiktokPixelId?: string;
-  onSavePixelIds?: (metaId: string, tiktokId: string) => Promise<void> | void;
+  googleTagId?: string;
+  onSavePixelIds?: (metaId: string, tiktokId: string, googleId: string) => Promise<void> | void;
   isSavingPixels?: boolean;
   registeredUsers?: RegisteredVisitorUser[];
+  visitorLeads?: VisitorLeadEntry[];
 }
 
 const GEO_COLORS = ['#FF7900', '#F59E0B', '#FB923C', '#10B981', '#FBBF24', '#EA580C'];
@@ -99,9 +112,11 @@ export const VisitorAnalyticsPanel: React.FC<VisitorAnalyticsPanelProps> = ({
   compactOverview = false,
   metaPixelId = '',
   tiktokPixelId = '',
+  googleTagId = '',
   onSavePixelIds,
   isSavingPixels = false,
   registeredUsers = [],
+  visitorLeads = [],
 }) => {
   const [rangeDays, setRangeDays] = useState<7 | 14 | 30>(7);
   const [selectedCampaign, setSelectedCampaign] = useState<'facebook_post' | 'whatsapp_group' | 'tiktok_bio'>('facebook_post');
@@ -109,8 +124,10 @@ export const VisitorAnalyticsPanel: React.FC<VisitorAnalyticsPanelProps> = ({
   const [copiedPost, setCopiedPost] = useState(false);
   const [metaInput, setMetaInput] = useState(metaPixelId);
   const [tiktokInput, setTiktokInput] = useState(tiktokPixelId);
+  const [googleInput, setGoogleInput] = useState(googleTagId);
   const [copiedEmail, setCopiedEmail] = useState<string | null>(null);
   const [copiedAllEmails, setCopiedAllEmails] = useState(false);
+  const [copiedAllWhatsApp, setCopiedAllWhatsApp] = useState(false);
 
   useEffect(() => {
     setMetaInput(metaPixelId);
@@ -119,6 +136,10 @@ export const VisitorAnalyticsPanel: React.FC<VisitorAnalyticsPanelProps> = ({
   useEffect(() => {
     setTiktokInput(tiktokPixelId);
   }, [tiktokPixelId]);
+
+  useEffect(() => {
+    setGoogleInput(googleTagId);
+  }, [googleTagId]);
 
   // Build Daily Traffic series for the selected day window (strictly from real Firestore docs)
   const dailySeries = useMemo(() => {
@@ -348,15 +369,30 @@ export const VisitorAnalyticsPanel: React.FC<VisitorAnalyticsPanelProps> = ({
   const handleCopyAllIdentifiedEmails = () => {
     const all = Array.from(
       new Set(
-        identifiedVisitors
-          .map((p) => p.email.trim().toLowerCase())
-          .filter((e) => e && e.includes('@') && e !== 'shariifsay@gmail.com')
+        [
+          ...identifiedVisitors.map((p) => p.email.trim().toLowerCase()),
+          ...visitorLeads.filter((l) => l.contactType === 'email').map((l) => l.contact.trim().toLowerCase()),
+        ].filter((e) => e && e.includes('@') && e !== 'shariifsay@gmail.com')
       )
     );
     if (all.length === 0) return;
     navigator.clipboard?.writeText(all.join(', '));
     setCopiedAllEmails(true);
     setTimeout(() => setCopiedAllEmails(false), 2500);
+  };
+
+  const handleCopyAllLeadWhatsApp = () => {
+    const nums = Array.from(
+      new Set(
+        visitorLeads
+          .filter((l) => l.contactType === 'whatsapp')
+          .map((l) => `+${l.contact.replace(/^\+/, '')}`)
+      )
+    );
+    if (nums.length === 0) return;
+    navigator.clipboard?.writeText(nums.join('\n'));
+    setCopiedAllWhatsApp(true);
+    setTimeout(() => setCopiedAllWhatsApp(false), 2500);
   };
 
   if (!isAdmin) {
@@ -741,20 +777,20 @@ export const VisitorAnalyticsPanel: React.FC<VisitorAnalyticsPanelProps> = ({
         <>
           {/* Meta & TikTok Retargeting Pixels + Signed-In Visitors List */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* Pixel Config Card */}
+            {/* Pixel & Google Tag Config Card */}
             <div className="lg:col-span-6 p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#1B1917] border border-orange-900/15 dark:border-[#FF7900]/30 space-y-4 shadow-sm">
               <div className="flex items-center justify-between gap-2 pb-3 border-b border-stone-200 dark:border-[#2E2A27]">
                 <div className="flex items-center gap-2 text-base font-black text-stone-900 dark:text-white">
                   <Target className="w-5 h-5 text-[#EA580C]" strokeWidth={2.35} />
-                  <span>بيكسل إعادة الاستهداف (Meta & TikTok Pixel)</span>
+                  <span>بيكسلات إعادة الاستهداف (Meta · TikTok · Google)</span>
                 </div>
                 <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
-                  {metaPixelId || tiktokPixelId ? 'نشط' : 'جاهز للربط'}
+                  {metaPixelId || tiktokPixelId || googleTagId ? 'نشط' : 'جاهز للربط'}
                 </span>
               </div>
 
               <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
-                لإعادة استهداف كل زائر فتح التطبيق بإعلانات ممولة لاحقاً، ومعرفة النسبة الدقيقة للنساء مقابل الرجال وأعمارهم من داخل مدير إعلانات فيسبوك وتيك توك، أضف رقم الـ Pixel هنا ليتم تفعيله أوتوماتيكياً داخل التطبيق:
+                لإعادة استهداف كل زائر عابر دخل التطبيق بإعلانات ممولة لاحقاً على فيسبوك وإنستغرام وتيك توك وجوجل، أدخل معرّف البيكسل أو العلامة هنا ليتم تفعيلها تلقائياً داخل التطبيق:
               </p>
 
               <div className="space-y-3">
@@ -786,15 +822,29 @@ export const VisitorAnalyticsPanel: React.FC<VisitorAnalyticsPanelProps> = ({
                   />
                 </div>
 
+                <div>
+                  <label className="block text-xs font-bold text-stone-700 dark:text-stone-200 mb-1">
+                    معرّف Google Tag (GA4 أو Google Ads — مثال: G-XXXX أو AW-XXXX):
+                  </label>
+                  <input
+                    type="text"
+                    value={googleInput}
+                    onChange={(e) => setGoogleInput(e.target.value.replace(/[^A-Za-z0-9_-]/g, '').toUpperCase())}
+                    placeholder="مثال: G-1234567890 أو AW-987654321"
+                    dir="ltr"
+                    className="w-full min-h-[42px] px-3.5 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] text-xs sm:text-sm font-mono font-bold text-stone-900 dark:text-white"
+                  />
+                </div>
+
                 {onSavePixelIds && (
                   <button
                     type="button"
                     disabled={isSavingPixels}
-                    onClick={() => onSavePixelIds(metaInput.trim(), tiktokInput.trim())}
+                    onClick={() => onSavePixelIds(metaInput.trim(), tiktokInput.trim(), googleInput.trim())}
                     className="w-full min-h-[44px] px-5 rounded-xl orange-luxury-accent hover:opacity-95 text-white font-black text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 shadow-sm"
                   >
                     <Check className="w-4 h-4" strokeWidth={2.3} />
-                    <span>{isSavingPixels ? 'جارٍ الحفظ والتفعيل...' : 'حفظ وتفعيل بيكسل إعادة الاستهداف'}</span>
+                    <span>{isSavingPixels ? 'جارٍ الحفظ والتفعيل...' : 'حفظ وتفعيل بيكسلات إعادة الاستهداف'}</span>
                   </button>
                 )}
               </div>
@@ -859,6 +909,90 @@ export const VisitorAnalyticsPanel: React.FC<VisitorAnalyticsPanelProps> = ({
                 </div>
               )}
             </div>
+          </div>
+
+          {/* Passing Visitors Opt-In Leads (WhatsApp & Email without sign-in) */}
+          <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#1B1917] border border-orange-900/15 dark:border-[#FF7900]/30 space-y-4 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-200 dark:border-[#2E2A27]">
+              <div>
+                <h4 className="text-base font-black text-stone-900 dark:text-white flex items-center gap-2">
+                  <Smartphone className="w-5 h-5 text-emerald-600 dark:text-emerald-400" strokeWidth={2.35} />
+                  <span>الزوار العابرون المسجلون للتواصل (واتساب وبريد — {visitorLeads.length})</span>
+                </h4>
+                <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                  كل زائر ترك رقم الواتساب أو الإيميل في الصفحة الرئيسية قبل الخروج دون تسجيل دخول، مع زر مراسلة واتساب بضغطة واحدة.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {visitorLeads.some((l) => l.contactType === 'whatsapp') && (
+                  <button
+                    type="button"
+                    onClick={handleCopyAllLeadWhatsApp}
+                    className="min-h-[34px] px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center gap-1.5 cursor-pointer shadow-xs"
+                  >
+                    {copiedAllWhatsApp ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedAllWhatsApp ? 'تم نسخ أرقام الواتساب' : 'نسخ كل أرقام الواتساب'}</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {visitorLeads.length === 0 ? (
+              <div className="p-5 text-center rounded-2xl bg-[#FAF8F5] dark:bg-[#12100F] border border-dashed border-stone-300 dark:border-[#3A3430] text-stone-600 dark:text-stone-400 text-xs sm:text-sm leading-relaxed">
+                بمجرد كتابة أي زائر عابر لرقم الواتساب أو البريد الإلكتروني في صندوق المتابعة بالصفحة الرئيسية سيظهر هنا فوراً لتتمكني من متابعته وإعادة استهدافه.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[320px] overflow-y-auto pr-1">
+                {visitorLeads.map((lead) => {
+                  const dt = toDateObj(lead.createdAt);
+                  const waMessage = encodeURIComponent(
+                    `أهلاً بكِ يا ماما 🌸 معك فريق تطبيق ماميز (Mammies). يسعدنا مساعدتكِ في تفعيل التجربة المجانية 24 ساعة من هنا:\n${baseShareUrl}`
+                  );
+                  return (
+                    <div
+                      key={lead.id}
+                      className="p-3.5 rounded-2xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] flex flex-wrap items-center justify-between gap-2"
+                    >
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="text-sm font-black text-stone-900 dark:text-stone-100 truncate">
+                          {lead.name || (lead.contactType === 'whatsapp' ? 'زائر واتساب' : 'زائر بريد')}{' '}
+                          <span className="text-[11px] font-bold text-[#EA580C] dark:text-[#FF9E44]">
+                            · {lead.country}
+                          </span>
+                        </div>
+                        <div className="text-xs font-mono text-stone-700 dark:text-stone-300 truncate" dir="ltr">
+                          {lead.contactType === 'whatsapp' ? `+${lead.contact}` : lead.contact}
+                        </div>
+                        <div className="text-[11px] text-stone-500 dark:text-stone-400">
+                          {lead.deviceType || 'web'} · {dt ? dt.toLocaleString('ar-EG') : 'الآن'}
+                        </div>
+                      </div>
+
+                      {lead.contactType === 'whatsapp' ? (
+                        <a
+                          href={`https://wa.me/${lead.contact}?text=${waMessage}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="min-h-[36px] px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center gap-1.5 shrink-0"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          <span>مراسلة واتساب</span>
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleCopySingleEmail(lead.contact)}
+                          className="min-h-[36px] px-3 rounded-xl border border-stone-300 dark:border-[#3A3430] text-stone-800 dark:text-stone-100 text-xs font-bold flex items-center gap-1.5 cursor-pointer hover:border-[#FF7900]"
+                        >
+                          {copiedEmail === lead.contact ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5 text-[#EA580C]" />}
+                          <span>{copiedEmail === lead.contact ? 'تم النسخ' : 'نسخ البريد'}</span>
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

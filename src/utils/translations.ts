@@ -69,7 +69,7 @@ export const TRANSLATIONS = {
     mainDownloadBtn: 'Install Mammies App Now',
     mainDownloadSub: '👶 Tap to add the app icon directly to your home screen',
     mainDownloadInstalled: '✅ Mammies is already installed on this device - Tap to open',
-    childPairingBtn: 'Mom PWA & Child App Setup 👨‍👩‍👧',
+    childPairingBtn: 'Mom & Child Safety Setup 👨‍👩‍👧',
     playStorePrepBtn: 'Google Play Readiness 📦',
     babyCareBtn: 'Baby Care & Nursing 👶',
     aiConsultBtn: 'Consult Dr. Mariam AI 🩺',

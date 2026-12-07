@@ -36,7 +36,7 @@ export const QRCodeModal: React.FC<QRCodeModalProps> = ({ isOpen, onClose, appUr
           <X className="w-5 h-5" />
         </button>
 
-        <div className="w-12 h-12 rounded-2xl bg-[#1D4ED8]/10 text-[#1D4ED8] dark:text-[#60A5FA] flex items-center justify-center mx-auto">
+        <div className="w-12 h-12 rounded-2xl bg-[#FF7900]/15 text-[#FF7900] flex items-center justify-center mx-auto">
           <Smartphone className="w-6 h-6" />
         </div>
 

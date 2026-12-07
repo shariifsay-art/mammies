@@ -47,15 +47,15 @@ export const Footer: React.FC<FooterProps> = ({
   };
 
   return (
-    <footer className="border-t border-[#FF7900]/30 orange-luxury-card py-10 px-4 sm:px-6 lg:px-8 text-sm transition-colors duration-200">
+    <footer className="border-t border-[#FF7900]/30 bg-[#111114] text-white py-10 px-4 sm:px-6 lg:px-8 text-sm transition-colors duration-200">
       <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
         <div className="space-y-1.5 text-center sm:text-right">
           <div className="flex items-center justify-center sm:justify-start gap-2 font-black text-base text-white">
             <Heart className="w-5 h-5 text-[#FF7900] fill-current" strokeWidth={2.25} />
             <span>ماميز (Mammies) · رعاية الأم والأسرة</span>
           </div>
-          <p className="text-orange-100/90 max-w-lg leading-relaxed text-xs sm:text-sm">
-            تطبيق ويب تقدمي لمتابعة الرضيع والحمل، أدوات التربية للأبناء، وأمان الأسرة مع تثبيت مباشر من المتصفح.
+          <p className="text-neutral-300 max-w-lg leading-relaxed text-xs sm:text-sm">
+            تطبيق متكامل لمتابعة الرضيع والحمل، أدوات التربية للأبناء، وأمان الأسرة بكل سهولة.
           </p>
         </div>
 
@@ -64,7 +64,7 @@ export const Footer: React.FC<FooterProps> = ({
             <button
               type="button"
               onClick={onOpenInstallInstructions}
-              className="min-h-[44px] px-4 rounded-xl orange-luxury-subcard hover:border-[#FF7900] text-orange-50 font-bold text-xs transition flex items-center gap-2 cursor-pointer"
+              className="min-h-[44px] px-4 rounded-xl orange-luxury-subcard text-white font-bold text-xs transition flex items-center gap-2 cursor-pointer"
             >
               <Smartphone className="w-4 h-4 text-[#FF7900]" strokeWidth={2.25} />
               <span>خطوات تثبيت الشاشة الرئيسية</span>
@@ -75,7 +75,7 @@ export const Footer: React.FC<FooterProps> = ({
             <button
               type="button"
               onClick={onOpenDisclaimer}
-              className="min-h-[44px] px-4 rounded-xl orange-luxury-subcard hover:border-[#FF7900] text-orange-50 font-bold text-xs transition flex items-center gap-2 cursor-pointer"
+              className="min-h-[44px] px-4 rounded-xl orange-luxury-subcard text-white font-bold text-xs transition flex items-center gap-2 cursor-pointer"
             >
               <FileText className="w-4 h-4 text-[#FF7900]" strokeWidth={2.25} />
               <span>إخلاء المسؤولية القانونية</span>
@@ -86,17 +86,17 @@ export const Footer: React.FC<FooterProps> = ({
             <button
               type="button"
               onClick={onOpenPwaDiagnostics}
-              className="min-h-[44px] px-4 rounded-xl orange-luxury-subcard hover:border-[#FF7900] text-orange-50 font-bold text-xs transition flex items-center gap-2 cursor-pointer"
+              className="min-h-[44px] px-4 rounded-xl orange-luxury-subcard text-white font-bold text-xs transition flex items-center gap-2 cursor-pointer"
             >
               <Wrench className="w-4 h-4 text-[#FF7900]" strokeWidth={2.25} />
-              <span>أدوات الكاش والتشخيص</span>
+              <span>تحديث وصيانة التطبيق</span>
             </button>
           )}
 
           <button
             type="button"
             onClick={onOpenInstallModal}
-            className="min-h-[44px] px-5 rounded-xl orange-luxury-accent hover:opacity-95 text-white font-black text-xs sm:text-sm transition flex items-center gap-2 cursor-pointer shrink-0 shadow-md"
+            className="min-h-[44px] px-5 rounded-xl orange-luxury-accent hover:opacity-95 text-white font-black text-xs sm:text-sm transition flex items-center gap-2 cursor-pointer shrink-0"
           >
             <Download className="w-4 h-4" strokeWidth={2.25} />
             <span>تثبيت تطبيق ماميز (Mammies)</span>
@@ -104,7 +104,7 @@ export const Footer: React.FC<FooterProps> = ({
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto mt-8 pt-6 border-t border-[#FF7900]/25 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-orange-100/80">
+      <div className="max-w-6xl mx-auto mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-400">
         <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
           <div className="flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-[#FF7900]" strokeWidth={2.25} />
@@ -116,9 +116,9 @@ export const Footer: React.FC<FooterProps> = ({
             )}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-[#FF7900] text-white font-bold transition"
           >
-            <MessageCircle className="w-3.5 h-3.5" strokeWidth={2.25} />
+            <MessageCircle className="w-3.5 h-3.5 text-[#FF7900]" strokeWidth={2.25} />
             <span>تواصل عبر واتساب</span>
           </a>
         </div>
@@ -127,7 +127,7 @@ export const Footer: React.FC<FooterProps> = ({
             <button
               type="button"
               onClick={handleTripleTapOwner}
-              className="w-3.5 h-3.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] ring-2 ring-white/30 opacity-85 hover:opacity-100 transition inline-block cursor-pointer shrink-0"
+              className="w-3 h-3 rounded-full bg-[#FF7900]/45 hover:bg-[#FF7900] ring-2 ring-white/15 opacity-75 hover:opacity-100 transition inline-block cursor-pointer shrink-0"
               aria-label="Portal Access"
             />
           )}

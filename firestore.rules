@@ -93,6 +93,7 @@ service cloud.firestore {
           'activeServicesOrder',
           'metaPixelId',
           'tiktokPixelId',
+          'googleTagId',
           'updatedBy',
           'updatedAt'
         ])
@@ -122,6 +123,7 @@ service cloud.firestore {
         && (!('activeServicesOrder' in data) || (data.activeServicesOrder is list && data.activeServicesOrder.size() <= 20))
         && (!('metaPixelId' in data) || (data.metaPixelId is string && data.metaPixelId.size() <= 40))
         && (!('tiktokPixelId' in data) || (data.tiktokPixelId is string && data.tiktokPixelId.size() <= 40))
+        && (!('googleTagId' in data) || (data.googleTagId is string && data.googleTagId.size() <= 40))
         && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
         && data.updatedAt is timestamp;
     }
@@ -347,6 +349,18 @@ service cloud.firestore {
         && (!('visitorUid' in data) || (isVerifiedUser() && data.visitorUid == request.auth.uid && isValidId(data.visitorUid)))
         && (!('visitorName' in data) || (isVerifiedUser() && data.visitorName is string && data.visitorName.size() <= 100))
         && (!('visitorEmail' in data) || (isVerifiedUser() && data.visitorEmail is string && data.visitorEmail == request.auth.token.email && data.visitorEmail.size() <= 200));
+    }
+
+    function isValidVisitorLead(data) {
+      return data.keys().hasAll(['contact', 'contactType', 'source', 'country', 'deviceType', 'createdAt'])
+        && data.keys().hasOnly(['contact', 'contactType', 'name', 'source', 'country', 'deviceType', 'createdAt'])
+        && data.contact is string && data.contact.size() >= 5 && data.contact.size() <= 120
+        && data.contactType in ['whatsapp', 'email']
+        && (!('name' in data) || (data.name is string && data.name.size() <= 80))
+        && data.source is string && data.source.size() >= 1 && data.source.size() <= 60
+        && data.country is string && data.country.size() >= 1 && data.country.size() <= 80
+        && data.deviceType in ['android', 'ios', 'desktop']
+        && data.createdAt is timestamp;
     }
 
     // 1. Admins Collection
@@ -713,6 +727,17 @@ service cloud.firestore {
         && incoming().timestamp == request.time;
       allow update: if false;
       allow delete: if isAdmin() && isValidId(visitorId);
+    }
+
+    // 10. Visitor Leads (Public opt-in create only, strict PII protection: Admin read/delete only)
+    match /visitor_leads/{leadId} {
+      allow get: if isAdmin() && isValidId(leadId);
+      allow list: if isAdmin();
+      allow create: if isValidId(leadId)
+        && isValidVisitorLead(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(leadId);
     }
   }
 }

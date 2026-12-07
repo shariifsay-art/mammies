@@ -24,7 +24,7 @@ export const AppLoadingScreen: React.FC<AppLoadingScreenProps> = ({ onComplete, 
 
   const [stages, setStages] = useState<LoadingStage[]>([
     { id: 'fonts', labelAr: 'الخطوط العربية (Cairo)', labelEn: 'Arabic Fonts', status: 'loading' },
-    { id: 'icons', labelAr: 'أيقونات التطبيق وصور PWA', labelEn: 'PWA Icons & Assets', status: 'pending' },
+    { id: 'icons', labelAr: 'أيقونات وواجهة التطبيق', labelEn: 'App Icons & Assets', status: 'pending' },
     { id: 'storage', labelAr: 'الذاكرة المؤقتة ووضع الأوفلاين', labelEn: 'Offline Cache & Storage', status: 'pending' },
     { id: 'data', labelAr: 'بيانات المصحف ودليل التربية', labelEn: 'Quran & Parenting Data', status: 'pending' },
   ]);

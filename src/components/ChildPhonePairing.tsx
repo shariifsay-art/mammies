@@ -771,8 +771,8 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({ appUrl, on
       });
       showToast(
         reg.channelType === 'fcm_web_push'
-          ? 'تم تسجيل رمز Firebase Cloud Messaging (FCM) الفعلي بنجاح!'
-          : 'تم تفعيل قناة استقبال الأوامر السحابية الفورية لهذا الجهاز بنجاح.',
+          ? 'تم تسجيل قناة استقبال أوامر الأم على هذا الجهاز بنجاح!'
+          : 'تم تفعيل قناة استقبال الأوامر الفورية لهذا الجهاز بنجاح.',
         'success'
       );
     } catch (err) {
@@ -1100,14 +1100,14 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({ appUrl, on
         )
       )}
 
-      {/* Explicit Mom PWA vs Unified Android App Architecture Notice */}
+      {/* Clear Family Pairing Mode Overview */}
       <div className="mb-6 p-4 sm:p-5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border-2 border-amber-300 dark:border-amber-800/60 space-y-3">
         <div className="flex items-center gap-2 text-xs sm:text-sm font-black text-amber-900 dark:text-amber-200">
           <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
-          <span>توضيح مهم: وضع الأم (PWA أو APK) ووضع الطفل (Android APK)</span>
+          <span>طريقة تشغيل حماية الأسرة على هاتف الأم وهاتف الطفل</span>
         </div>
         <p className="text-xs text-amber-900/90 dark:text-amber-200/90 leading-relaxed">
-          هاتف الأم يعمل مباشرة من هذا الرابط (PWA) أو عبر نسخة الأندرويد الموحدة (باختيار <strong>وضع الأم</strong>). أما التتبع اللحظي المستمر في الخلفية وحساب وقت الشاشة وقفل الشاشة وحظر التطبيقات على جهاز الطفل فيتطلبان تثبيت <strong>تطبيق الأندرويد الموحد واختيار وضع الطفل</strong> مع منحه الأذونات المطلوبة.
+          هاتف الأم يفتح لوحة المتابعة مباشرة من هنا أو عبر تطبيق ماميز للأندرويد (باختيار <strong>وضع الأم</strong>). أما التتبع المستمر للموقع في الخلفية وحساب وقت الشاشة وقفل الشاشة وحظر التطبيقات على جهاز الطفل فيتطلبان تثبيت <strong>تطبيق ماميز للأندرويد واختيار وضع الطفل</strong> مع تفعيل الأذونات المطلوبة.
         </p>
         {(() => {
           const apkUrl = normalizeApkDownloadUrl(appConfig.androidApkUrl);
@@ -1119,7 +1119,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({ appUrl, on
               className="inline-flex min-h-[42px] px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-black text-xs items-center gap-2 transition shadow-sm"
             >
               <Smartphone className="w-4 h-4" />
-              <span>تحميل تطبيق الأندرويد الموحد (وضع الأم + وضع الطفل APK)</span>
+              <span>تحميل تطبيق ماميز للأندرويد (وضع الأم + وضع الطفل)</span>
             </a>
           ) : null;
         })()}
@@ -1130,38 +1130,38 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({ appUrl, on
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-xs sm:text-sm font-black text-stone-900 dark:text-stone-50">
             <HelpCircle className="w-4 h-4 text-[#1D4ED8]" />
-            <span>كيف يتم الربط بين تطبيق الأم وتطبيق الطفل عند توفره؟</span>
+            <span>كيف يتم الربط بين هاتف الأم وهاتف الطفل؟</span>
           </div>
           <span className="text-[11px] text-teal-700 dark:text-teal-400 font-bold">
-            PWA للأم + تطبيق أندرويد للطفل
+            لوحة الأم + تطبيق أندرويد للطفل
           </span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs leading-relaxed text-stone-600 dark:text-stone-300">
           <div className="p-3 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] space-y-1">
             <div className="font-bold text-[#1D4ED8] dark:text-[#60A5FA] flex items-center gap-1.5">
               <span className="w-5 h-5 rounded-full bg-[#1D4ED8]/10 flex items-center justify-center text-[10px] font-mono">1</span>
-              <span>على هاتف الأم (PWA)</span>
+              <span>على هاتف الأم</span>
             </div>
             <p className="text-[11px] text-stone-500 dark:text-stone-400">
-              استخدمي الرابط على هاتفك، وسجلي الدخول بحساب Google ثم افتحي تبويب «كود الربط والـ QR» لإنشاء كود الأسرة.
+              افتحي ماميز على هاتفكِ، وسجلي الدخول بحساب Google ثم افتحي تبويب «كود الربط والـ QR» لإنشاء كود الأسرة.
             </p>
           </div>
           <div className="p-3 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] space-y-1">
             <div className="font-bold text-teal-700 dark:text-teal-400 flex items-center gap-1.5">
               <span className="w-5 h-5 rounded-full bg-teal-600/10 flex items-center justify-center text-[10px] font-mono">2</span>
-              <span>على هاتف الطفل (تطبيق منفصل)</span>
+              <span>على هاتف الطفل (تطبيق ماميز)</span>
             </div>
             <p className="text-[11px] text-stone-500 dark:text-stone-400">
-              عند تثبيت تطبيق الطفل المنفصل على أندرويد ومنحه الأذونات اللازمة، يتم إدخال كود الأسرة أو مسح الـ QR.
+              بعد تثبيت تطبيق ماميز على هاتف طفلكِ واختيار وضع الطفل، أدخلي كود الأسرة أو امسحي الـ QR مع منح أذونات الحماية.
             </p>
           </div>
           <div className="p-3 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] space-y-1">
             <div className="font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
               <span className="w-5 h-5 rounded-full bg-amber-600/10 flex items-center justify-center text-[10px] font-mono">3</span>
-              <span>المزامنة والتحكم</span>
+              <span>المزامنة والتحكم الفوري</span>
             </div>
             <p className="text-[11px] text-stone-500 dark:text-stone-400">
-              بعد إتمام الربط الفعلي مع تطبيق الطفل، تصل تحديثات الحالة والتنبيهات إلى لوحة الأم بشكل آمن.
+              فور إتمام الربط، تصل تحديثات الموقع والبطارية والتنبيهات إلى لوحة الأم بشكل آمن وفوري.
             </p>
           </div>
         </div>
@@ -1171,13 +1171,13 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({ appUrl, on
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
         <div className="space-y-2 max-w-2xl">
           <div className="text-xs font-bold tracking-wide text-[#1D4ED8] dark:text-[#60A5FA]">
-            إدارة ربط الأسرة · Mom PWA & Separate Child App
+            أمان الأسرة · Mom Control & Child Protection
           </div>
           <h2 className="text-2xl sm:text-3xl font-black text-stone-900 dark:text-stone-50">
-            ربط تطبيق الطفل بهاتف الأم
+            ربط هاتف الطفل بهاتف الأم
           </h2>
           <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-            لوحة الأم تعمل عبر المتصفح (PWA)، بينما التتبع الخلفي وقفل الشاشة يتطلبان تطبيق أندرويد منفصل على هاتف الطفل.
+            تابعي موقع طفلكِ ووقت الشاشة وحظر التطبيقات من هاتفكِ، مع تفعيل الحماية الكاملة على هاتف طفلكِ في خطوات بسيطة.
           </p>
         </div>
 
@@ -1390,7 +1390,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({ appUrl, on
                   لم يتم ربط هاتف طفل بحسابكِ بعد
                 </h3>
                 <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
-                  أنشئي كود الربط السحابي الآن من تبويب «كود الربط والـ QR» ليكون جاهزاً لربطه بتطبيق الطفل المنفصل على أندرويد عند توفره.
+                  أنشئي كود الربط الآن من تبويب «كود الربط والـ QR» ليكون جاهزاً لربط هاتف طفلكِ في ثوانٍ.
                 </p>
               </div>
               <button
@@ -1468,7 +1468,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({ appUrl, on
                     className="w-full min-h-[44px] rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-stone-200 text-white dark:text-stone-900 font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Volume2 className="w-4 h-4" />
-                    <span>رنين هاتف الطفل بأعلى صوت (FCM)</span>
+                    <span>رنين هاتف الطفل بأعلى صوت</span>
                   </button>
 
                   {isCloudMode && (
@@ -1676,11 +1676,11 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({ appUrl, on
                       <span>قائمة التطبيقات المحظورة (سياسة التحكم الأبوي)</span>
                     </h4>
                     <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">
-                      تُرسل فوراً عبر قناة الأوامر ليقوم تطبيق الطفل المصاحب على أندرويد بحظرها.
+                      تُرسل الأوامر فوراً إلى هاتف الطفل لحظر التطبيقات والألعاب المحددة تلقائياً.
                     </p>
                   </div>
                   <span className="text-[11px] font-bold text-teal-700 dark:text-teal-400">
-                    {isRealFcmRegistrationToken(activeChild.fcmToken) ? 'FCM Native متصل' : 'مزامنة سحابية فورية'}
+                    {isRealFcmRegistrationToken(activeChild.fcmToken) ? 'اتصال فوري نشط' : 'مزامنة سحابية فورية'}
                   </span>
                 </div>
 
@@ -1736,7 +1736,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({ appUrl, on
                 <div className="pt-4 border-t border-stone-200 dark:border-[#2E2A27] space-y-2.5">
                   <div className="text-xs font-black text-stone-700 dark:text-stone-200 flex items-center gap-1.5">
                     <Radio className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-                    <span>سجل أوامر التحكم عن بُعد (FCM & Realtime)</span>
+                    <span>سجل أوامر التحكم عن بُعد</span>
                   </div>
                   <div className="space-y-1.5">
                     {commandLogs.map((cmd) => {
@@ -1761,7 +1761,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({ appUrl, on
                             {cmd.status === 'acknowledged'
                               ? 'استلمها الطفل'
                               : cmd.status === 'dispatched'
-                              ? 'أُرسل عبر FCM'
+                              ? 'تم الإرسال فوراً'
                               : 'قيد التنفيذ اللحظي'}
                           </span>
                         </div>
@@ -1805,9 +1805,9 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({ appUrl, on
           {parentTab === 'pair' && (
             <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] text-center space-y-5 max-w-lg mx-auto">
               <div>
-                <h3 className="text-lg font-black text-stone-900 dark:text-stone-100">كود ربط تطبيق الطفل المنفصل</h3>
+                <h3 className="text-lg font-black text-stone-900 dark:text-stone-100">كود ربط هاتف الطفل</h3>
                 <p className="text-xs text-stone-600 dark:text-stone-400 mt-1">
-                  هاتف الأم يستخدم هذا الرابط (PWA)، بينما يُدخل هذا الكود داخل تطبيق الطفل المنفصل على أندرويد عند توفره:
+                  أدخلي هذا الكود في تطبيق ماميز على هاتف طفلكِ (باختيار وضع الطفل) أو امسحي رمز الـ QR لإتمام الربط:
                 </p>
               </div>
 
@@ -1868,61 +1868,63 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({ appUrl, on
                 </div>
               </div>
 
-              {/* FCM & Backend API Readiness Card for Android Companion Developers */}
-              <div className="pt-4 border-t border-stone-200 dark:border-[#2E2A27] text-start space-y-3">
-                <button
-                  type="button"
-                  onClick={() => setShowApiSpecs((s) => !s)}
-                  className="w-full min-h-[42px] px-4 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] hover:border-[#1D4ED8] flex items-center justify-between text-xs font-bold text-stone-800 dark:text-stone-200 cursor-pointer transition"
-                >
-                  <span className="flex items-center gap-2">
-                    <Terminal className="w-4 h-4 text-[#1D4ED8] dark:text-[#60A5FA]" />
-                    <span>الواجهة البرمجية (API) وتكامل Firebase Cloud Messaging</span>
-                  </span>
-                  <span className="text-[11px] text-teal-700 dark:text-teal-400">
-                    {capabilities?.fcmHttpV1Configured ? 'FCM HTTP v1 مفعّل' : 'Realtime جاهز + API فعّال'}
-                  </span>
-                </button>
+              {/* Developer API Readiness Card (Owner Only) */}
+              {isAdmin && (
+                <div className="pt-4 border-t border-stone-200 dark:border-[#2E2A27] text-start space-y-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowApiSpecs((s) => !s)}
+                    className="w-full min-h-[42px] px-4 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] hover:border-[#1D4ED8] flex items-center justify-between text-xs font-bold text-stone-800 dark:text-stone-200 cursor-pointer transition"
+                  >
+                    <span className="flex items-center gap-2">
+                      <Terminal className="w-4 h-4 text-[#1D4ED8] dark:text-[#60A5FA]" />
+                      <span>الواجهة البرمجية (API) وتكامل الإشعارات الفورية (للمالك)</span>
+                    </span>
+                    <span className="text-[11px] text-teal-700 dark:text-teal-400">
+                      {capabilities?.fcmHttpV1Configured ? 'FCM HTTP v1 مفعّل' : 'Realtime جاهز + API فعّال'}
+                    </span>
+                  </button>
 
-                {showApiSpecs && (
-                  <div className="p-4 rounded-2xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] space-y-3 text-xs">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-bold text-stone-800 dark:text-stone-100">
-                        نقاط الربط البرمجية الجاهزة (Express REST + FCM):
-                      </span>
-                      {user && (
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            try {
-                              const manifest = await fetchPairingManifest(pairingCode);
-                              setManifestJson(JSON.stringify(manifest, null, 2));
-                            } catch {
-                              showToast('تأكدي من تسجيل الدخول أولاً.', 'error');
-                            }
-                          }}
-                          className="text-[11px] font-bold text-[#1D4ED8] hover:underline cursor-pointer"
-                        >
-                          توليد ملف الربط البرمجي (JSON)
-                        </button>
+                  {showApiSpecs && (
+                    <div className="p-4 rounded-2xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] space-y-3 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-bold text-stone-800 dark:text-stone-100">
+                          نقاط الربط البرمجية الجاهزة (Server API):
+                        </span>
+                        {user && (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                const manifest = await fetchPairingManifest(pairingCode);
+                                setManifestJson(JSON.stringify(manifest, null, 2));
+                              } catch {
+                                showToast('تأكدي من تسجيل الدخول أولاً.', 'error');
+                              }
+                            }}
+                            className="text-[11px] font-bold text-[#1D4ED8] hover:underline cursor-pointer"
+                          >
+                            توليد ملف الربط البرمجي (JSON)
+                          </button>
+                        )}
+                      </div>
+
+                      <ul className="space-y-1 font-mono text-[11px] text-stone-600 dark:text-stone-300" dir="ltr">
+                        <li>GET /api/parental/capabilities</li>
+                        <li>POST /api/parental/pairing-manifest</li>
+                        <li>POST /api/parental/register-device</li>
+                        <li>POST /api/parental/send-command</li>
+                      </ul>
+
+                      {manifestJson && (
+                        <pre className="p-3 rounded-xl bg-stone-900 text-stone-100 text-[10px] overflow-x-auto" dir="ltr">
+                          {manifestJson}
+                        </pre>
                       )}
                     </div>
-
-                    <ul className="space-y-1 font-mono text-[11px] text-stone-600 dark:text-stone-300" dir="ltr">
-                      <li>GET /api/parental/capabilities</li>
-                      <li>POST /api/parental/pairing-manifest</li>
-                      <li>POST /api/parental/register-device</li>
-                      <li>POST /api/parental/send-command (FCM HTTP v1)</li>
-                    </ul>
-
-                    {manifestJson && (
-                      <pre className="p-3 rounded-xl bg-stone-900 text-stone-100 text-[10px] overflow-x-auto" dir="ltr">
-                        {manifestJson}
-                      </pre>
-                    )}
-                  </div>
-                )}
-              </div>
+                  )}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -2020,10 +2022,10 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({ appUrl, on
                   <BellRing className="w-4 h-4 text-[#1D4ED8] dark:text-[#60A5FA]" />
                   <span>
                     {fcmBusy
-                      ? 'جارِ تسجيل قناة التحكم...'
+                      ? 'جارِ تفعيل قناة الاستقبال...'
                       : pairedChildState.fcmToken
-                      ? 'تحديث قناة استقبال أوامر ماما (FCM / سحابي)'
-                      : 'تفعيل استقبال أوامر التحكم عن بُعد (FCM)'}
+                      ? 'تحديث قناة استقبال أوامر ماما'
+                      : 'تفعيل استقبال أوامر التحكم عن بُعد'}
                   </span>
                 </button>
               </div>

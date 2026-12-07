@@ -33,7 +33,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
     icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
     position: 'start' | 'end';
   }> = [
-    { id: 'radar', labelAr: 'الرادار', labelEn: 'Radar', icon: Radar, position: 'start' },
+    { id: 'radar', labelAr: 'رادار الأسرة', labelEn: 'Family Radar', icon: Radar, position: 'start' },
     { id: 'clinic', labelAr: 'الطبيبة', labelEn: 'Doctor', icon: Stethoscope, position: 'start' },
     { id: 'kids', labelAr: 'الأطفال', labelEn: 'Kids', icon: BookOpen, position: 'end' },
     { id: 'baby', labelAr: 'الرضيع', labelEn: 'Baby', icon: Baby, position: 'end' },
@@ -53,17 +53,17 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
         aria-current={isActive ? 'page' : undefined}
         className={`relative min-h-[48px] flex flex-col items-center justify-center gap-0.5 transition-colors duration-150 cursor-pointer select-none px-1 ${
           isActive
-            ? 'text-[#EA580C] dark:text-[#FF7900]'
-            : 'text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
+            ? 'text-[#FF7900]'
+            : 'text-neutral-600 dark:text-neutral-300 hover:text-[#111114] dark:hover:text-white'
         }`}
       >
         <div className="relative flex items-center justify-center">
-          <Icon className="w-5 h-5" strokeWidth={2.25} />
+          <Icon className="w-5 h-5" strokeWidth={isActive ? 2.5 : 2.15} />
           {tab.id === 'radar' && hasSosAlert && (
-            <span className="absolute -top-1 -end-1.5 w-2.5 h-2.5 rounded-full bg-rose-600 ring-2 ring-[#FAF8F5] dark:ring-[#161412]" />
+            <span className="absolute -top-1 -end-1.5 w-2.5 h-2.5 rounded-full bg-rose-600 ring-2 ring-white dark:ring-[#111114]" />
           )}
         </div>
-        <span className="text-[11px] font-extrabold tracking-tight whitespace-nowrap leading-none mt-0.5">
+        <span className="text-[10px] sm:text-[11px] font-extrabold tracking-tight whitespace-nowrap leading-none mt-0.5">
           {label}
         </span>
       </button>
@@ -75,12 +75,12 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
   return (
     <nav
       aria-label={isAr ? 'شريط التنقل السفلي' : 'Bottom App Navigation'}
-      className="fixed bottom-0 inset-x-0 z-40 bg-[#FAF8F5]/95 dark:bg-[#161412]/95 backdrop-blur-md border-t border-orange-900/15 dark:border-[#FF7900]/25 pb-[env(safe-area-inset-bottom)]"
+      className="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#111114]/95 backdrop-blur-md border-t border-neutral-200 dark:border-white/10 pb-[env(safe-area-inset-bottom)]"
     >
       <div className="max-w-xl mx-auto px-2 h-16 grid grid-cols-5 items-center">
         {sideTabs.slice(0, 2).map(renderTabButton)}
 
-        {/* Center Anchor: Home Hub with Chic Mammies Brand Emblem */}
+        {/* Center Anchor: Home Hub with Mammies Brand Emblem */}
         <button
           type="button"
           onClick={() => onSelectTab('home')}
@@ -92,7 +92,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
             className={`-mt-4 w-12 h-12 rounded-2xl overflow-hidden flex items-center justify-center transition-transform duration-150 shadow-md border-2 ${
               isHomeActive
                 ? 'border-[#FF7900] scale-105 shadow-[#FF7900]/35'
-                : 'border-white dark:border-[#2E2A27] opacity-90 group-hover:opacity-100'
+                : 'border-white dark:border-[#27272A] opacity-90 group-hover:opacity-100'
             }`}
           >
             <img
@@ -108,8 +108,8 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
           <span
             className={`text-[11px] font-black tracking-tight whitespace-nowrap leading-none mt-1 ${
               isHomeActive
-                ? 'text-[#EA580C] dark:text-[#FF7900]'
-                : 'text-stone-700 dark:text-stone-200'
+                ? 'text-[#FF7900]'
+                : 'text-neutral-700 dark:text-neutral-200'
             }`}
           >
             {isAr ? 'الرئيسية' : 'Home'}

@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#FAF8F5">
+    android:background="#F5F5F7">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -11,14 +11,14 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingHorizontal="12dp"
-        android:background="#1C1917">
+        android:background="#111114">
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="ماميز · وضع الأم"
-            android:textColor="#FFFFFF"
+            android:text="ماميز (Mammies)"
+            android:textColor="#FF7900"
             android:textStyle="bold"
             android:textSize="15sp" />
 
@@ -26,9 +26,9 @@
             android:id="@+id/btnOpenInChrome"
             android:layout_width="wrap_content"
             android:layout_height="38dp"
-            android:text="تسجيل دخول Google"
+            android:text="دخول Google"
             android:textSize="11sp"
-            android:backgroundTint="#0F766E"
+            android:backgroundTint="#FF7900"
             android:textColor="#FFFFFF"
             android:layout_marginEnd="6dp" />
 
@@ -36,9 +36,9 @@
             android:id="@+id/btnSwitchMode"
             android:layout_width="wrap_content"
             android:layout_height="38dp"
-            android:text="تغيير الوضع"
+            android:text="حماية الطفل"
             android:textSize="11sp"
-            android:backgroundTint="#B83B5E"
+            android:backgroundTint="#27272A"
             android:textColor="#FFFFFF" />
     </LinearLayout>
 

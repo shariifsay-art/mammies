@@ -155,7 +155,7 @@ class MainActivity : AppCompatActivity() {
                 layoutModeSelector.visibility = View.VISIBLE
                 layoutChildSetup.visibility = View.GONE
                 layoutChildActive.visibility = View.GONE
-                tvStatus.text = "نسخة موحدة لهاتف الأم وهاتف الطفل بنفس الرابط"
+                tvStatus.text = "رعاية الأم والأسرة · حماية ذكية للأطفال"
             }
             childDocId == null -> {
                 layoutModeSelector.visibility = View.GONE
@@ -305,7 +305,7 @@ class MainActivity : AppCompatActivity() {
                                 "isCharging" to false,
                                 "isOnline" to true,
                                 "distanceMeters" to 0,
-                                "locationName" to "متصل بتطبيق ماميز أندرويد الموحد",
+                                "locationName" to "متصل بتطبيق ماميز للأندرويد",
                                 "allowedMinutes" to 120,
                                 "usedMinutes" to safeUsedMinutes,
                                 "isLocked" to false,

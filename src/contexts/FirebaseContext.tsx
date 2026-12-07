@@ -71,6 +71,7 @@ export interface AppConfig {
   activeServicesOrder: string[];
   metaPixelId: string;
   tiktokPixelId: string;
+  googleTagId: string;
 }
 
 export const DEFAULT_APP_CONFIG: AppConfig = {
@@ -100,6 +101,7 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   activeServicesOrder: ['radar', 'clinic', 'kids', 'baby', 'quran'],
   metaPixelId: '',
   tiktokPixelId: '',
+  googleTagId: '',
 };
 
 export type UserPlan = 'free' | 'pro_1' | 'pro_2' | 'pro_3' | 'pro';
@@ -235,6 +237,7 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             activeServicesOrder: Array.isArray(data.activeServicesOrder) ? data.activeServicesOrder : DEFAULT_APP_CONFIG.activeServicesOrder,
             metaPixelId: String(data.metaPixelId ?? ''),
             tiktokPixelId: String(data.tiktokPixelId ?? ''),
+            googleTagId: String(data.googleTagId ?? ''),
           });
         }
       },

@@ -133,10 +133,10 @@ export const PwaDiagnosticModal: React.FC<PwaDiagnosticModalProps> = ({
                 id="pwa-diag-title"
                 className="text-base sm:text-lg font-black text-stone-900 dark:text-stone-100"
               >
-                تشخيص PWA وأدوات الكاش والذاكرة
+                تحديث التطبيق وأدوات الذاكرة
               </h3>
               <p className="text-xs text-stone-500 dark:text-stone-400">
-                فحص أداء Service Worker وتفاصيل التخزين المؤقت وحل مشكلات التعليق
+                فحص أحدث تحديثات ماميز وإدارة التخزين المؤقت وحل مشكلات التعليق
               </p>
             </div>
           </div>
@@ -170,7 +170,7 @@ export const PwaDiagnosticModal: React.FC<PwaDiagnosticModalProps> = ({
             <div className="p-3 rounded-2xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200/80 dark:border-stone-700/60 space-y-1">
               <div className="flex items-center gap-1.5 text-stone-500 dark:text-stone-400">
                 <Cpu className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
-                <span>Service Worker</span>
+                <span>تحديث الخلفية</span>
               </div>
               <p className="font-bold text-stone-800 dark:text-stone-200">
                 {env.isServiceWorkerSupported ? 'مدعوم ونشط' : 'غير مدعوم'}
@@ -183,7 +183,7 @@ export const PwaDiagnosticModal: React.FC<PwaDiagnosticModalProps> = ({
                 <span>وضع التشغيل</span>
               </div>
               <p className="font-bold text-stone-800 dark:text-stone-200">
-                {env.isStandalone ? 'PWA مستقل' : 'متصفح ويب'}
+                {env.isStandalone ? 'تطبيق مثبت' : 'متصفح ويب'}
               </p>
             </div>
 
@@ -234,7 +234,7 @@ export const PwaDiagnosticModal: React.FC<PwaDiagnosticModalProps> = ({
               className="py-2.5 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <span>تشغيل الوضع الآمن (تجاوز كاش PWA)</span>
+              <span>تشغيل الوضع المباشر بدون كاش</span>
             </button>
 
             <button

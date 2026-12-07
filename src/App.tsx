@@ -81,8 +81,8 @@ const MammiesStore = React.lazy(() =>
 
 const TabLoadingFallback: React.FC<{ isAr: boolean }> = ({ isAr }) => (
   <div className="max-w-4xl mx-auto px-4 py-16 flex flex-col items-center justify-center gap-3 text-center">
-    <div className="w-8 h-8 border-3 border-[#1D4ED8]/20 border-t-[#1D4ED8] rounded-full animate-spin" />
-    <span className="text-xs font-bold text-stone-500 dark:text-stone-400">
+    <div className="w-8 h-8 border-3 border-[#FF7900]/20 border-t-[#FF7900] rounded-full animate-spin" />
+    <span className="text-xs font-bold text-neutral-500 dark:text-neutral-400">
       {isAr ? 'جاري تحميل القسم...' : 'Loading section...'}
     </span>
   </div>
@@ -209,10 +209,10 @@ function AppContent() {
     } catch {}
   }, []);
 
-  // Initialize Meta Pixel & TikTok Pixel dynamically when configured in Owner Dashboard
+  // Initialize Meta Pixel, TikTok Pixel & Google Tag dynamically when configured in Owner Dashboard
   useEffect(() => {
-    initRetargetingPixels(appConfig.metaPixelId, appConfig.tiktokPixelId);
-  }, [appConfig.metaPixelId, appConfig.tiktokPixelId]);
+    initRetargetingPixels(appConfig.metaPixelId, appConfig.tiktokPixelId, appConfig.googleTagId);
+  }, [appConfig.metaPixelId, appConfig.tiktokPixelId, appConfig.googleTagId]);
 
   // Log verified signed-in visitor once per session for direct retargeting list
   useEffect(() => {
@@ -306,22 +306,22 @@ function AppContent() {
 
   return (
     <div
-      className={`min-h-screen max-w-full overflow-x-clip flex flex-col font-sans transition-colors duration-200 selection:bg-[#EA580C] selection:text-white ${
-        isDark ? 'bg-[#12100F] text-stone-100' : 'bg-[#FAF8F5] text-stone-900'
+      className={`min-h-screen max-w-full overflow-x-clip flex flex-col font-sans transition-colors duration-200 selection:bg-[#FF7900] selection:text-white ${
+        isDark ? 'bg-[#0D0D0F] text-neutral-100' : 'bg-[#F5F5F7] text-[#111114]'
       }`}
       dir={isAr ? 'rtl' : 'ltr'}
     >
       {/* Offline Toast Banner */}
       {!isOnline && (
-        <div className="bg-amber-700 text-white px-4 py-2 text-xs font-bold flex items-center justify-center gap-2 sticky top-0 z-50">
-          <WifiOff className="w-4 h-4 shrink-0" />
+        <div className="bg-[#111114] border-b border-[#FF7900]/50 text-white px-4 py-2 text-xs font-bold flex items-center justify-center gap-2 sticky top-0 z-50">
+          <WifiOff className="w-4 h-4 text-[#FF7900] shrink-0" />
           <span>{t.offlineBanner}</span>
         </div>
       )}
 
       {/* Manual Service Worker Update Banner */}
       {swUpdateAvailable && (
-        <div className="bg-[#1D4ED8] text-white px-4 py-2.5 text-xs font-bold flex items-center justify-center gap-3 sticky top-0 z-50 shadow-md">
+        <div className="bg-[#111114] border-b border-[#FF7900] text-white px-4 py-2.5 text-xs font-bold flex items-center justify-center gap-3 sticky top-0 z-50 shadow-md">
           <span>{isAr ? 'يوجد تحديث جديد للتطبيق' : 'A new update is available'}</span>
           <button
             type="button"
@@ -333,7 +333,7 @@ function AppContent() {
                 window.location.reload();
               }
             }}
-            className="px-3.5 py-1 rounded-lg bg-white text-[#1D4ED8] font-black text-xs hover:bg-blue-50 transition cursor-pointer"
+            className="px-3.5 py-1 rounded-lg bg-[#FF7900] text-white font-black text-xs hover:bg-[#E56800] transition cursor-pointer"
           >
             {isAr ? 'تحديث' : 'Update'}
           </button>
@@ -426,17 +426,17 @@ function AppContent() {
 
       {/* Owner Live Global Announcement Banner */}
       {appConfig.announcementActive && (appConfig.announcementTitle || appConfig.announcementBody) && (
-        <div className="bg-gradient-to-r from-[#9A3412] via-[#C2410C] to-[#EA580C] text-white px-4 py-2.5 text-xs sm:text-sm font-bold flex flex-wrap items-center justify-center gap-2 text-center shadow-xs">
-          <Megaphone className="w-4 h-4 shrink-0" strokeWidth={2.25} />
-          {appConfig.announcementTitle && <strong className="font-black">{appConfig.announcementTitle}:</strong>}
-          <span>{appConfig.announcementBody}</span>
+        <div className="bg-[#111114] border-b border-[#FF7900]/40 text-white px-4 py-2.5 text-xs sm:text-sm font-bold flex flex-wrap items-center justify-center gap-2 text-center">
+          <Megaphone className="w-4 h-4 text-[#FF7900] shrink-0" strokeWidth={2.25} />
+          {appConfig.announcementTitle && <strong className="font-black text-[#FF7900]">{appConfig.announcementTitle}:</strong>}
+          <span className="text-neutral-100">{appConfig.announcementBody}</span>
         </div>
       )}
 
       {/* Maintenance Mode Notice Banner */}
       {appConfig.maintenanceMode && !isAdmin && (
-        <div className="bg-amber-700 text-white px-4 py-2.5 text-xs font-bold flex items-center justify-center gap-2 text-center">
-          <Wrench className="w-4 h-4 shrink-0" />
+        <div className="bg-[#18181B] border-b border-[#FF7900]/40 text-white px-4 py-2.5 text-xs font-bold flex items-center justify-center gap-2 text-center">
+          <Wrench className="w-4 h-4 text-[#FF7900] shrink-0" />
           <span>
             {isAr
               ? 'يجري الآن تحديث وتحسين خدمات ماميز، بعض المزايا قد تتوقف مؤقتاً.'
@@ -449,18 +449,18 @@ function AppContent() {
       <main className="flex-1 pb-24 max-w-full overflow-x-clip">
         {isAdminView ? (
           <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-orange-200/70 dark:border-[#9A3412]/40">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-neutral-200 dark:border-white/10">
               <button
                 type="button"
                 onClick={() => handleSelectTab('home')}
                 className="min-h-[42px] px-4 py-2 rounded-xl orange-luxury-card text-xs sm:text-sm font-black flex items-center gap-2 cursor-pointer transition hover:brightness-110"
               >
-                <BackArrowIcon className="w-4 h-4 text-[#FF9E44]" strokeWidth={2.35} />
+                <BackArrowIcon className="w-4 h-4 text-[#FF7900]" strokeWidth={2.35} />
                 <span>{isAr ? 'العودة إلى التطبيق' : 'Back to App'}</span>
               </button>
 
-              <div className="flex items-center gap-1.5 text-xs sm:text-sm font-black text-[#9A3412] dark:text-[#FF7900]">
-                <ShieldCheck className="w-4 h-4" strokeWidth={2.35} />
+              <div className="flex items-center gap-1.5 text-xs sm:text-sm font-black text-[#111114] dark:text-[#FF7900]">
+                <ShieldCheck className="w-4 h-4 text-[#FF7900]" strokeWidth={2.35} />
                 <span>{isAr ? 'بوابة المالك والتحكم الكامل' : 'Owner Super Admin Portal'}</span>
               </div>
             </div>
@@ -522,10 +522,10 @@ function AppContent() {
             <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-lg sm:text-xl font-black text-stone-900 dark:text-stone-50">
+                  <h2 className="text-lg sm:text-xl font-black text-[#111114] dark:text-white">
                     {isAr ? 'مساحة الأطفال والتربية' : 'Kids & Parenting Space'}
                   </h2>
-                  <p className="text-xs text-stone-500 dark:text-stone-400">
+                  <p className="text-xs text-neutral-500 dark:text-neutral-400">
                     {isAr
                       ? 'اختاري بين دليل حل المشكلات السلوكية أو المصحف المعلم للأطفال'
                       : 'Switch between Behavioral Parenting Guide and Kids Quran'}
@@ -535,17 +535,17 @@ function AppContent() {
                 <div
                   role="tablist"
                   aria-label={isAr ? 'أقسام الأطفال' : 'Kids Sections'}
-                  className="inline-flex p-1 rounded-2xl bg-[#F3EFE8] dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] gap-1"
+                  className="inline-flex p-1 rounded-2xl bg-neutral-200/80 dark:bg-[#18181B] border border-neutral-200 dark:border-white/10 gap-1"
                 >
                   <button
                     type="button"
                     role="tab"
                     aria-selected={kidsSubTab === 'problems'}
                     onClick={() => setKidsSubTab('problems')}
-                    className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                    className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                       kidsSubTab === 'problems'
-                        ? 'bg-[#1D4ED8] text-white shadow-xs'
-                        : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
+                        ? 'bg-[#FF7900] text-white shadow-xs'
+                        : 'text-neutral-600 dark:text-neutral-300 hover:text-[#111114] dark:hover:text-white'
                     }`}
                   >
                     <Sparkles className="w-3.5 h-3.5 shrink-0" />
@@ -556,10 +556,10 @@ function AppContent() {
                     role="tab"
                     aria-selected={kidsSubTab === 'quran'}
                     onClick={() => setKidsSubTab('quran')}
-                    className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                    className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                       kidsSubTab === 'quran'
-                        ? 'bg-[#0F766E] text-white shadow-xs'
-                        : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
+                        ? 'bg-[#111114] dark:bg-[#FF7900] text-white shadow-xs'
+                        : 'text-neutral-600 dark:text-neutral-300 hover:text-[#111114] dark:hover:text-white'
                     }`}
                   >
                     <BookOpen className="w-3.5 h-3.5 shrink-0" />
@@ -587,10 +587,10 @@ function AppContent() {
             <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-lg sm:text-xl font-black text-stone-900 dark:text-stone-50">
+                  <h2 className="text-lg sm:text-xl font-black text-[#111114] dark:text-white">
                     {isAr ? 'رعاية الرضيع والحمل والتثبيت' : 'Baby Care & App Setup'}
                   </h2>
-                  <p className="text-xs text-stone-500 dark:text-stone-400">
+                  <p className="text-xs text-neutral-500 dark:text-neutral-400">
                     {isAr
                       ? 'متابعة الرضاعة والتطعيمات الإلزامية أو دليل تثبيت التطبيق على الهاتف'
                       : 'Track feeding & mandatory vaccines or view phone installation guides'}
@@ -600,17 +600,17 @@ function AppContent() {
                 <div
                   role="tablist"
                   aria-label={isAr ? 'أقسام الرضيع' : 'Baby Sections'}
-                  className="inline-flex p-1 rounded-2xl bg-[#F3EFE8] dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] gap-1"
+                  className="inline-flex p-1 rounded-2xl bg-neutral-200/80 dark:bg-[#18181B] border border-neutral-200 dark:border-white/10 gap-1"
                 >
                   <button
                     type="button"
                     role="tab"
                     aria-selected={babySubTab === 'tracker'}
                     onClick={() => setBabySubTab('tracker')}
-                    className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                    className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                       babySubTab === 'tracker'
-                        ? 'bg-[#1D4ED8] text-white shadow-xs'
-                        : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
+                        ? 'bg-[#FF7900] text-white shadow-xs'
+                        : 'text-neutral-600 dark:text-neutral-300 hover:text-[#111114] dark:hover:text-white'
                     }`}
                   >
                     <Baby className="w-3.5 h-3.5 shrink-0" />
@@ -621,14 +621,14 @@ function AppContent() {
                     role="tab"
                     aria-selected={babySubTab === 'install'}
                     onClick={() => setBabySubTab('install')}
-                    className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                    className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                       babySubTab === 'install'
-                        ? 'bg-[#0F766E] text-white shadow-xs'
-                        : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
+                        ? 'bg-[#111114] dark:bg-[#FF7900] text-white shadow-xs'
+                        : 'text-neutral-600 dark:text-neutral-300 hover:text-[#111114] dark:hover:text-white'
                     }`}
                   >
                     <Download className="w-3.5 h-3.5 shrink-0" />
-                    <span>{isAr ? 'التثبيت و Google Play' : 'Install & Store'}</span>
+                    <span>{isAr ? 'تثبيت التطبيق' : 'Install App'}</span>
                   </button>
                 </div>
               </div>
@@ -644,7 +644,7 @@ function AppContent() {
                 />
               ) : (
                 <>
-                  <GooglePlayReadiness appUrl={appUrl} language={language} />
+                  {isAdmin && <GooglePlayReadiness appUrl={appUrl} language={language} />}
                   <InstallGuideSection />
                   <Footer
                     onOpenInstallModal={() => setIsInstallModalOpen(true)}

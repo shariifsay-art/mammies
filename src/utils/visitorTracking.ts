@@ -19,8 +19,11 @@ declare global {
     _fbq?: any;
     ttq?: any;
     TiktokAnalyticsObject?: string;
+    dataLayer?: any[];
+    gtag?: (...args: any[]) => void;
     __mammiesMetaPixelInit?: string;
     __mammiesTiktokPixelInit?: string;
+    __mammiesGoogleTagInit?: string;
   }
 }
 
@@ -97,6 +100,87 @@ export function detectReferrerLabel(): string {
   return 'زيارة مباشرة (Direct)';
 }
 
+export function parseVisitorLeadContact(
+  rawInput: string
+): { contact: string; contactType: 'whatsapp' | 'email' } | null {
+  const trimmed = String(rawInput || '').trim();
+  if (!trimmed) return null;
+
+  if (trimmed.includes('@')) {
+    const lower = trimmed.toLowerCase();
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(lower) && lower.length <= 120) {
+      return { contact: lower, contactType: 'email' };
+    }
+    return null;
+  }
+
+  let digits = trimmed.replace(/[^\d]/g, '');
+  if (!digits) return null;
+
+  // Normalize Egyptian 01XXXXXXXXX -> 201XXXXXXXXX for one-click WhatsApp links
+  if (digits.startsWith('01') && digits.length === 11) {
+    digits = `2${digits}`;
+  } else if (digits.startsWith('00') && digits.length > 10) {
+    digits = digits.slice(2);
+  }
+
+  if (digits.length >= 8 && digits.length <= 18) {
+    return { contact: digits, contactType: 'whatsapp' };
+  }
+  return null;
+}
+
+export async function submitVisitorLead(options: {
+  contactInput: string;
+  name?: string;
+  source?: string;
+}): Promise<{ ok: boolean; errorAr?: string; contactType?: 'whatsapp' | 'email' }> {
+  const parsed = parseVisitorLeadContact(options.contactInput);
+  if (!parsed) {
+    return {
+      ok: false,
+      errorAr: 'يرجى إدخال رقم واتساب صحيح (مثال: 01012345678) أو بريد إلكتروني صحيح.',
+    };
+  }
+
+  const cleanName = String(options.name || '').trim().slice(0, 80);
+  const cleanSource = String(options.source || 'home_gift_banner').trim().slice(0, 60) || 'home_gift_banner';
+  const country = String(detectCountryLabel()).slice(0, 80);
+  const deviceType = detectDeviceCategory();
+
+  const payload: Record<string, any> = {
+    contact: parsed.contact,
+    contactType: parsed.contactType,
+    source: cleanSource,
+    country,
+    deviceType,
+    createdAt: serverTimestamp(),
+  };
+  if (cleanName) {
+    payload.name = cleanName;
+  }
+
+  await addDoc(collection(db, 'visitor_leads'), payload);
+
+  if (typeof window !== 'undefined') {
+    try {
+      if (window.fbq && window.__mammiesMetaPixelInit) {
+        window.fbq('track', 'Lead', { content_name: cleanSource });
+      }
+      if (window.ttq && window.__mammiesTiktokPixelInit) {
+        window.ttq.track('SubmitForm', { content_name: cleanSource });
+      }
+      if (window.gtag && window.__mammiesGoogleTagInit) {
+        window.gtag('event', 'generate_lead', { event_category: cleanSource });
+      }
+    } catch {
+      // ignore pixel event errors
+    }
+  }
+
+  return { ok: true, contactType: parsed.contactType };
+}
+
 export async function logVisitorHit(options?: {
   interestSection?: string;
   audienceGender?: AudienceGender;
@@ -141,7 +225,11 @@ export async function logVisitorHit(options?: {
   }
 }
 
-export function initRetargetingPixels(metaPixelId?: string, tiktokPixelId?: string) {
+export function initRetargetingPixels(
+  metaPixelId?: string,
+  tiktokPixelId?: string,
+  googleTagId?: string
+) {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
   const cleanMeta = (metaPixelId || '').trim();
@@ -222,6 +310,29 @@ export function initRetargetingPixels(metaPixelId?: string, tiktokPixelId?: stri
       // ignore ad-blocker errors
     }
   }
+
+  const cleanGoogle = (googleTagId || '').trim().toUpperCase();
+  if (/^(G|AW|GT)-[A-Z0-9]{4,24}$/.test(cleanGoogle) && window.__mammiesGoogleTagInit !== cleanGoogle) {
+    window.__mammiesGoogleTagInit = cleanGoogle;
+    try {
+      if (!window.dataLayer) {
+        window.dataLayer = [];
+      }
+      if (!window.gtag) {
+        window.gtag = function (...args: any[]) {
+          window.dataLayer!.push(args);
+        };
+        window.gtag('js', new Date());
+        const script = document.createElement('script');
+        script.async = true;
+        script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(cleanGoogle)}`;
+        document.head.appendChild(script);
+      }
+      window.gtag('config', cleanGoogle);
+    } catch {
+      // ignore ad-blocker errors
+    }
+  }
 }
 
 export type AppAnalyticsEvent =
@@ -272,6 +383,9 @@ export async function trackAppEvent(
     if (window.ttq && window.__mammiesTiktokPixelInit) {
       window.ttq.track(eventType, { content_name: eventLabel || eventType });
     }
+    if (window.gtag && window.__mammiesGoogleTagInit) {
+      window.gtag('event', eventType, { event_label: eventLabel || eventType });
+    }
   } catch {
     // Never interrupt UX if analytics write fails
   }
@@ -285,6 +399,9 @@ export function trackSectionInterest(section: string) {
     }
     if (window.ttq && window.__mammiesTiktokPixelInit) {
       window.ttq.track('ViewContent', { content_name: section });
+    }
+    if (window.gtag && window.__mammiesGoogleTagInit) {
+      window.gtag('event', 'screen_view', { screen_name: section });
     }
   } catch {
     // ignore

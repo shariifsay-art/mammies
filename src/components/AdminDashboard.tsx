@@ -42,7 +42,7 @@ import {
 } from 'lucide-react';
 import { AIChatModal } from './AIChatModal';
 import { OrderHistory } from './OrderHistory';
-import { VisitorAnalyticsPanel, VisitorEntry } from './VisitorAnalyticsPanel';
+import { VisitorAnalyticsPanel, VisitorEntry, VisitorLeadEntry } from './VisitorAnalyticsPanel';
 import { MarketingKitStudio } from './MarketingKitStudio';
 import { ProjectDevAssistant } from './ProjectDevAssistant';
 import {
@@ -143,6 +143,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
   const [activeSosCount, setActiveSosCount] = useState(0);
   const [cmsProblems, setCmsProblems] = useState<CMSProblemDoc[]>([]);
   const [visitorsList, setVisitorsList] = useState<VisitorEntry[]>([]);
+  const [visitorLeadsList, setVisitorLeadsList] = useState<VisitorLeadEntry[]>([]);
   const [subscriptionRequests, setSubscriptionRequests] = useState<Array<{
     id: string;
     uid: string;
@@ -506,12 +507,34 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
       () => {}
     );
 
+    const unsubVisitorLeads = onSnapshot(
+      query(collection(db, 'visitor_leads'), orderBy('createdAt', 'desc')),
+      (snap) => {
+        const list: VisitorLeadEntry[] = snap.docs.map((d) => {
+          const data = d.data();
+          return {
+            id: d.id,
+            contact: String(data.contact || ''),
+            contactType: data.contactType === 'email' ? 'email' : 'whatsapp',
+            name: data.name ? String(data.name) : undefined,
+            source: String(data.source || 'home_capture'),
+            country: String(data.country || 'مصر 🇪🇬'),
+            deviceType: data.deviceType ? String(data.deviceType) : undefined,
+            createdAt: data.createdAt,
+          };
+        });
+        setVisitorLeadsList(list);
+      },
+      () => {}
+    );
+
     return () => {
       unsubUsers();
       unsubChildren();
       unsubProblems();
       unsubSubRequests();
       unsubVisitors();
+      unsubVisitorLeads();
     };
   }, [isAdmin, user]);
 
@@ -727,6 +750,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
     activeServicesOrder?: string[];
     metaPixelId?: string;
     tiktokPixelId?: string;
+    googleTagId?: string;
   }) => {
     if (!user || !isAdmin) {
       notify('لحفظ الإعدادات في السحابة، سجّل الدخول أولاً بحساب Google المالك (شاهد رابط النشر ونطاقات تسجيل الدخول بالأعلى).', 'error');
@@ -757,6 +781,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
         activeServicesOrder: partial.activeServicesOrder ?? servicesOrder,
         metaPixelId: (partial.metaPixelId ?? appConfig.metaPixelId ?? '').slice(0, 40),
         tiktokPixelId: (partial.tiktokPixelId ?? appConfig.tiktokPixelId ?? '').slice(0, 40),
+        googleTagId: (partial.googleTagId ?? appConfig.googleTagId ?? '').slice(0, 40),
         updatedBy: user.uid,
         updatedAt: serverTimestamp(),
       };
@@ -808,7 +833,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
       u.email.toLowerCase().includes(userSearch.toLowerCase())
   );
   const instapayTypoWarning = detectInstapayTypo(instapayHandle);
-  const registeredEmails = extractUniqueRegisteredEmails(usersList, visitorsList);
+  const registeredEmails = extractUniqueRegisteredEmails(
+    usersList,
+    [
+      ...visitorsList,
+      ...visitorLeadsList
+        .filter((l) => l.contactType === 'email')
+        .map((l) => ({ visitorEmail: l.contact })),
+    ]
+  );
   const bulkBcc = buildBulkBccMailto(registeredEmails, appUrl);
   const relaunchSocialPost = buildRelaunchSocialPost(appUrl);
 
@@ -1123,7 +1156,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
                 <div className="flex items-center justify-between gap-2">
                   <div className="text-xs font-black text-stone-900 dark:text-stone-100 flex items-center gap-2">
                     <Smartphone className="w-4 h-4 text-teal-700 dark:text-teal-400" />
-                    <span>رابط ملف الأندرويد الموحد المباشر (وضع الأم + وضع الطفل APK)</span>
+                    <span>رابط تطبيق ماميز للأندرويد المباشر (وضع الأم + وضع الطفل APK)</span>
                   </div>
                   <span className="text-[10px] text-stone-500 font-mono">GitHub Releases Direct URL</span>
                 </div>
@@ -1344,14 +1377,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
               onSignInGoogle={signInWithGoogle}
               metaPixelId={appConfig.metaPixelId}
               tiktokPixelId={appConfig.tiktokPixelId}
+              googleTagId={appConfig.googleTagId}
               isSavingPixels={isSaving}
-              onSavePixelIds={(metaId, tiktokId) =>
+              onSavePixelIds={(metaId, tiktokId, googleId) =>
                 saveConfigUpdates({
                   metaPixelId: metaId,
                   tiktokPixelId: tiktokId,
+                  googleTagId: googleId,
                 })
               }
               registeredUsers={usersList}
+              visitorLeads={visitorLeadsList}
             />
           )}
 

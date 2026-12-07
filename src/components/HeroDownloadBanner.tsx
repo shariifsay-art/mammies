@@ -309,7 +309,7 @@ export const HeroDownloadBanner: React.FC<HeroDownloadBannerProps> = ({
                   </div>
                 </div>
                 <span className="font-mono text-xs font-bold text-teal-700 dark:text-teal-400 tabular-nums shrink-0">
-                  PWA v1.0
+                  تطبيق ماميز
                 </span>
               </div>
             </div>

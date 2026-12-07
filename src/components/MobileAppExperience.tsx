@@ -196,7 +196,7 @@ export const MobileAppExperience: React.FC<MobileAppExperienceProps> = ({
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'تطبيق الموبايل الذكي | PWA',
+          title: 'تطبيق ماميز للأم والأسرة',
           text: 'قم بتنزيل وتثبيت هذا التطبيق على هاتفك مجاناً وبدون متجر!',
           url: window.location.href,
         });
@@ -628,9 +628,9 @@ export const MobileAppExperience: React.FC<MobileAppExperienceProps> = ({
               <div className="space-y-3 text-xs">
                 <div className="p-3.5 rounded-2xl bg-slate-800/60 border border-slate-700/60 space-y-2">
                   <div className="font-bold text-white flex items-center justify-between">
-                    <span>حالة تشغيل التطبيق (PWA):</span>
+                    <span>حالة تشغيل التطبيق:</span>
                     <span className="text-emerald-400 font-medium">
-                      {isInstalled ? 'تطبيق مثبت (Standalone)' : 'داخل المتصفح (Browser)'}
+                      {isInstalled ? 'تطبيق مثبت على الهاتف' : 'داخل المتصفح'}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-slate-400">
@@ -650,23 +650,23 @@ export const MobileAppExperience: React.FC<MobileAppExperienceProps> = ({
                 </div>
 
                 <div className="p-3.5 rounded-2xl bg-slate-800/60 border border-slate-700/60 space-y-2">
-                  <div className="font-bold text-white">إمكانيات التطبيق الأصلي المتاحة:</div>
+                  <div className="font-bold text-white">إمكانيات التطبيق المتاحة:</div>
                   <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-300">
                     <div className="p-2 bg-slate-900/60 rounded-lg flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                      Service Worker Caching
+                      العمل بدون إنترنت
                     </div>
                     <div className="p-2 bg-slate-900/60 rounded-lg flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                      Web App Manifest
+                      تثبيت سريع على الشاشة
                     </div>
                     <div className="p-2 bg-slate-900/60 rounded-lg flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                      LocalStorage Persistence
+                      حفظ البيانات بأمان
                     </div>
                     <div className="p-2 bg-slate-900/60 rounded-lg flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                      Web Share API
+                      مشاركة فورية للروابط
                     </div>
                   </div>
                 </div>

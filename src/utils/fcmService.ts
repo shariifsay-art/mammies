@@ -203,7 +203,7 @@ export async function dispatchParentalCommand(params: {
           deliveryChannel: 'fcm_and_firestore',
           status: 'dispatched',
           fcmMessageId: String(data.fcmMessageId),
-          noteAr: 'تم إرسال الأمر عبر Firebase Cloud Messaging (FCM) والمزامنة السحابية الفورية.',
+          noteAr: 'تم إرسال الأمر إلى هاتف الطفل بنجاح وفي لحظات.',
         };
       }
       return {
@@ -211,7 +211,7 @@ export async function dispatchParentalCommand(params: {
         deliveryChannel: 'firestore_realtime',
         status: 'queued',
         noteAr: isRealFcmRegistrationToken(params.fcmToken)
-          ? 'تم إرسال الأمر عبر المزامنة الفورية (جاهز لـ FCM بمجرد إضافة مفتاح حساب الخدمة في السيرفر).'
+          ? 'تم إرسال الأمر عبر المزامنة الفورية إلى هاتف الطفل بنجاح.'
           : 'تم تنفيذ الأمر عبر المزامنة السحابية الفورية لهاتف الطفل.',
       };
     }

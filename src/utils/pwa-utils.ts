@@ -143,7 +143,7 @@ export function getInstallSteps(platform: DevicePlatform): StepInstruction[] {
       step: 3,
       titleAr: 'تشغيل كنافذة مستقلة بدون شريط المتصفح',
       titleEn: 'Standalone App Window',
-      descAr: 'يعمل التطبيق كنافذة حقيقية منفصلة مثل تطبيقات سطح المكتب السريعة.',
+      descAr: 'يعمل التطبيق في نافذة مستقلة وسريعة مثل تطبيقات سطح المكتب.',
       descEn: 'Runs in a dedicated distraction-free window just like a native desktop app.',
       iconName: 'check',
     },

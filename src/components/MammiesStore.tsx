@@ -152,32 +152,32 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
   return (
     <div
       className={`min-h-screen py-8 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto space-y-10 ${
-        isDark ? 'text-stone-100' : 'text-stone-900'
+        isDark ? 'text-neutral-100' : 'text-[#111114]'
       }`}
       dir={isAr ? 'rtl' : 'ltr'}
     >
       {/* Top Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-stone-200 dark:border-[#2E2A27]">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-neutral-200 dark:border-white/10">
         {onBackToApp && (
           <button
             type="button"
             onClick={onBackToApp}
-            className="min-h-[42px] px-4 rounded-xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] hover:border-[#1D4ED8] text-stone-800 dark:text-stone-200 text-xs font-bold transition flex items-center gap-2 cursor-pointer shadow-xs"
+            className="min-h-[42px] px-4 rounded-xl orange-surface-card hover:border-[#FF7900] text-xs font-bold transition flex items-center gap-2 cursor-pointer"
           >
-            <BackIcon className="w-4 h-4 text-[#1D4ED8]" />
+            <BackIcon className="w-4 h-4 text-[#FF7900]" />
             <span>{isAr ? 'العودة للرئيسية' : 'Back to Home'}</span>
           </button>
         )}
 
         <div className="flex items-center gap-2">
-          <div className="p-1 rounded-2xl bg-[#F3EFE8] dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] inline-flex items-center gap-1 text-xs font-bold">
+          <div className="p-1 rounded-2xl bg-neutral-200/80 dark:bg-[#18181B] border border-neutral-200 dark:border-white/10 inline-flex items-center gap-1 text-xs font-bold">
             <button
               type="button"
               onClick={() => setActiveView('plans')}
               className={`min-h-[36px] px-3.5 rounded-xl transition cursor-pointer flex items-center gap-1.5 ${
                 activeView === 'plans'
-                  ? 'bg-[#1D4ED8] text-white shadow-xs'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
+                  ? 'bg-[#FF7900] text-white shadow-xs'
+                  : 'text-neutral-600 dark:text-neutral-400 hover:text-[#111114] dark:hover:text-white'
               }`}
             >
               <Crown className="w-3.5 h-3.5" />
@@ -189,8 +189,8 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
               onClick={() => setActiveView('orders')}
               className={`min-h-[36px] px-3.5 rounded-xl transition cursor-pointer flex items-center gap-1.5 ${
                 activeView === 'orders'
-                  ? 'bg-[#0F766E] text-white shadow-xs'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
+                  ? 'bg-[#111114] dark:bg-[#FF7900] text-white shadow-xs'
+                  : 'text-neutral-600 dark:text-neutral-400 hover:text-[#111114] dark:hover:text-white'
               }`}
             >
               <Clock className="w-3.5 h-3.5" />
@@ -210,25 +210,24 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
         <>
 
       {/* Hero Welcome Banner */}
-      <div className="text-center space-y-3 max-w-2xl mx-auto">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-black">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>{isAr ? 'حماية طفلكِ وراحة بالكِ تبدأ هنا' : 'Peace of Mind for Mothers'}</span>
-        </span>
-        <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-stone-900 dark:text-stone-50 [text-wrap:balance]">
+      <div className="text-center space-y-2.5 max-w-2xl mx-auto">
+        <div className="text-xs font-black text-[#FF7900] tracking-wide">
+          {isAr ? 'حماية طفلكِ وراحة بالكِ تبدأ هنا' : 'Peace of Mind for Mothers'}
+        </div>
+        <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-[#111114] dark:text-white [text-wrap:balance]">
           {isAr
             ? 'باقات ماميز لحماية الأبناء والاستشارات الذكية'
             : 'Mammies Child Safety & Smart AI Plans'}
         </h1>
-        <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
+        <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
           {isAr
             ? 'اختاري الباقة المناسبة لعائلتكِ، وافتحي رادار الموقع المباشر لهواتف أطفالكِ، وتحديد وقت الألعاب، مع استشارات د. مريم وأ. سلمى على مدار الساعة.'
             : 'Unlock live GPS tracking for your kids, screen time control, and 24/7 pediatric and family consultation.'}
         </p>
 
         {isAlreadyPro && (
-          <div className="p-3.5 rounded-2xl bg-teal-50 dark:bg-teal-950/40 border border-teal-300 dark:border-teal-800 text-teal-800 dark:text-teal-200 text-xs font-bold flex items-center justify-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-teal-600" />
+          <div className="p-3.5 rounded-2xl bg-[#111114] border border-[#FF7900]/45 text-white text-xs font-bold flex items-center justify-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-[#FF7900]" />
             <span>
               {isAr
                 ? 'حسابكِ الحالي مفعل بالفعل على باقة Pro! تستمتعين الآن بجميع المزايا.'
@@ -238,7 +237,7 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
         )}
       </div>
 
-      {/* Plans Pricing Grid — Luxury Dark Orange Boxes */}
+      {/* Plans Pricing Grid — My Orange Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
         {/* Plan 1: Free Trial Tier (24 Hours - 2 Devices) */}
         <div className="p-6 rounded-3xl orange-luxury-card flex flex-col justify-between space-y-6">
@@ -284,9 +283,9 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
           <button
             type="button"
             onClick={() => onBackToApp?.()}
-            className="w-full min-h-[46px] px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm transition flex items-center justify-center gap-1.5 cursor-pointer shadow-md"
+            className="w-full min-h-[46px] px-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white font-black text-xs sm:text-sm transition flex items-center justify-center gap-1.5 cursor-pointer"
           >
-            <Sparkles className="w-4 h-4" />
+            <Sparkles className="w-4 h-4 text-[#FF7900]" />
             <span>{isAr ? 'ابدئي التجربة المجانية 24 ساعة الآن' : 'Start 24h Free Trial Now'}</span>
           </button>
         </div>
@@ -297,7 +296,7 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
             selectedPlan === 'pro_1' ? 'ring-2 ring-[#FF7900] scale-[1.01]' : ''
           }`}
         >
-          <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#FF7900] text-white text-[11px] font-black tracking-wide shadow-sm flex items-center gap-1 whitespace-nowrap">
+          <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-lg bg-[#FF7900] text-white text-[11px] font-black tracking-wide shadow-sm flex items-center gap-1 whitespace-nowrap">
             <Star className="w-3 h-3 fill-white" strokeWidth={2.25} />
             <span>{isAr ? 'هاتف واحد' : '1 Phone'}</span>
           </div>
@@ -309,9 +308,9 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
               </span>
               <h3 className="text-xl font-black text-white flex items-center gap-2">
                 <span>{isAr ? 'باقة هاتف طفل' : 'Pro Single'}</span>
-                <Crown className="w-4 h-4 text-amber-400" strokeWidth={2.25} />
+                <Crown className="w-4 h-4 text-[#FF7900]" strokeWidth={2.25} />
               </h3>
-              <p className="text-xs sm:text-sm text-orange-100/90 leading-relaxed">
+              <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
                 {isAr
                   ? 'حماية وتتبع هاتف طفل واحد شهرياً مع تحكم كامل وقفل الشاشة.'
                   : 'Protect 1 child device monthly.'}
@@ -320,14 +319,14 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
 
             <div className="space-y-0.5">
               <div className="text-3xl font-black font-mono text-white">
-                {price1Device} <span className="text-xs font-sans text-orange-200">ج.م / شهرياً</span>
+                {price1Device} <span className="text-xs font-sans text-neutral-300">ج.م / شهرياً</span>
               </div>
-              <div className="text-xs text-orange-200/80">
+              <div className="text-xs text-neutral-400">
                 {isAr ? 'هاتف طفل واحد' : '1 child device'}
               </div>
             </div>
 
-            <ul className="space-y-2.5 text-xs sm:text-sm text-orange-50 pt-3 border-t border-[#FF7900]/25">
+            <ul className="space-y-2.5 text-xs sm:text-sm text-neutral-100 pt-3 border-t border-white/10">
               <li className="flex items-center gap-2 font-bold text-white">
                 <Check className="w-4 h-4 text-[#FF7900] shrink-0" strokeWidth={2.25} />
                 <span>ربط هاتف طفل واحد (1 جهاز)</span>
@@ -367,7 +366,7 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
             selectedPlan === 'pro_2' ? 'ring-2 ring-[#FF7900] scale-[1.01]' : ''
           }`}
         >
-          <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-black tracking-wide shadow-sm flex items-center gap-1 whitespace-nowrap">
+          <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-lg bg-[#111114] border border-[#FF7900] text-[#FF7900] text-[11px] font-black tracking-wide shadow-sm flex items-center gap-1 whitespace-nowrap">
             <Sparkles className="w-3 h-3" strokeWidth={2.25} />
             <span>{isAr ? 'هاتفين (150 ج.م)' : '2 Phones'}</span>
           </div>
@@ -379,9 +378,9 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
               </span>
               <h3 className="text-xl font-black text-white flex items-center gap-2">
                 <span>{isAr ? 'باقة هاتفين' : 'Pro Family'}</span>
-                <Crown className="w-4 h-4 text-amber-400" strokeWidth={2.25} />
+                <Crown className="w-4 h-4 text-[#FF7900]" strokeWidth={2.25} />
               </h3>
-              <p className="text-xs sm:text-sm text-orange-100/90 leading-relaxed">
+              <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
                 {isAr
                   ? 'ربط وحماية هاتفين للأبناء في نفس الوقت بسعر اقتصادي.'
                   : 'Protect 2 child devices simultaneously.'}
@@ -390,14 +389,14 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
 
             <div className="space-y-0.5">
               <div className="text-3xl font-black font-mono text-white">
-                {price2Devices} <span className="text-xs font-sans text-orange-200">ج.م / شهرياً</span>
+                {price2Devices} <span className="text-xs font-sans text-neutral-300">ج.م / شهرياً</span>
               </div>
-              <div className="text-xs text-emerald-300 font-bold">
+              <div className="text-xs text-[#FF7900] font-bold">
                 {isAr ? 'هاتفين للأبناء في نفس الوقت' : '2 devices included'}
               </div>
             </div>
 
-            <ul className="space-y-2.5 text-xs sm:text-sm text-orange-50 pt-3 border-t border-[#FF7900]/25">
+            <ul className="space-y-2.5 text-xs sm:text-sm text-neutral-100 pt-3 border-t border-white/10">
               <li className="flex items-center gap-2 font-bold text-white">
                 <Check className="w-4 h-4 text-[#FF7900] shrink-0" strokeWidth={2.25} />
                 <span>ربط حتى هاتفين (2 أجهزة)</span>
@@ -437,8 +436,8 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
             selectedPlan === 'pro_3' ? 'ring-2 ring-[#FF7900] scale-[1.01]' : ''
           }`}
         >
-          <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-amber-500 text-stone-950 text-[11px] font-black tracking-wide shadow-sm flex items-center gap-1 whitespace-nowrap">
-            <Sparkles className="w-3 h-3" strokeWidth={2.25} />
+          <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-lg bg-[#111114] border border-[#FF7900] text-white text-[11px] font-black tracking-wide shadow-sm flex items-center gap-1 whitespace-nowrap">
+            <Sparkles className="w-3 h-3 text-[#FF7900]" strokeWidth={2.25} />
             <span>{isAr ? '3 هواتف (200 ج.م)' : '3 Phones'}</span>
           </div>
 
@@ -503,13 +502,13 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
       </div>
 
       {/* Pre-Payment WhatsApp Reassurance & Free Trial Guarantee */}
-      <div className="p-5 rounded-3xl bg-emerald-50/90 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-5 rounded-3xl orange-surface-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="text-sm font-black text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" />
+          <div className="text-sm font-black text-[#111114] dark:text-white flex items-center gap-2">
+            <ShieldCheck className="w-5 h-5 text-[#FF7900] shrink-0" />
             <span>جرّبي مجاناً أولاً أو اسألينا قبل الدفع مباشرة</span>
           </div>
-          <p className="text-xs text-emerald-800 dark:text-emerald-300 leading-relaxed">
+          <p className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed">
             لديكِ 24 ساعة مجانية كاملة لتجربة ربط هاتف طفلكِ والتأكد من عمل الرادار. ولو عندك أي سؤال قبل الدفع، اضغطي على زر الواتساب المباشر.
           </p>
         </div>
@@ -519,9 +518,9 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
           )}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="min-h-[44px] px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center justify-center gap-2 transition shrink-0 shadow-sm"
+          className="min-h-[44px] px-5 rounded-xl bg-[#111114] dark:bg-white/10 hover:bg-[#FF7900] text-white font-black text-xs flex items-center justify-center gap-2 transition shrink-0"
         >
-          <MessageCircle className="w-4 h-4" />
+          <MessageCircle className="w-4 h-4 text-[#FF7900]" />
           <span>تواصل عبر واتساب</span>
         </a>
       </div>
@@ -529,22 +528,22 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
       {/* Payment & Transfer Box (Manual Transfer + Fawry Gateway) */}
       <div
         id="payment-transfer-box"
-        className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] shadow-lg space-y-6"
+        className="p-6 sm:p-8 rounded-3xl orange-surface-card space-y-6"
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-stone-200 dark:border-[#2E2A27]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-neutral-200 dark:border-white/10">
           <div>
-            <div className="flex items-center gap-2 text-base font-black text-stone-900 dark:text-stone-50">
-              <Wallet className="w-5 h-5 text-emerald-600" />
+            <div className="flex items-center gap-2 text-base font-black text-[#111114] dark:text-white">
+              <Wallet className="w-5 h-5 text-[#FF7900]" />
               <span>طرق الدفع وسداد قيمة الاشتراك (مصر)</span>
             </div>
-            <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
-              الباقة المختارة: <strong className="text-[#1D4ED8] dark:text-[#60A5FA]">{currentPlanName}</strong> بمبلغ{' '}
-              <strong className="text-emerald-600 dark:text-emerald-400 font-mono text-sm">{currentPrice} ج.م</strong>
+            <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
+              الباقة المختارة: <strong className="text-[#FF7900]">{currentPlanName}</strong> بمبلغ{' '}
+              <strong className="text-[#111114] dark:text-white font-mono text-sm">{currentPrice} ج.م</strong>
             </p>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 text-xs font-bold flex items-center gap-1.5">
+            <span className="px-3 py-1.5 rounded-xl bg-[#FF7900]/10 text-[#FF7900] border border-[#FF7900]/30 text-xs font-bold flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>تفعيل فوري بعد التحويل</span>
             </span>
@@ -554,90 +553,90 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
         {/* 3 Clear Payment Methods Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Option 1: Vodafone Cash & Wallets */}
-          <div className="p-4 rounded-2xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] space-y-3">
+          <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-black text-stone-900 dark:text-stone-100 flex items-center gap-1.5">
-                <Smartphone className="w-4 h-4 text-rose-600" />
+              <span className="text-xs font-black text-[#111114] dark:text-white flex items-center gap-1.5">
+                <Smartphone className="w-4 h-4 text-[#FF7900]" />
                 <span>فودافون كاش والمحافظ</span>
               </span>
-              <span className="text-[10px] text-stone-500">كاش / أورنج / اتصالات / وي</span>
+              <span className="text-[10px] text-neutral-500">كاش / أورنج / اتصالات / وي</span>
             </div>
 
-            <div className="p-3 rounded-xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] flex items-center justify-between gap-2">
-              <span className="font-mono font-black text-sm text-[#1D4ED8] dark:text-[#60A5FA]">
+            <div className="p-3 rounded-xl bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-white/10 flex items-center justify-between gap-2">
+              <span className="font-mono font-black text-sm text-[#FF7900]">
                 {vodafoneNumber}
               </span>
               <button
                 type="button"
                 onClick={() => copyToClipboard(vodafoneNumber, 'vodafone')}
-                className="p-1.5 rounded-lg border border-stone-200 dark:border-[#2E2A27] text-stone-600 dark:text-stone-300 hover:text-[#1D4ED8] cursor-pointer transition text-[11px] flex items-center gap-1"
+                className="p-1.5 rounded-lg border border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-neutral-300 hover:text-[#FF7900] cursor-pointer transition text-[11px] flex items-center gap-1"
                 title="نسخ الرقم"
               >
-                {copiedField === 'vodafone' ? <Check className="w-3.5 h-3.5 text-teal-600" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedField === 'vodafone' ? <Check className="w-3.5 h-3.5 text-[#FF7900]" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedField === 'vodafone' ? 'تم النسخ' : 'نسخ'}</span>
               </button>
             </div>
             <a
               href={`tel:*9*7*${vodafoneNumber.replace(/[^0-9]/g, '')}*${currentPrice}%23`}
-              className="w-full min-h-[38px] px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs flex items-center justify-center gap-1.5 transition shadow-xs"
+              className="w-full min-h-[38px] px-3 rounded-xl orange-luxury-accent hover:opacity-95 text-white font-black text-xs flex items-center justify-center gap-1.5 transition"
             >
               <Smartphone className="w-3.5 h-3.5" />
-              <span>دفع فوري فودافون كاش ({currentPrice} ج.م)</span>
+              <span>دفع فوري عبر المحفظة ({currentPrice} ج.م)</span>
             </a>
-            <p className="text-[11px] text-stone-500 dark:text-stone-400 leading-relaxed">
+            <p className="text-[11px] text-neutral-500 dark:text-neutral-400 leading-relaxed">
               اضغطي زر الدفع الفوري أو حوّلي مبلغ ({currentPrice} ج.م) لرقم المحفظة أعلاه.
             </p>
           </div>
 
           {/* Option 2: InstaPay */}
-          <div className="p-4 rounded-2xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] space-y-3">
+          <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-black text-stone-900 dark:text-stone-100 flex items-center gap-1.5">
-                <Zap className="w-4 h-4 text-[#0F766E]" />
+              <span className="text-xs font-black text-[#111114] dark:text-white flex items-center gap-1.5">
+                <Zap className="w-4 h-4 text-[#FF7900]" />
                 <span>إنستاباي (InstaPay)</span>
               </span>
-              <span className="text-[10px] text-stone-500">تحويل بنكي لحظي</span>
+              <span className="text-[10px] text-neutral-500">تحويل بنكي لحظي</span>
             </div>
 
-            <div className="p-3 rounded-xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] flex items-center justify-between gap-2">
-              <span className="font-mono font-black text-xs text-[#0F766E] dark:text-teal-400 truncate">
+            <div className="p-3 rounded-xl bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-white/10 flex items-center justify-between gap-2">
+              <span className="font-mono font-black text-xs text-[#FF7900] truncate">
                 {instapayAddress}
               </span>
               <button
                 type="button"
                 onClick={() => copyToClipboard(instapayAddress, 'instapay')}
-                className="p-1.5 rounded-lg border border-stone-200 dark:border-[#2E2A27] text-stone-600 dark:text-stone-300 hover:text-[#0F766E] cursor-pointer transition text-[11px] flex items-center gap-1 shrink-0"
+                className="p-1.5 rounded-lg border border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-neutral-300 hover:text-[#FF7900] cursor-pointer transition text-[11px] flex items-center gap-1 shrink-0"
                 title="نسخ عنوان إنستاباي"
               >
-                {copiedField === 'instapay' ? <Check className="w-3.5 h-3.5 text-teal-600" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedField === 'instapay' ? <Check className="w-3.5 h-3.5 text-[#FF7900]" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedField === 'instapay' ? 'تم النسخ' : 'نسخ'}</span>
               </button>
             </div>
-            <p className="text-[11px] text-stone-500 dark:text-stone-400 leading-relaxed">
+            <p className="text-[11px] text-neutral-500 dark:text-neutral-400 leading-relaxed">
               افتحي تطبيق إنستاباي وأرسلي المبلغ لعنوان الدفع اللحظي (IPA) أو رقم الحساب.
             </p>
           </div>
 
           {/* Option 3: Fawry & Visa / Master Cards */}
-          <div className="p-4 rounded-2xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] space-y-3">
+          <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-black text-stone-900 dark:text-stone-100 flex items-center gap-1.5">
-                <CreditCard className="w-4 h-4 text-amber-600" />
+              <span className="text-xs font-black text-[#111114] dark:text-white flex items-center gap-1.5">
+                <CreditCard className="w-4 h-4 text-[#FF7900]" />
                 <span>فوري وكروت الفيزا</span>
               </span>
-              <span className="text-[10px] text-stone-500">Fawry Pay</span>
+              <span className="text-[10px] text-neutral-500">Fawry Pay</span>
             </div>
 
-            <div className="p-3 rounded-xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] flex items-center justify-between gap-2">
-              <span className="font-mono font-black text-xs text-amber-700 dark:text-amber-400">
+            <div className="p-3 rounded-xl bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-white/10 flex items-center justify-between gap-2">
+              <span className="font-mono font-black text-xs text-[#111114] dark:text-white">
                 كود فوري: {fawryCode}
               </span>
               <button
                 type="button"
                 onClick={() => copyToClipboard(fawryCode, 'fawry')}
-                className="p-1.5 rounded-lg border border-stone-200 dark:border-[#2E2A27] text-stone-600 dark:text-stone-300 hover:text-amber-600 cursor-pointer transition text-[11px] flex items-center gap-1 shrink-0"
+                className="p-1.5 rounded-lg border border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-neutral-300 hover:text-[#FF7900] cursor-pointer transition text-[11px] flex items-center gap-1 shrink-0"
               >
-                {copiedField === 'fawry' ? <Check className="w-3.5 h-3.5 text-teal-600" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedField === 'fawry' ? <Check className="w-3.5 h-3.5 text-[#FF7900]" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedField === 'fawry' ? 'تم' : 'نسخ'}</span>
               </button>
             </div>
@@ -647,13 +646,13 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
                 href={appConfig.customStoreUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full min-h-[36px] px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-900 font-black text-xs flex items-center justify-center gap-1.5 transition shadow-xs"
+                className="w-full min-h-[36px] px-3 rounded-xl bg-[#111114] hover:bg-[#FF7900] text-white font-black text-xs flex items-center justify-center gap-1.5 transition"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>الدفع المباشر بالفيزا / فوري</span>
               </a>
             ) : (
-              <p className="text-[11px] text-stone-500 dark:text-stone-400 leading-relaxed">
+              <p className="text-[11px] text-neutral-500 dark:text-neutral-400 leading-relaxed">
                 ادفعي من أي ماكينة فوري بكود الخدمة، أو حولي بالمحفظة بالأعلى لتفعيل أسرع.
               </p>
             )}
@@ -663,26 +662,26 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
         {/* Manual Confirmation Form (Send Receipt & Activate) */}
         <form
           onSubmit={handleManualNotificationSubmit}
-          className="p-5 rounded-2xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] space-y-4"
+          className="p-5 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-4"
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h4 className="text-xs font-black text-stone-900 dark:text-stone-100 flex items-center gap-1.5">
-                <CreditCard className="w-4 h-4 text-[#1D4ED8]" />
+              <h4 className="text-xs font-black text-[#111114] dark:text-white flex items-center gap-1.5">
+                <CreditCard className="w-4 h-4 text-[#FF7900]" />
                 <span>تأكيد عملية الدفع وتفعيل الباقة</span>
               </h4>
-              <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">
-                بعد السداد بإحدى طرق الدفع أعلاه، سجّلي بيانات التحويل بالزر الأزرق أو أرسلي صورة الإيصال بزر الواتساب الأخضر المنفصل.
+              <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
+                بعد السداد بإحدى طرق الدفع أعلاه، سجّلي بيانات التحويل بالأسفل أو أرسلي صورة الإيصال عبر واتساب مباشرة.
               </p>
             </div>
-            <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400">
+            <span className="text-xs font-mono font-bold text-[#FF7900]">
               المبلغ: {currentPrice} ج.م
             </span>
           </div>
 
           {!user && (
-            <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/50 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-bold text-blue-900 dark:text-blue-200">
+            <div className="p-3 rounded-xl bg-white dark:bg-[#18181B] border border-[#FF7900]/35 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-bold text-[#111114] dark:text-neutral-200">
                 {isAr
                   ? 'لربط الباقة تلقائياً بحسابكِ ومتابعة طلبكِ: سجّلي الدخول بحساب Google قبل أو بعد الإرسال.'
                   : 'Sign in with Google to link your subscription automatically.'}
@@ -691,7 +690,7 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
                 type="button"
                 onClick={() => signInWithGoogle()}
                 disabled={authLoading}
-                className="min-h-[34px] px-3.5 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-black text-xs cursor-pointer transition disabled:opacity-60"
+                className="min-h-[34px] px-3.5 rounded-lg bg-[#111114] hover:bg-[#FF7900] text-white font-black text-xs cursor-pointer transition disabled:opacity-60"
               >
                 {authLoading ? (isAr ? 'جارٍ الدخول...' : 'Wait...') : isAr ? 'دخول سريع بـ Google' : 'Sign in with Google'}
               </button>
@@ -700,7 +699,7 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
-              <label className="block text-[11px] font-bold text-stone-600 dark:text-stone-300 mb-1">
+              <label className="block text-[11px] font-bold text-neutral-600 dark:text-neutral-300 mb-1">
                 اسم المشتركة:
               </label>
               <input
@@ -708,13 +707,13 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
                 value={senderName}
                 onChange={(e) => setSenderName(e.target.value)}
                 placeholder="اسمكِ الكريم"
-                className="w-full min-h-[38px] px-3 rounded-xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] text-xs"
+                className="w-full min-h-[38px] px-3 rounded-xl bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-white/10 text-xs"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-stone-600 dark:text-stone-300 mb-1">
+              <label className="block text-[11px] font-bold text-neutral-600 dark:text-neutral-300 mb-1">
                 البريد الإلكتروني المسجل في التطبيق *:
               </label>
               <input
@@ -722,13 +721,13 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
                 value={senderEmail}
                 onChange={(e) => setSenderEmail(e.target.value)}
                 placeholder="your-email@gmail.com"
-                className="w-full min-h-[38px] px-3 rounded-xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] text-xs font-mono"
+                className="w-full min-h-[38px] px-3 rounded-xl bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-white/10 text-xs font-mono"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-stone-600 dark:text-stone-300 mb-1">
+              <label className="block text-[11px] font-bold text-neutral-600 dark:text-neutral-300 mb-1">
                 رقم الهاتف / المحفظة المُحوّل منها:
               </label>
               <input
@@ -736,12 +735,12 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
                 value={senderPhone}
                 onChange={(e) => setSenderPhone(e.target.value)}
                 placeholder="010xxxxxxx"
-                className="w-full min-h-[38px] px-3 rounded-xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] text-xs font-mono"
+                className="w-full min-h-[38px] px-3 rounded-xl bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-white/10 text-xs font-mono"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-stone-600 dark:text-stone-300 mb-1">
+              <label className="block text-[11px] font-bold text-neutral-600 dark:text-neutral-300 mb-1">
                 رقم العملية في الإيصال (اختياري):
               </label>
               <input
@@ -749,7 +748,7 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
                 value={transferRefNumber}
                 onChange={(e) => setTransferRefNumber(e.target.value)}
                 placeholder="رقم العملية / المرجع"
-                className="w-full min-h-[38px] px-3 rounded-xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] text-xs font-mono"
+                className="w-full min-h-[38px] px-3 rounded-xl bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-white/10 text-xs font-mono"
               />
             </div>
           </div>
@@ -762,10 +761,10 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
           )}
 
           {submitSuccess && (
-            <div className="p-3 rounded-xl bg-teal-50 dark:bg-teal-950/30 border border-teal-200 text-teal-800 dark:text-teal-200 text-xs font-bold flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0" />
+            <div className="p-3 rounded-xl bg-[#FF7900]/10 border border-[#FF7900]/40 text-[#111114] dark:text-white text-xs font-bold flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-[#FF7900] shrink-0" />
               <span>
-                تم تسجيل طلب الدفع بنجاح في حسابكِ! يمكنكِ الآن الضغط على زر الواتساب الأخضر لإرسال صورة الإيصال للتفعيل الفوري.
+                تم تسجيل طلب الدفع بنجاح في حسابكِ! يمكنكِ الآن الضغط على زر الواتساب لإرسال صورة الإيصال للتفعيل الفوري.
               </span>
             </div>
           )}
@@ -774,7 +773,7 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="min-h-[44px] px-5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-black text-xs transition flex items-center gap-2 cursor-pointer shadow-md disabled:opacity-60"
+              className="min-h-[44px] px-5 rounded-xl orange-luxury-accent hover:opacity-95 text-white font-black text-xs transition flex items-center gap-2 cursor-pointer disabled:opacity-60"
             >
               <CheckCircle2 className="w-4 h-4" />
               <span>

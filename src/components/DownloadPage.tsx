@@ -85,7 +85,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({
           </button>
 
           <div className="text-xs font-bold text-stone-500 dark:text-stone-400">
-            {isAr ? 'مركز التحميل الرسمي · إصدار 1.0' : 'Official Download Center · v1.0'}
+            {isAr ? 'مركز تحميل تطبيق ماميز' : 'Mammies Download Center'}
           </div>
         </div>
 
@@ -109,8 +109,8 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({
 
           <p className="text-sm sm:text-base text-stone-600 dark:text-stone-300 leading-relaxed">
             {isAr
-              ? 'ثبّتي تطبيق ماميز (Mammies) على هاتف الأم مباشرة من المتصفح (PWA) بنقرة واحدة، مع إرشادات تربوية يومية تعمل بسرعة وخفة.'
-              : 'Install Mammies directly on Mom’s phone from the browser (PWA) in one tap for fast daily parenting care.'}
+              ? 'ثبّتي تطبيق ماميز (Mammies) على هاتفكِ مباشرة بنقرة واحدة، مع إرشادات تربوية يومية تعمل بسرعة وخفة.'
+              : 'Install Mammies directly on your phone in one tap for fast daily parenting care.'}
           </p>
         </div>
 
@@ -128,7 +128,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({
 
               <div>
                 <h2 className="text-xl font-black text-stone-900 dark:text-stone-50">
-                  {isAr ? 'التثبيت الفوري من المتصفح (PWA)' : 'Instant Browser Install (PWA)'}
+                  {isAr ? 'التثبيت الفوري على الشاشة' : 'Instant Screen Install'}
                 </h2>
                 <p className="text-xs sm:text-sm mt-1.5 leading-relaxed text-stone-600 dark:text-stone-400">
                   {isAr
@@ -148,7 +148,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
-                  <span>{isAr ? 'تحديث تلقائي لأحدث نسخة' : 'Always updates automatically'}</span>
+                  <span>{isAr ? 'تحديثات تلقائية ومستمرة' : 'Always updates automatically'}</span>
                 </li>
               </ul>
             </div>
@@ -177,23 +177,23 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({
               <div className="flex items-center justify-between text-xs font-bold">
                 <span className="font-mono text-teal-700 dark:text-teal-400">02</span>
                 <span className="text-stone-500 dark:text-stone-400">
-                  {isAr ? 'توضيح وضع الأم والطفل' : 'Mom vs Child Device Setup'}
+                  {isAr ? 'أمان وحماية الطفل' : 'Family Safety Setup'}
                 </span>
               </div>
 
               <div>
                 <h2 className="text-xl font-black text-stone-900 dark:text-stone-50">
-                  {isAr ? 'هاتف الأم (PWA) وهاتف الطفل (تطبيق أندرويد منفصل)' : 'Mom Phone (PWA) & Child Phone (Android App)'}
+                  {isAr ? 'تطبيق ماميز للأندرويد وحماية الطفل' : 'Mammies Android & Child Safety'}
                 </h2>
                 <p className="text-xs sm:text-sm mt-1.5 leading-relaxed text-stone-600 dark:text-stone-400">
                   {isAr
-                    ? 'هاتف الأم يستخدم هذا الرابط المباشر (PWA) للوصول للاستشارات، خطط التربية، يوميات الرضيع، وإدارة العائلة، بينما يتطلب هاتف الطفل تطبيق أندرويد منفصلاً للتحكم المستمر.'
-                    : 'Mom’s phone uses this web app (PWA), while the child’s phone requires a dedicated Android companion app for background parental controls.'}
+                    ? 'حمّلي تطبيق ماميز على هاتفكِ أو على هاتف طفلكِ لتفعيل متابعة الموقع، وقت الشاشة، وحظر التطبيقات بأمان.'
+                    : 'Download Mammies for Android on your phone or child phone to enable location tracking, screen limits, and app protection.'}
                 </p>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-blue-50/70 dark:bg-blue-950/25 border border-blue-200 dark:border-blue-800/40 text-blue-950 dark:text-blue-200 text-[11px] leading-relaxed">
-                <strong>{isAr ? 'لفتح أفضل تجربة تثبيت:' : 'For best installation:'}</strong>{' '}
+                <strong>{isAr ? 'لأفضل تجربة تثبيت:' : 'For best installation:'}</strong>{' '}
                 {isAr
                   ? 'افتحي الرابط في متصفح Chrome على أندرويد أو Safari على آيفون، ثم اختاري «إضافة إلى الشاشة الرئيسية».'
                   : 'Open the link in Chrome on Android or Safari on iPhone, then tap “Add to Home Screen”.'}
@@ -209,7 +209,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({
                   className="w-full min-h-[52px] py-3.5 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm transition flex items-center justify-center gap-2 shadow-sm"
                 >
                   <Download className="w-4 h-4" />
-                  <span>{isAr ? 'تحميل تطبيق الأندرويد الموحد (وضع الأم + الطفل APK)' : 'Download Unified Android APK (Mom + Child)'}</span>
+                  <span>{isAr ? 'تحميل تطبيق ماميز للأندرويد' : 'Download Mammies for Android'}</span>
                 </a>
               )}
               <button
