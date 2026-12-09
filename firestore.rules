@@ -28,8 +28,15 @@ service cloud.firestore {
       return isSignedIn() && request.auth.token.email_verified == true;
     }
 
+    function isAuthenticatedMember() {
+      return isSignedIn() && (
+        request.auth.token.email_verified == true ||
+        request.auth.token.firebase.sign_in_provider == 'password'
+      );
+    }
+
     function isOwner(userId) {
-      return isVerifiedUser() && request.auth.uid == userId;
+      return isAuthenticatedMember() && request.auth.uid == userId;
     }
 
     function isBootstrappedOwner() {
@@ -77,6 +84,7 @@ service cloud.firestore {
           'plan2DevicesPriceEgp',
           'plan3DevicesPriceEgp',
           'freeTrialHours',
+          'freeLaunchPromoEnabled',
           'proPlanEnabled',
           'maintenanceMode',
           'supportContact',
@@ -107,6 +115,7 @@ service cloud.firestore {
         && (!('plan2DevicesPriceEgp' in data) || (data.plan2DevicesPriceEgp is number && data.plan2DevicesPriceEgp >= 0 && data.plan2DevicesPriceEgp <= 10000))
         && (!('plan3DevicesPriceEgp' in data) || (data.plan3DevicesPriceEgp is number && data.plan3DevicesPriceEgp >= 0 && data.plan3DevicesPriceEgp <= 10000))
         && (!('freeTrialHours' in data) || (data.freeTrialHours is int && data.freeTrialHours >= 1 && data.freeTrialHours <= 168))
+        && (!('freeLaunchPromoEnabled' in data) || data.freeLaunchPromoEnabled is bool)
         && data.proPlanEnabled is bool
         && data.maintenanceMode is bool
         && (!('supportContact' in data) || (data.supportContact is string && data.supportContact.size() <= 160))
@@ -346,9 +355,9 @@ service cloud.firestore {
         && (!('audienceGender' in data) || data.audienceGender in ['female', 'male', 'unspecified'])
         && (!('eventType' in data) || data.eventType in ['app_open', 'first_feature_click', 'sign_in', 'ai_message_sent', 'share_click', 'pageview'])
         && (!('eventLabel' in data) || (data.eventLabel is string && data.eventLabel.size() <= 80))
-        && (!('visitorUid' in data) || (isVerifiedUser() && data.visitorUid == request.auth.uid && isValidId(data.visitorUid)))
-        && (!('visitorName' in data) || (isVerifiedUser() && data.visitorName is string && data.visitorName.size() <= 100))
-        && (!('visitorEmail' in data) || (isVerifiedUser() && data.visitorEmail is string && data.visitorEmail == request.auth.token.email && data.visitorEmail.size() <= 200));
+        && (!('visitorUid' in data) || (isAuthenticatedMember() && data.visitorUid == request.auth.uid && isValidId(data.visitorUid)))
+        && (!('visitorName' in data) || (isAuthenticatedMember() && data.visitorName is string && data.visitorName.size() <= 100))
+        && (!('visitorEmail' in data) || (isAuthenticatedMember() && data.visitorEmail is string && data.visitorEmail == request.auth.token.email && data.visitorEmail.size() <= 200));
     }
 
     function isValidVisitorLead(data) {
@@ -499,18 +508,18 @@ service cloud.firestore {
       }
     }
 
-    // 5. Pairing Invites (Exact-code get by signed-in pairing device, list/write by verified parent/admin)
+    // 5. Pairing Invites (Exact-code get by signed-in pairing device, list/write by authenticated parent/admin)
     match /pairings/{code} {
       allow get: if isSignedIn() && isValidId(code);
-      allow list: if isVerifiedUser() && (existing().parentUid == request.auth.uid || isAdmin());
-      allow create: if isVerifiedUser()
+      allow list: if isAuthenticatedMember() && (existing().parentUid == request.auth.uid || isAdmin());
+      allow create: if isAuthenticatedMember()
         && isValidId(code)
         && isValidPairingInvite(incoming())
         && incoming().code == code
         && incoming().parentUid == request.auth.uid
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
-      allow update: if isVerifiedUser()
+      allow update: if isAuthenticatedMember()
         && isValidId(code)
         && isValidPairingInvite(incoming())
         && (existing().parentUid == request.auth.uid || isAdmin())
@@ -519,24 +528,24 @@ service cloud.firestore {
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly(['parentLabel', 'active', 'updatedAt']);
-      allow delete: if isVerifiedUser() && isValidId(code) && (existing().parentUid == request.auth.uid || isAdmin());
+      allow delete: if isAuthenticatedMember() && isValidId(code) && (existing().parentUid == request.auth.uid || isAdmin());
     }
 
-    // 6. Real Paired Child Devices (Strictly Verified Mother / Admin, or Signed-In Linked Child Device)
+    // 6. Real Paired Child Devices (Strictly Authenticated Mother / Admin, or Signed-In Linked Child Device)
     match /children/{childId} {
       allow get: if isValidId(childId)
         && (
           (isSignedIn() && existing().childUid == request.auth.uid) ||
-          (isVerifiedUser() && (existing().parentUid == request.auth.uid || isAdmin()))
+          (isAuthenticatedMember() && (existing().parentUid == request.auth.uid || isAdmin()))
         );
       allow list: if (isSignedIn() && existing().childUid == request.auth.uid)
-        || (isVerifiedUser() && (existing().parentUid == request.auth.uid || isAdmin()));
+        || (isAuthenticatedMember() && (existing().parentUid == request.auth.uid || isAdmin()));
       allow create: if isValidId(childId)
         && isValidChildDevice(incoming())
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time
         && (
-          (isVerifiedUser() && (incoming().parentUid == request.auth.uid || isAdmin())) ||
+          (isAuthenticatedMember() && (incoming().parentUid == request.auth.uid || isAdmin())) ||
           (
             isSignedIn() &&
             incoming().childUid == request.auth.uid &&
@@ -557,7 +566,7 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && (
           (
-            isVerifiedUser() &&
+            isAuthenticatedMember() &&
             (existing().parentUid == request.auth.uid || isAdmin()) &&
             incoming().diff(existing()).affectedKeys().hasOnly([
               'name', 'deviceName', 'allowedMinutes', 'isLocked', 'appLockActive', 'sosActive',
@@ -577,7 +586,7 @@ service cloud.firestore {
             ])
           )
         );
-      allow delete: if isVerifiedUser()
+      allow delete: if isAuthenticatedMember()
         && isValidId(childId)
         && (existing().parentUid == request.auth.uid || isAdmin());
 
@@ -587,11 +596,11 @@ service cloud.firestore {
           && isValidId(commandId)
           && (
             (isSignedIn() && existing().childUid == request.auth.uid) ||
-            (isVerifiedUser() && (existing().parentUid == request.auth.uid || isAdmin()))
+            (isAuthenticatedMember() && (existing().parentUid == request.auth.uid || isAdmin()))
           );
         allow list: if (isSignedIn() && existing().childUid == request.auth.uid)
-          || (isVerifiedUser() && (existing().parentUid == request.auth.uid || isAdmin()));
-        allow create: if isVerifiedUser()
+          || (isAuthenticatedMember() && (existing().parentUid == request.auth.uid || isAdmin()));
+        allow create: if isAuthenticatedMember()
           && isValidId(childId)
           && isValidId(commandId)
           && isValidRemoteCommand(incoming())
@@ -614,7 +623,7 @@ service cloud.firestore {
           && incoming().updatedAt == request.time
           && (
             (
-              isVerifiedUser() &&
+              isAuthenticatedMember() &&
               (existing().parentUid == request.auth.uid || isAdmin()) &&
               incoming().diff(existing()).affectedKeys().hasOnly(['status', 'fcmMessageId', 'updatedAt'])
             ) ||
@@ -625,7 +634,7 @@ service cloud.firestore {
               incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
             )
           );
-        allow delete: if isVerifiedUser()
+        allow delete: if isAuthenticatedMember()
           && isValidId(childId)
           && isValidId(commandId)
           && (existing().parentUid == request.auth.uid || isAdmin());
@@ -638,7 +647,7 @@ service cloud.firestore {
         && (
           isAdmin() ||
           (
-            isVerifiedUser() &&
+            isAuthenticatedMember() &&
             exists(/databases/$(database)/documents/pairings/$(code)) &&
             get(/databases/$(database)/documents/pairings/$(code)).data.parentUid == request.auth.uid
           ) ||
@@ -656,7 +665,7 @@ service cloud.firestore {
         && (
           isAdmin() ||
           (
-            isVerifiedUser() &&
+            isAuthenticatedMember() &&
             exists(/databases/$(database)/documents/pairings/$(code)) &&
             get(/databases/$(database)/documents/pairings/$(code)).data.parentUid == request.auth.uid
           ) ||
@@ -676,7 +685,7 @@ service cloud.firestore {
         && (
           isAdmin() ||
           (
-            isVerifiedUser() &&
+            isAuthenticatedMember() &&
             exists(/databases/$(database)/documents/pairings/$(code)) &&
             get(/databases/$(database)/documents/pairings/$(code)).data.parentUid == request.auth.uid
           ) ||
@@ -686,7 +695,7 @@ service cloud.firestore {
             exists(/databases/$(database)/documents/children/$(get(/databases/$(database)/documents/pairings/$(code)).data.parentUid + '_' + request.auth.uid))
           )
         );
-      allow delete: if isVerifiedUser()
+      allow delete: if isAuthenticatedMember()
         && isValidId(code)
         && (
           isAdmin() ||
@@ -700,14 +709,14 @@ service cloud.firestore {
     // 8. Subscription Requests (Manual transfers & payment confirmations)
     match /subscription_requests/{requestId} {
       allow get: if isValidId(requestId)
-        && (isAdmin() || (isVerifiedUser() && existing().uid == request.auth.uid));
-      allow list: if isAdmin() || (isVerifiedUser() && existing().uid == request.auth.uid);
+        && (isAdmin() || (isAuthenticatedMember() && existing().uid == request.auth.uid));
+      allow list: if isAdmin() || (isAuthenticatedMember() && existing().uid == request.auth.uid);
       allow create: if isValidId(requestId)
         && isValidSubscriptionRequest(incoming())
         && incoming().status == 'pending'
         && incoming().createdAt == request.time;
       allow update: if isValidId(requestId)
-        && (isAdmin() || (isVerifiedUser() && existing().uid == request.auth.uid))
+        && (isAdmin() || (isAuthenticatedMember() && existing().uid == request.auth.uid))
         && incoming().createdAt == existing().createdAt
         && incoming().uid == existing().uid
         && incoming().updatedAt == request.time

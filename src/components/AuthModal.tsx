@@ -1,0 +1,252 @@
+import React, { useState } from 'react';
+import {
+  X,
+  Mail,
+  Lock,
+  User as UserIcon,
+  ShieldCheck,
+  Sparkles,
+  LogIn,
+  ExternalLink,
+  AlertCircle,
+} from 'lucide-react';
+import { useFirebase, buildChromeIntentUrl } from '../contexts/FirebaseContext';
+import { Language } from '../utils/translations';
+
+interface AuthModalProps {
+  language: Language;
+  appUrl: string;
+}
+
+export const AuthModal: React.FC<AuthModalProps> = ({ language, appUrl }) => {
+  const {
+    isAuthModalOpen,
+    closeAuthModal,
+    signUpWithEmail,
+    signInWithEmail,
+    signInWithGoogle,
+    authLoading,
+    authError,
+    clearAuthError,
+    isInAppBrowser,
+    isAndroid,
+    appConfig,
+  } = useFirebase();
+
+  const [mode, setMode] = useState<'signup' | 'login'>('signup');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+
+  if (!isAuthModalOpen) return null;
+
+  const isAr = language === 'ar';
+  const isFreePromo = appConfig.freeLaunchPromoEnabled !== false;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (mode === 'signup') {
+      await signUpWithEmail(name, email, password);
+    } else {
+      await signInWithEmail(email, password);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+      dir={isAr ? 'rtl' : 'ltr'}
+    >
+      <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-white/15 shadow-2xl overflow-hidden">
+        {/* My Orange Carbon Header */}
+        <div className="bg-[#111114] text-white px-5 py-4 flex items-center justify-between gap-3 border-b border-[#FF7900]/35">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-9 h-9 rounded-full bg-[#FF7900] text-white flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-5 h-5" />
+            </span>
+            <div className="min-w-0">
+              <div className="text-xs font-black text-[#FF7900]">
+                {isFreePromo
+                  ? isAr
+                    ? 'تفعيل مجاني 100% — الإصدار الجديد'
+                    : '100% Free Activation — New Release'
+                  : isAr
+                  ? 'حساب ماميز الآمن للأسرة'
+                  : 'Mammies Family Account'}
+              </div>
+              <h3 className="text-sm sm:text-base font-black text-white truncate">
+                {mode === 'signup'
+                  ? isAr
+                    ? 'فعّلي حسابكِ الآن في 10 ثوانٍ'
+                    : 'Activate Your Free Account'
+                  : isAr
+                  ? 'تسجيل الدخول إلى حسابكِ'
+                  : 'Sign In to Mammies'}
+              </h3>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              clearAuthError();
+              closeAuthModal();
+            }}
+            aria-label={isAr ? 'إغلاق' : 'Close'}
+            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer shrink-0 transition"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="p-5 space-y-4">
+          {/* In-App Browser Reassurance */}
+          {isInAppBrowser && (
+            <div className="p-3 rounded-2xl bg-[#FFF4EB] dark:bg-[#FF7900]/12 border border-[#FF7900]/40 text-xs leading-relaxed text-[#111114] dark:text-neutral-200">
+              <strong className="text-[#FF7900] block mb-0.5">
+                {isAr ? 'تعمل مباشرة داخل فيسبوك وتيك توك!' : 'Works inside Facebook & TikTok!'}
+              </strong>
+              <span>
+                {isAr
+                  ? 'متصفح فيسبوك أو تيك توك يمنع نافذة Google، لذا يمكنكِ التسجيل بالبريد وكلمة المرور هنا فوراً بدون مغادرة التطبيق.'
+                  : 'Register right here with email & password without leaving the app.'}
+              </span>
+            </div>
+          )}
+
+          {/* Clean Mode Tabs */}
+          <div className="grid grid-cols-2 p-1 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 gap-1 text-xs font-black">
+            <button
+              type="button"
+              onClick={() => {
+                clearAuthError();
+                setMode('signup');
+              }}
+              className={`min-h-[42px] rounded-xl transition cursor-pointer ${
+                mode === 'signup'
+                  ? 'bg-[#FF7900] text-white shadow-xs'
+                  : 'text-neutral-600 dark:text-neutral-300'
+              }`}
+            >
+              {isAr ? 'حساب جديد مجاني' : 'Create Free Account'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                clearAuthError();
+                setMode('login');
+              }}
+              className={`min-h-[42px] rounded-xl transition cursor-pointer ${
+                mode === 'login'
+                  ? 'bg-[#111114] dark:bg-white text-white dark:text-[#111114] shadow-xs'
+                  : 'text-neutral-600 dark:text-neutral-300'
+              }`}
+            >
+              {isAr ? 'لديّ حساب بالفعل' : 'Sign In'}
+            </button>
+          </div>
+
+          {authError && (
+            <div className="p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/35 border border-rose-300 dark:border-rose-800/60 text-xs font-bold text-rose-800 dark:text-rose-200 flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{authError}</span>
+            </div>
+          )}
+
+          {/* Email & Password Form */}
+          <form onSubmit={handleSubmit} className="space-y-3">
+            {mode === 'signup' && (
+              <div className="relative">
+                <UserIcon className="w-4 h-4 text-neutral-400 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder={isAr ? 'الاسم (مثال: أم آدم)' : 'Your Name'}
+                  className="w-full min-h-[46px] ps-10 pe-3.5 rounded-xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 text-sm text-[#111114] dark:text-white focus:outline-none focus:border-[#FF7900]"
+                />
+              </div>
+            )}
+
+            <div className="relative">
+              <Mail className="w-4 h-4 text-neutral-400 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="email"
+                required
+                dir="ltr"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@example.com"
+                className="w-full min-h-[46px] ps-10 pe-3.5 rounded-xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 text-sm text-[#111114] dark:text-white focus:outline-none focus:border-[#FF7900]"
+              />
+            </div>
+
+            <div className="relative">
+              <Lock className="w-4 h-4 text-neutral-400 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="password"
+                required
+                minLength={6}
+                dir="ltr"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={isAr ? 'كلمة المرور (6 أحرف فأكثر)' : 'Password (min 6 chars)'}
+                className="w-full min-h-[46px] ps-10 pe-3.5 rounded-xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 text-sm text-[#111114] dark:text-white focus:outline-none focus:border-[#FF7900]"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={authLoading}
+              className="w-full min-h-[48px] rounded-xl orange-luxury-accent hover:opacity-95 text-white text-sm font-black transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 shadow-md"
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>
+                {authLoading
+                  ? isAr
+                    ? 'جارٍ التفعيل...'
+                    : 'Please wait...'
+                  : mode === 'signup'
+                  ? isAr
+                    ? 'تفعيل الاشتراك المجاني الآن'
+                    : 'Activate Free Account Now'
+                  : isAr
+                  ? 'دخول إلى حسابي'
+                  : 'Sign In'}
+              </span>
+            </button>
+          </form>
+
+          {/* Divider + Optional Google Sign-In or Chrome Open */}
+          <div className="relative flex items-center py-1">
+            <div className="flex-grow border-t border-neutral-200 dark:border-white/10" />
+            <span className="shrink mx-3 text-[11px] font-bold text-neutral-400">
+              {isAr ? 'أو' : 'OR'}
+            </span>
+            <div className="flex-grow border-t border-neutral-200 dark:border-white/10" />
+          </div>
+
+          {isInAppBrowser && isAndroid ? (
+            <a
+              href={buildChromeIntentUrl(appUrl)}
+              className="w-full min-h-[44px] rounded-xl bg-[#111114] dark:bg-white/10 hover:bg-[#1E1E24] text-white text-xs font-black flex items-center justify-center gap-2 transition"
+            >
+              <ExternalLink className="w-4 h-4 text-[#FF7900]" />
+              <span>{isAr ? 'فتح التطبيق في متصفح Chrome لدخول Google' : 'Open in Chrome for Google Sign-In'}</span>
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={() => signInWithGoogle()}
+              disabled={authLoading}
+              className="w-full min-h-[44px] rounded-xl bg-[#F5F5F7] dark:bg-[#111114] hover:border-[#FF7900] border border-neutral-200 dark:border-white/10 text-[#111114] dark:text-white text-xs font-black flex items-center justify-center gap-2 cursor-pointer transition disabled:opacity-60"
+            >
+              <LogIn className="w-4 h-4 text-[#FF7900]" />
+              <span>{isAr ? 'الدخول السريع بحساب Google' : 'Continue with Google'}</span>
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

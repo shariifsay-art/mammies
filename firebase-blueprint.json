@@ -27,6 +27,7 @@
         "plan2DevicesPriceEgp": { "type": "number" },
         "plan3DevicesPriceEgp": { "type": "number" },
         "freeTrialHours": { "type": "integer" },
+        "freeLaunchPromoEnabled": { "type": "boolean" },
         "proPlanEnabled": { "type": "boolean" },
         "maintenanceMode": { "type": "boolean" },
         "supportContact": { "type": "string", "maxLength": 160 },

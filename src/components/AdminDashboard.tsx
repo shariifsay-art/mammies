@@ -163,6 +163,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
   const [maxFreeDevices, setMaxFreeDevices] = useState(appConfig.maxFreeDevices);
   const [maxProDevices, setMaxProDevices] = useState(appConfig.maxProDevices);
   const [proMonthlyPriceEgp, setProMonthlyPriceEgp] = useState(appConfig.proMonthlyPriceEgp);
+  const [freeLaunchPromoEnabled, setFreeLaunchPromoEnabled] = useState(appConfig.freeLaunchPromoEnabled);
   const [proPlanEnabled, setProPlanEnabled] = useState(appConfig.proPlanEnabled);
   const [maintenanceMode, setMaintenanceMode] = useState(appConfig.maintenanceMode);
   const [supportContact, setSupportContact] = useState(appConfig.supportContact);
@@ -731,6 +732,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
     maxFreeDevices?: number;
     maxProDevices?: number;
     proMonthlyPriceEgp?: number;
+    freeLaunchPromoEnabled?: boolean;
     proPlanEnabled?: boolean;
     maintenanceMode?: boolean;
     supportContact?: string;
@@ -765,6 +767,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
         maxFreeDevices: Math.max(1, Math.min(20, Math.round(partial.maxFreeDevices ?? maxFreeDevices))),
         maxProDevices: Math.max(1, Math.min(100, Math.round(partial.maxProDevices ?? maxProDevices))),
         proMonthlyPriceEgp: Math.max(0, Math.min(10000, Number(partial.proMonthlyPriceEgp ?? proMonthlyPriceEgp))),
+        freeLaunchPromoEnabled: partial.freeLaunchPromoEnabled ?? freeLaunchPromoEnabled,
         proPlanEnabled: partial.proPlanEnabled ?? proPlanEnabled,
         maintenanceMode: partial.maintenanceMode ?? maintenanceMode,
         supportContact: (partial.supportContact ?? supportContact).slice(0, 160),
@@ -1216,7 +1219,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
                 {usersList.length}
               </div>
               <div className="text-[11px] text-orange-100/90 font-semibold">
-                منهم {proUsersCount} اشتراك Pro
+                + {visitorLeadsList.length} تواصل بالواتساب/البريد
               </div>
             </div>
 
@@ -1226,10 +1229,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
                 <CreditCard className="w-4 h-4 text-amber-300" strokeWidth={2.35} />
               </div>
               <div className="text-2xl font-black text-white font-mono tabular-nums">
-                {estimatedRevenue} ج.م
+                {appConfig.freeLaunchPromoEnabled ? 'مجاناً الآن' : `${estimatedRevenue} ج.م`}
               </div>
               <div className="text-[11px] text-orange-100/90 font-semibold">
-                سعر الباقة: {appConfig.proMonthlyPriceEgp} ج.م/شهر
+                {appConfig.freeLaunchPromoEnabled
+                  ? 'الفترة المجانية مفعلة للجميع (الإصدار الجديد)'
+                  : `سعر الباقة: ${appConfig.proMonthlyPriceEgp} ج.م/شهر`}
               </div>
             </div>
 
@@ -1248,14 +1253,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
 
             <div className="p-4 rounded-2xl orange-luxury-card space-y-1">
               <div className="flex items-center justify-between text-orange-100 text-xs sm:text-sm font-bold">
-                <span>زوار وروابط التسويق</span>
+                <span>زوار وتفاعلات التطبيق</span>
                 <Globe className="w-4 h-4 text-[#FF9E44]" strokeWidth={2.35} />
               </div>
               <div className="text-2xl font-black text-white font-mono tabular-nums">
-                {visitorsList.length}
+                {visitorsList.filter((v) => !v.eventType || v.eventType === 'app_open').length}
               </div>
               <div className="text-xs text-orange-100/90 font-semibold tabular-nums">
-                {cmsProblems.length} خطط محتوى بالسحابة
+                إجمالي التفاعلات: {visitorsList.length} · خطط: {cmsProblems.length}
               </div>
             </div>
           </div>
@@ -1267,6 +1272,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
             appUrl={appUrl}
             onSignInGoogle={signInWithGoogle}
             registeredUsers={usersList}
+            visitorLeads={visitorLeadsList}
             compactOverview
           />
 
@@ -2064,13 +2070,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
                 </div>
               </div>
 
+              <div className="p-4 rounded-2xl bg-[#FFF4EB] dark:bg-[#FF7900]/10 border border-[#FF7900]/40 space-y-2">
+                <label className="flex items-start sm:items-center gap-2.5 text-xs sm:text-sm font-black text-[#111114] dark:text-white cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={freeLaunchPromoEnabled}
+                    onChange={(e) => setFreeLaunchPromoEnabled(e.target.checked)}
+                    className="w-4 h-4 mt-0.5 sm:mt-0 accent-[#FF7900] shrink-0"
+                  />
+                  <span>
+                    تفعيل الفترة المجانية الكاملة (إخفاء كل الأسعار وفتح الاشتراكات مجاناً للجميع بمناسبة الإصدار الجديد)
+                  </span>
+                </label>
+                <p className="text-[11px] text-neutral-600 dark:text-neutral-300 leading-relaxed">
+                  عند تفعيل هذا الخيار تظهر جميع الباقات مجانية تماماً بدون أسعار أو دفع لتشجيع الزوار على تجربة رادار الأسرة. عند إلغاء التحديد والضغط على حفظ، تعود الأسعار وطرق الدفع فوراً.
+                </p>
+              </div>
+
               <div className="flex flex-wrap items-center gap-4 pt-2">
                 <label className="flex items-center gap-2 text-xs font-bold cursor-pointer">
                   <input
                     type="checkbox"
                     checked={proPlanEnabled}
                     onChange={(e) => setProPlanEnabled(e.target.checked)}
-                    className="w-4 h-4 accent-[#1D4ED8]"
+                    className="w-4 h-4 accent-[#FF7900]"
                   />
                   <span>تفعيل عروض الباقة المدفوعة Pro للمستخدمين</span>
                 </label>
@@ -2094,6 +2117,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
                     maxFreeDevices,
                     maxProDevices,
                     proMonthlyPriceEgp,
+                    freeLaunchPromoEnabled,
                     proPlanEnabled,
                     maintenanceMode,
                     supportContact,

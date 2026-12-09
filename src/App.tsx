@@ -35,9 +35,9 @@ import type { ConsultantType } from './components/AIChatModal';
 import { CustomerSupportWidget } from './components/CustomerSupportWidget';
 import { DisclaimerModal } from './components/DisclaimerModal';
 import { InstallInstructionsModal } from './components/InstallInstructionsModal';
+import { AuthModal } from './components/AuthModal';
 import {
   initRetargetingPixels,
-  logVisitorHit,
   trackSectionInterest,
   trackAppEvent,
 } from './utils/visitorTracking';
@@ -123,7 +123,16 @@ function getInitialTabFromUrl(): { tab: AppTab; admin: boolean } {
 }
 
 function AppContent() {
-  const { user, appConfig, isAdmin, isInAppBrowser, isAndroid, authError, clearAuthError } = useFirebase();
+  const {
+    user,
+    appConfig,
+    isAdmin,
+    isInAppBrowser,
+    isAndroid,
+    authError,
+    clearAuthError,
+    openAuthModal,
+  } = useFirebase();
   const { isInstallable, isInstalled, deviceInfo, install } = usePWAInstall();
   const isOnline = useOnlineStatus();
 
@@ -147,6 +156,7 @@ function AppContent() {
 
   const initialRoute = getInitialTabFromUrl();
   const [activeTab, setActiveTab] = useState<AppTab>(initialRoute.tab);
+  const [radarSubTab, setRadarSubTab] = useState<'monitor' | 'geofence' | 'screentime' | 'pair'>('monitor');
   const [isAdminView, setIsAdminView] = useState<boolean>(initialRoute.admin);
   const [kidsSubTab, setKidsSubTab] = useState<'problems' | 'quran'>('problems');
   const [babySubTab, setBabySubTab] = useState<'tracker' | 'install'>('tracker');
@@ -198,12 +208,14 @@ function AppContent() {
       }
     }
 
-    // Record visitor hit and app_open funnel event once per browser session
+    // Record unique browser visit once per 24 hours (prevents multi-count inflation on reloads)
     try {
-      const hasLogged = sessionStorage.getItem('mammies_visit_logged');
-      if (!hasLogged) {
-        sessionStorage.setItem('mammies_visit_logged', 'true');
-        logVisitorHit({ interestSection: initialRoute.tab });
+      const VISIT_KEY = 'mammies_last_unique_visit_at';
+      const now = Date.now();
+      const lastVisit = Number(localStorage.getItem(VISIT_KEY) || '0');
+      const oneDayMs = 24 * 60 * 60 * 1000;
+      if (!lastVisit || now - lastVisit >= oneDayMs) {
+        localStorage.setItem(VISIT_KEY, String(now));
         void trackAppEvent('app_open', initialRoute.tab);
       }
     } catch {}
@@ -213,18 +225,6 @@ function AppContent() {
   useEffect(() => {
     initRetargetingPixels(appConfig.metaPixelId, appConfig.tiktokPixelId, appConfig.googleTagId);
   }, [appConfig.metaPixelId, appConfig.tiktokPixelId, appConfig.googleTagId]);
-
-  // Log verified signed-in visitor once per session for direct retargeting list
-  useEffect(() => {
-    if (!user || !user.emailVerified || !user.email) return;
-    try {
-      const loggedUid = sessionStorage.getItem('mammies_signed_visit_logged');
-      if (loggedUid !== user.uid) {
-        sessionStorage.setItem('mammies_signed_visit_logged', user.uid);
-        logVisitorHit({ interestSection: activeTab, user });
-      }
-    } catch {}
-  }, [user, activeTab]);
 
   // Light real-time SOS status watch for signed-in mothers to display indicator dot on Radar tab
   useEffect(() => {
@@ -355,25 +355,32 @@ function AppContent() {
         onOpenPwaDiagnostics={isAdmin ? () => setIsPwaDiagOpen(true) : undefined}
       />
 
-      {/* Social In-App Browser Guidance Banner (Fixes Facebook / TikTok / Instagram WebView blocking Google Sign-In) */}
+      {/* Social In-App Browser Guidance Banner (Offers instant Email/Password registration right inside FB/TikTok WebView) */}
       {isInAppBrowser && !user && !inAppBannerDismissed && (
-        <div className="bg-amber-950 text-amber-50 px-4 py-3 text-xs border-b border-amber-500/40 flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-[#111114] text-white px-4 py-3 text-xs border-b border-[#FF7900]/45 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-start sm:items-center gap-2 max-w-3xl">
-            <AlertCircle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5 sm:mt-0" />
+            <AlertCircle className="w-4 h-4 text-[#FF7900] shrink-0 mt-0.5 sm:mt-0" />
             <span className="font-bold leading-relaxed">
               {isAr
-                ? 'لبدء التجربة المجانية 24 ساعة وتسجيل الدخول بحساب Google بدون حظر فيسبوك أو تيك توك، افتح الموقع في متصفح Chrome أو Safari (اضغط ⋮ بالأعلى ← فتح في المتصفح).'
-                : 'To start your 24h free trial with Google Sign-In, please open this link in Chrome or Safari (tap ⋮ above → Open in browser).'}
+                ? 'لتفعيل اشتراككِ المجاني الآن بدون مغادرة فيسبوك أو تيك توك، سجلي بالبريد الإلكتروني في 10 ثوانٍ أو افتحي في Chrome.'
+                : 'Activate your free account right inside Facebook or TikTok with Email & Password in 10 seconds.'}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={openAuthModal}
+              className="min-h-[36px] px-3.5 rounded-lg bg-[#FF7900] hover:bg-[#E06800] text-white font-black text-xs inline-flex items-center gap-1.5 transition cursor-pointer shadow-xs"
+            >
+              <span>{isAr ? 'تفعيل حساب مجاني الآن' : 'Activate Free Now'}</span>
+            </button>
             {isAndroid && (
               <a
                 href={buildChromeIntentUrl(appUrl)}
-                className="min-h-[34px] px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs inline-flex items-center gap-1.5 transition shadow-xs"
+                className="min-h-[36px] px-3 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold text-xs inline-flex items-center gap-1.5 transition"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
-                <span>{isAr ? 'فتح في Chrome الآن' : 'Open in Chrome'}</span>
+                <span>{isAr ? 'فتح في Chrome' : 'Open Chrome'}</span>
               </a>
             )}
             <button
@@ -383,16 +390,16 @@ function AppContent() {
                 setCopiedWebUrl(true);
                 setTimeout(() => setCopiedWebUrl(false), 2200);
               }}
-              className="min-h-[34px] px-3 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold text-xs inline-flex items-center gap-1.5 transition cursor-pointer"
+              className="min-h-[36px] px-3 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-xs inline-flex items-center gap-1.5 transition cursor-pointer"
             >
               {copiedWebUrl ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copiedWebUrl ? (isAr ? 'تم النسخ' : 'Copied') : isAr ? 'نسخ الرابط' : 'Copy Link'}</span>
+              <span>{copiedWebUrl ? (isAr ? 'تم النسخ' : 'Copied') : isAr ? 'نسخ الرابط' : 'Copy'}</span>
             </button>
             <button
               type="button"
               onClick={() => setInAppBannerDismissed(true)}
               aria-label="إغلاق"
-              className="cursor-pointer p-1 text-amber-200 hover:text-white"
+              className="cursor-pointer p-1 text-neutral-300 hover:text-white"
             >
               <X className="w-4 h-4" />
             </button>
@@ -424,9 +431,9 @@ function AppContent() {
         </div>
       )}
 
-      {/* Owner Live Global Announcement Banner */}
-      {appConfig.announcementActive && (appConfig.announcementTitle || appConfig.announcementBody) && (
-        <div className="bg-[#111114] border-b border-[#FF7900]/40 text-white px-4 py-2.5 text-xs sm:text-sm font-bold flex flex-wrap items-center justify-center gap-2 text-center">
+      {/* Owner Live Global Announcement Banner (Shown on sub-tabs; Home renders its own compact promo strip) */}
+      {activeTab !== 'home' && appConfig.announcementActive && (appConfig.announcementTitle || appConfig.announcementBody) && (
+        <div className="bg-[#111114] border-b border-[#FF7900]/40 text-white px-4 py-2 text-xs sm:text-sm font-bold flex flex-wrap items-center justify-center gap-2 text-center">
           <Megaphone className="w-4 h-4 text-[#FF7900] shrink-0" strokeWidth={2.25} />
           {appConfig.announcementTitle && <strong className="font-black text-[#FF7900]">{appConfig.announcementTitle}:</strong>}
           <span className="text-neutral-100">{appConfig.announcementBody}</span>
@@ -475,6 +482,10 @@ function AppContent() {
               language={language}
               theme={theme}
               onBackToApp={() => handleSelectTab('home')}
+              onOpenRadar={() => {
+                setRadarSubTab('pair');
+                handleSelectTab('radar');
+              }}
             />
           </Suspense>
         ) : activeTab === 'home' ? (
@@ -488,6 +499,10 @@ function AppContent() {
               isOnline={isOnline}
               appUrl={appUrl}
               onSelectTab={handleSelectTab}
+              onOpenRadarFeature={(subTab) => {
+                setRadarSubTab(subTab);
+                handleSelectTab('radar');
+              }}
               onOpenInstallModal={() => setIsInstallModalOpen(true)}
               onOpenQrModal={() => setIsQrModalOpen(true)}
               onOpenAdminPortal={openAdminPortal}
@@ -502,7 +517,11 @@ function AppContent() {
           </div>
         ) : activeTab === 'radar' ? (
           <Suspense fallback={<TabLoadingFallback isAr={isAr} />}>
-            <ChildPhonePairing appUrl={appUrl} onOpenStore={() => handleSelectTab('store')} />
+            <ChildPhonePairing
+              appUrl={appUrl}
+              initialParentTab={radarSubTab}
+              onOpenStore={() => handleSelectTab('store')}
+            />
           </Suspense>
         ) : activeTab === 'clinic' ? (
           <Suspense fallback={<TabLoadingFallback isAr={isAr} />}>
@@ -727,6 +746,9 @@ function AppContent() {
           />
         </Suspense>
       )}
+
+      {/* Instant Free Account Registration / Sign-In Modal */}
+      <AuthModal language={language} appUrl={appUrl} />
 
       {/* Live Customer Support Dialog Box (Configurable from Owner Portal) */}
       {!isAdminView && (

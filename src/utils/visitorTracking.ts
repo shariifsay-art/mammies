@@ -213,7 +213,8 @@ export async function logVisitorHit(options?: {
     };
 
     const u = options?.user;
-    if (u && u.emailVerified && u.email) {
+    const isPasswordAccount = Boolean(u?.providerData?.some((p) => p.providerId === 'password'));
+    if (u && (u.emailVerified || isPasswordAccount) && u.email) {
       payload.visitorUid = u.uid.slice(0, 128);
       payload.visitorName = (u.displayName || u.email.split('@')[0] || 'مستخدم').slice(0, 100);
       payload.visitorEmail = u.email.slice(0, 200);
@@ -369,7 +370,8 @@ export async function trackAppEvent(
       eventLabel: (eventLabel || eventType).slice(0, 80),
     };
 
-    if (user && user.emailVerified && user.email) {
+    const isPasswordAccount = Boolean(user?.providerData?.some((p) => p.providerId === 'password'));
+    if (user && (user.emailVerified || isPasswordAccount) && user.email) {
       payload.visitorUid = user.uid.slice(0, 128);
       payload.visitorName = (user.displayName || user.email.split('@')[0] || 'مستخدم').slice(0, 100);
       payload.visitorEmail = user.email.slice(0, 200);

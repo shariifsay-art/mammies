@@ -1,4 +1,5 @@
 import type { Express, Request, Response } from 'express';
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
@@ -13,6 +14,20 @@ import {
 const OWNER_EMAIL = 'shariifsay@gmail.com';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+export function computeGitBlobSha(data: Buffer): string {
+  const header = Buffer.from(`blob ${data.length}\0`, 'utf8');
+  return crypto.createHash('sha1').update(header).update(data).digest('hex');
+}
+
+export function isValidUtf8Text(data: Buffer): boolean {
+  if (data.includes(0)) return false;
+  return Buffer.from(data.toString('utf8'), 'utf8').equals(data);
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 async function isOwnerAuthorized(req: Request, apiKey: string): Promise<boolean> {
   const authUser = await verifyFirebaseBearerToken(req, apiKey);
@@ -32,40 +47,65 @@ interface GitHubApiResult<T = unknown> {
 async function githubApi<T = unknown>(
   endpoint: string,
   token: string,
-  init: { method?: string; body?: unknown } = {}
+  init: { method?: string; body?: unknown; maxRetries?: number } = {}
 ): Promise<GitHubApiResult<T>> {
-  const res = await fetch(`https://api.github.com${endpoint}`, {
-    method: init.method || 'GET',
-    headers: {
-      Accept: 'application/vnd.github+json',
-      Authorization: `Bearer ${token}`,
-      'User-Agent': 'mammies-deploy-helper',
-      'X-GitHub-Api-Version': '2022-11-28',
-      ...(init.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-    },
-    ...(init.body !== undefined ? { body: JSON.stringify(init.body) } : {}),
-  });
+  const maxRetries = init.maxRetries ?? 3;
 
-  let data: unknown = null;
-  const text = await res.text();
-  if (text) {
-    try {
-      data = JSON.parse(text);
-    } catch {
-      data = text;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const res = await fetch(`https://api.github.com${endpoint}`, {
+      method: init.method || 'GET',
+      headers: {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${token}`,
+        'User-Agent': 'mammies-deploy-helper',
+        'X-GitHub-Api-Version': '2022-11-28',
+        ...(init.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      },
+      ...(init.body !== undefined ? { body: JSON.stringify(init.body) } : {}),
+    });
+
+    let data: unknown = null;
+    const text = await res.text();
+    if (text) {
+      try {
+        data = JSON.parse(text);
+      } catch {
+        data = text;
+      }
     }
+
+    const message =
+      data && typeof data === 'object' && 'message' in data
+        ? String((data as { message?: unknown }).message || '')
+        : undefined;
+
+    const isRateLimited =
+      (res.status === 403 || res.status === 429) &&
+      (Boolean(res.headers.get('retry-after')) || /rate limit/i.test(message || ''));
+
+    if (isRateLimited && attempt < maxRetries) {
+      const retryAfterHeader = Number(res.headers.get('retry-after') || '0');
+      const waitMs =
+        Number.isFinite(retryAfterHeader) && retryAfterHeader > 0
+          ? Math.min(15000, Math.max(1500, retryAfterHeader * 1000))
+          : 2500 * (attempt + 1);
+      await sleep(waitMs);
+      continue;
+    }
+
+    return {
+      ok: res.ok,
+      status: res.status,
+      data: data as T,
+      message,
+    };
   }
 
-  const message =
-    data && typeof data === 'object' && 'message' in data
-      ? String((data as { message?: unknown }).message || '')
-      : undefined;
-
   return {
-    ok: res.ok,
-    status: res.status,
-    data: data as T,
-    message,
+    ok: false,
+    status: 429,
+    data: null as T,
+    message: 'GitHub rate limit exceeded. Please wait a minute and retry.',
   };
 }
 
@@ -91,6 +131,10 @@ export function parseRepoInput(rawRepo: string): { owner?: string; repo?: string
   }
   return {};
 }
+
+type GitTreeItemInput =
+  | { path: string; mode: '100644'; type: 'blob'; sha: string }
+  | { path: string; mode: '100644'; type: 'blob'; content: string };
 
 export function registerSourceExportRoute(app: Express) {
   const fbConfig = loadFirebaseAppletConfig();
@@ -238,54 +282,133 @@ export function registerSourceExportRoute(app: Express) {
         parentCommitSha = initRes.data.commit.sha;
       }
 
-      const entries = collectProjectSourceFiles(projectRoot);
-      const treeItems: Array<{ path: string; mode: '100644'; type: 'blob'; sha: string }> = [];
-
-      const BATCH_SIZE = 8;
-      for (let i = 0; i < entries.length; i += BATCH_SIZE) {
-        const batch = entries.slice(i, i + BATCH_SIZE);
-        const batchResults = await Promise.all(
-          batch.map(async (entry) => {
-            const blobRes = await githubApi<{ sha?: string }>(
-              `/repos/${owner}/${repoName}/git/blobs`,
-              token,
-              {
-                method: 'POST',
-                body: {
-                  content: entry.data.toString('base64'),
-                  encoding: 'base64',
-                },
-              }
-            );
-            if (!blobRes.ok || !blobRes.data?.sha) {
-              throw new Error(
-                `فشل رفع الملف ${entry.name}: ${blobRes.message || blobRes.status}`
-              );
-            }
-            return {
-              path: entry.name,
-              mode: '100644' as const,
-              type: 'blob' as const,
-              sha: blobRes.data.sha,
-            };
-          })
+      // Fetch existing remote tree SHAs so unchanged files (especially images) require ZERO uploads
+      const existingTreeMap = new Map<string, string>();
+      const parentCommitRes = await githubApi<{ tree?: { sha?: string } }>(
+        `/repos/${owner}/${repoName}/git/commits/${parentCommitSha}`,
+        token
+      );
+      if (parentCommitRes.ok && parentCommitRes.data?.tree?.sha) {
+        const existingTreeRes = await githubApi<{
+          truncated?: boolean;
+          tree?: Array<{ path?: string; type?: string; sha?: string }>;
+        }>(
+          `/repos/${owner}/${repoName}/git/trees/${parentCommitRes.data.tree.sha}?recursive=1`,
+          token
         );
-        treeItems.push(...batchResults);
+        if (existingTreeRes.ok && Array.isArray(existingTreeRes.data?.tree)) {
+          for (const item of existingTreeRes.data.tree) {
+            if (item.type === 'blob' && item.path && item.sha) {
+              existingTreeMap.set(item.path, item.sha);
+            }
+          }
+        }
       }
 
-      const treeRes = await githubApi<{ sha?: string }>(
-        `/repos/${owner}/${repoName}/git/trees`,
-        token,
-        {
-          method: 'POST',
-          body: { tree: treeItems },
-        }
-      );
+      const entries = collectProjectSourceFiles(projectRoot);
+      const treeItems: GitTreeItemInput[] = [];
+      let uploadedBlobsCount = 0;
 
-      if (!treeRes.ok || !treeRes.data?.sha) {
-        return res.status(500).json({
-          error: `تعذر تجميع ملفات المشروع في GitHub (${treeRes.message || treeRes.status}).`,
+      for (const entry of entries) {
+        const localSha = computeGitBlobSha(entry.data);
+        if (existingTreeMap.get(entry.name) === localSha) {
+          treeItems.push({
+            path: entry.name,
+            mode: '100644',
+            type: 'blob',
+            sha: localSha,
+          });
+          continue;
+        }
+
+        if (isValidUtf8Text(entry.data)) {
+          // UTF-8 text files are embedded directly in POST /git/trees (saves 150+ blob POST calls!)
+          treeItems.push({
+            path: entry.name,
+            mode: '100644',
+            type: 'blob',
+            content: entry.data.toString('utf8'),
+          });
+          continue;
+        }
+
+        // Binary files only: sequential upload with gentle spacing to avoid GitHub secondary rate limits
+        if (uploadedBlobsCount > 0) {
+          await sleep(200);
+        }
+        const blobRes = await githubApi<{ sha?: string }>(
+          `/repos/${owner}/${repoName}/git/blobs`,
+          token,
+          {
+            method: 'POST',
+            body: {
+              content: entry.data.toString('base64'),
+              encoding: 'base64',
+            },
+          }
+        );
+        if (!blobRes.ok || !blobRes.data?.sha) {
+          const isRateLimitMsg = /rate limit/i.test(blobRes.message || '') || blobRes.status === 403 || blobRes.status === 429;
+          throw new Error(
+            isRateLimitMsg
+              ? 'موقع GitHub طلب الانتظار دقيقة واحدة بسبب محاولات رفع متتالية سريعة — انتظر 60 ثانية ثم اضغط «رفع الملفات الآن» مرة أخرى.'
+              : `فشل رفع الملف ${entry.name}: ${blobRes.message || blobRes.status}`
+          );
+        }
+        uploadedBlobsCount++;
+        treeItems.push({
+          path: entry.name,
+          mode: '100644',
+          type: 'blob',
+          sha: blobRes.data.sha,
         });
+      }
+
+      // Build Git tree in size-safe chunks if needed (replacing entire repo snapshot cleanly on chunk 1)
+      let currentTreeSha = '';
+      const MAX_INLINE_BYTES = 2_500_000;
+      const chunks: GitTreeItemInput[][] = [];
+      let currentChunk: GitTreeItemInput[] = [];
+      let currentBytes = 0;
+
+      for (const item of treeItems) {
+        const itemBytes = 'content' in item ? Buffer.byteLength(item.content, 'utf8') : 128;
+        if (currentChunk.length > 0 && currentBytes + itemBytes > MAX_INLINE_BYTES) {
+          chunks.push(currentChunk);
+          currentChunk = [];
+          currentBytes = 0;
+        }
+        currentChunk.push(item);
+        currentBytes += itemBytes;
+      }
+      if (currentChunk.length > 0) {
+        chunks.push(currentChunk);
+      }
+
+      for (let i = 0; i < chunks.length; i++) {
+        const treeBody: { tree: GitTreeItemInput[]; base_tree?: string } = {
+          tree: chunks[i],
+        };
+        if (i > 0 && currentTreeSha) {
+          treeBody.base_tree = currentTreeSha;
+        }
+        const treeRes = await githubApi<{ sha?: string }>(
+          `/repos/${owner}/${repoName}/git/trees`,
+          token,
+          {
+            method: 'POST',
+            body: treeBody,
+          }
+        );
+        if (!treeRes.ok || !treeRes.data?.sha) {
+          const isRateLimitMsg = /rate limit/i.test(treeRes.message || '') || treeRes.status === 403 || treeRes.status === 429;
+          return res.status(500).json({
+            error: isRateLimitMsg
+              ? 'موقع GitHub طلب الانتظار دقيقة واحدة قبل المحاولة التالية — انتظر 60 ثانية ثم اضغط «رفع الملفات الآن».'
+              : `تعذر تجميع ملفات المشروع في GitHub (${treeRes.message || treeRes.status}).`,
+          });
+        }
+        currentTreeSha = treeRes.data.sha;
       }
 
       const commitRes = await githubApi<{ sha?: string }>(
@@ -295,7 +418,7 @@ export function registerSourceExportRoute(app: Express) {
           method: 'POST',
           body: {
             message: 'Deploy Mammies app update',
-            tree: treeRes.data.sha,
+            tree: currentTreeSha,
             parents: [parentCommitSha],
           },
         }

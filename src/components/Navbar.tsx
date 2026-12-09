@@ -47,7 +47,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenAdminPortal,
   onOpenPwaDiagnostics,
 }) => {
-  const { user, userProfile, isAdmin, signInWithGoogle, signOutUser, authLoading } = useFirebase();
+  const { user, userProfile, isAdmin, appConfig, openAuthModal, signOutUser, authLoading } = useFirebase();
+  const isFreePromo = appConfig.freeLaunchPromoEnabled !== false;
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -233,13 +234,21 @@ export const Navbar: React.FC<NavbarProps> = ({
           {!user ? (
             <button
               type="button"
-              onClick={() => signInWithGoogle()}
+              onClick={() => openAuthModal()}
               disabled={authLoading}
-              title={isAr ? 'تسجيل الدخول وتفعيل التجربة المجانية 24 ساعة' : 'Sign in for 24h Free Trial'}
+              title={
+                isFreePromo
+                  ? isAr
+                    ? 'سجّلي الدخول مجاناً بمناسبة التحديث والإصدار الجديد'
+                    : 'Sign in free for the new release'
+                  : isAr
+                  ? 'تسجيل الدخول وتفعيل التجربة المجانية 24 ساعة'
+                  : 'Sign in for 24h Free Trial'
+              }
               className="min-h-[40px] px-2.5 sm:px-3.5 rounded-xl bg-[#111114] dark:bg-white/10 hover:bg-[#1E1E24] border border-neutral-800 dark:border-white/15 text-white text-xs font-black transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap disabled:opacity-60 shadow-xs"
             >
               <LogIn className="w-4 h-4 text-[#FF7900] shrink-0" strokeWidth={2.25} />
-              <span>{authLoading ? (isAr ? 'دخول...' : 'Wait...') : isAr ? 'دخول مجاني' : 'Free Trial'}</span>
+              <span>{authLoading ? (isAr ? 'دخول...' : 'Wait...') : isAr ? 'دخول مجاني' : 'Free Access'}</span>
             </button>
           ) : (
             <div className="relative">
@@ -273,6 +282,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                         ? isAr
                           ? 'مالك التطبيق (Super Admin)'
                           : 'Owner (Super Admin)'
+                        : isFreePromo
+                        ? isAr
+                          ? 'فترة مجانية شاملة — الإصدار الجديد'
+                          : 'Full Free Launch Access'
                         : userProfile?.plan && userProfile.plan !== 'free'
                         ? isAr
                           ? 'باقة Pro المفعلة'

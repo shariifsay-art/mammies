@@ -30,14 +30,17 @@ interface MammiesStoreProps {
   language?: Language;
   theme?: Theme;
   onBackToApp?: () => void;
+  onOpenRadar?: () => void;
 }
 
 export const MammiesStore: React.FC<MammiesStoreProps> = ({
   language = 'ar',
   theme = 'light',
   onBackToApp,
+  onOpenRadar,
 }) => {
-  const { user, userProfile, appConfig, signInWithGoogle, authLoading } = useFirebase();
+  const { user, userProfile, appConfig, openAuthModal, authLoading } = useFirebase();
+  const isFreePromo = appConfig.freeLaunchPromoEnabled !== false;
   const isAr = language === 'ar';
   const isDark = theme === 'dark';
   const BackIcon = isAr ? ArrowRight : ArrowLeft;
@@ -211,63 +214,107 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
 
       {/* Hero Welcome Banner */}
       <div className="text-center space-y-2.5 max-w-2xl mx-auto">
-        <div className="text-xs font-black text-[#FF7900] tracking-wide">
-          {isAr ? 'حماية طفلكِ وراحة بالكِ تبدأ هنا' : 'Peace of Mind for Mothers'}
+        <div className="text-xs sm:text-sm font-black text-[#FF7900] tracking-wide">
+          {isFreePromo
+            ? isAr
+              ? 'بمناسبة التحديث والإصدار الجديد — مجاناً تماماً للجميع'
+              : 'New Release Launch Offer — 100% Free'
+            : isAr
+            ? 'حماية طفلكِ وراحة بالكِ تبدأ هنا'
+            : 'Peace of Mind for Mothers'}
         </div>
         <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-[#111114] dark:text-white [text-wrap:balance]">
-          {isAr
+          {isFreePromo
+            ? isAr
+              ? 'جميع باقات رادار الأسرة مجانية بالكامل الآن!'
+              : 'All Family Radar Plans Are 100% Free Now!'
+            : isAr
             ? 'باقات ماميز لحماية الأبناء والاستشارات الذكية'
             : 'Mammies Child Safety & Smart AI Plans'}
         </h1>
         <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
-          {isAr
+          {isFreePromo
+            ? isAr
+              ? 'بمناسبة الإصدار الجديد والتحديث الأخير، فتحنا لكِ كل باقات ربط هواتف الأبناء ورادار الأسرة وحظر التطبيقات ووقت الشاشة واستشارات د. مريم وأ. سلمى مجاناً بالكامل — جرّبي ومش هتخسري!'
+              : 'To celebrate our new release, all child phone links, live Family Radar, app blocker, screen limits, and AI clinic are completely free!'
+            : isAr
             ? 'اختاري الباقة المناسبة لعائلتكِ، وافتحي رادار الموقع المباشر لهواتف أطفالكِ، وتحديد وقت الألعاب، مع استشارات د. مريم وأ. سلمى على مدار الساعة.'
             : 'Unlock live GPS tracking for your kids, screen time control, and 24/7 pediatric and family consultation.'}
         </p>
 
-        {isAlreadyPro && (
-          <div className="p-3.5 rounded-2xl bg-[#111114] border border-[#FF7900]/45 text-white text-xs font-bold flex items-center justify-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[#FF7900]" />
-            <span>
-              {isAr
-                ? 'حسابكِ الحالي مفعل بالفعل على باقة Pro! تستمتعين الآن بجميع المزايا.'
-                : 'Your account is currently upgraded to Pro!'}
-            </span>
+        {isFreePromo ? (
+          <div className="p-4 rounded-2xl orange-luxury-card border border-[#FF7900]/50 text-white text-xs sm:text-sm font-bold flex flex-col sm:flex-row items-center justify-between gap-3 text-start">
+            <div className="flex items-center gap-2.5">
+              <CheckCircle2 className="w-5 h-5 text-[#FF7900] shrink-0" />
+              <span>
+                {isAr
+                  ? 'الاشتراك المجاني الكامل مفعل تلقائياً الآن على حسابكِ — لا توجد أي رسوم أو مدفوعات.'
+                  : 'Full free access is automatically active — no fees or payments needed.'}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => (onOpenRadar ? onOpenRadar() : onBackToApp?.())}
+              className="min-h-[40px] px-4 rounded-xl orange-luxury-accent hover:opacity-95 text-white font-black text-xs whitespace-nowrap cursor-pointer shrink-0"
+            >
+              {isAr ? 'ابدئي ربط الهاتف مجاناً' : 'Start Pairing Free'}
+            </button>
           </div>
+        ) : (
+          isAlreadyPro && (
+            <div className="p-3.5 rounded-2xl bg-[#111114] border border-[#FF7900]/45 text-white text-xs font-bold flex items-center justify-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-[#FF7900]" />
+              <span>
+                {isAr
+                  ? 'حسابكِ الحالي مفعل بالفعل على باقة Pro! تستمتعين الآن بجميع المزايا.'
+                  : 'Your account is currently upgraded to Pro!'}
+              </span>
+            </div>
+          )
         )}
       </div>
 
-      {/* Plans Pricing Grid — My Orange Cards */}
+      {/* Plans Pricing Grid — My Orange Cards (Free Launch Mode hides all prices cleanly) */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
-        {/* Plan 1: Free Trial Tier (24 Hours - 2 Devices) */}
+        {/* Plan 1: Free Access Tier */}
         <div className="p-6 rounded-3xl orange-luxury-card flex flex-col justify-between space-y-6">
           <div className="space-y-4">
             <div className="space-y-1">
               <span className="text-xs font-extrabold text-[#FF7900]">
-                {isAr ? 'الباقة التجريبية المجانية' : 'Free Trial'}
+                {isFreePromo ? (isAr ? 'هدية التحديث الجديد' : 'Launch Gift') : isAr ? 'الباقة التجريبية المجانية' : 'Free Trial'}
               </span>
               <h3 className="text-xl font-black text-white">
-                {isAr ? 'تجربة 24 ساعة' : '24h Trial'}
+                {isFreePromo ? (isAr ? 'دخول فوري مجاني' : 'Instant Free Access') : isAr ? 'تجربة 24 ساعة' : '24h Trial'}
               </h3>
               <p className="text-xs sm:text-sm text-orange-100/90 leading-relaxed">
-                {isAr
+                {isFreePromo
+                  ? isAr
+                    ? 'جربي رادار الأسرة والطبيبة الذكية وقصص التربية والرضيع مجاناً بدون أي قيود.'
+                    : 'Try Family Radar, Smart Clinic, and Parenting Tools completely free.'
+                  : isAr
                   ? 'ربط حتى 2 هواتف للأبناء لمدة 24 ساعة مجاناً بالكامل لتجربة كافة المزايا.'
                   : 'Free 24h trial for 2 devices.'}
               </p>
             </div>
 
-            <div className="text-3xl font-black font-mono text-white">
-              0 <span className="text-xs font-sans text-orange-200">ج.م / 24 ساعة</span>
+            <div className="text-3xl font-black text-white">
+              {isFreePromo ? (
+                <span className="text-[#FF7900]">{isAr ? 'مجاناً 100%' : '100% Free'}</span>
+              ) : (
+                <>
+                  0 <span className="text-xs font-sans text-orange-200">ج.م / 24 ساعة</span>
+                </>
+              )}
             </div>
 
             <ul className="space-y-2.5 text-xs sm:text-sm text-orange-50 pt-3 border-t border-[#FF7900]/25">
               <li className="flex items-center gap-2">
                 <Check className="w-4 h-4 text-[#FF7900] shrink-0" strokeWidth={2.25} />
-                <span>ربط حتى 2 هواتف للأبناء</span>
+                <span>{isFreePromo ? 'ربط هواتف الأبناء مجاناً' : 'ربط حتى 2 هواتف للأبناء'}</span>
               </li>
               <li className="flex items-center gap-2">
                 <Check className="w-4 h-4 text-[#FF7900] shrink-0" strokeWidth={2.25} />
-                <span>مجاناً تماماً لمدة 24 ساعة</span>
+                <span>{isFreePromo ? 'بدون فيزا أو التزام' : 'مجاناً تماماً لمدة 24 ساعة'}</span>
               </li>
               <li className="flex items-center gap-2">
                 <Check className="w-4 h-4 text-[#FF7900] shrink-0" strokeWidth={2.25} />
@@ -282,15 +329,15 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
 
           <button
             type="button"
-            onClick={() => onBackToApp?.()}
+            onClick={() => (onOpenRadar ? onOpenRadar() : onBackToApp?.())}
             className="w-full min-h-[46px] px-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white font-black text-xs sm:text-sm transition flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Sparkles className="w-4 h-4 text-[#FF7900]" />
-            <span>{isAr ? 'ابدئي التجربة المجانية 24 ساعة الآن' : 'Start 24h Free Trial Now'}</span>
+            <span>{isFreePromo ? (isAr ? 'ابدئي الاستخدام المجاني الآن' : 'Start Free Now') : isAr ? 'ابدئي التجربة المجانية 24 ساعة الآن' : 'Start 24h Free Trial Now'}</span>
           </button>
         </div>
 
-        {/* Plan 2: Pro 1 (99 EGP - 1 Device) */}
+        {/* Plan 2: 1 Device */}
         <div
           className={`relative p-6 rounded-3xl orange-luxury-card flex flex-col justify-between space-y-6 transition ${
             selectedPlan === 'pro_1' ? 'ring-2 ring-[#FF7900] scale-[1.01]' : ''
@@ -307,22 +354,28 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
                 {isAr ? 'باقة هاتف واحد' : 'Single Phone Plan'}
               </span>
               <h3 className="text-xl font-black text-white flex items-center gap-2">
-                <span>{isAr ? 'باقة هاتف طفل' : 'Pro Single'}</span>
+                <span>{isAr ? 'مدير هاتف طفل' : 'Child Phone Shield'}</span>
                 <Crown className="w-4 h-4 text-[#FF7900]" strokeWidth={2.25} />
               </h3>
               <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
                 {isAr
-                  ? 'حماية وتتبع هاتف طفل واحد شهرياً مع تحكم كامل وقفل الشاشة.'
-                  : 'Protect 1 child device monthly.'}
+                  ? 'حماية وتتبع هاتف طفل واحد مع تحكم كامل وقفل الشاشة وحظر التطبيقات.'
+                  : 'Protect 1 child device with full control.'}
               </p>
             </div>
 
             <div className="space-y-0.5">
-              <div className="text-3xl font-black font-mono text-white">
-                {price1Device} <span className="text-xs font-sans text-neutral-300">ج.م / شهرياً</span>
-              </div>
-              <div className="text-xs text-neutral-400">
-                {isAr ? 'هاتف طفل واحد' : '1 child device'}
+              {isFreePromo ? (
+                <div className="text-2xl font-black text-[#FF7900]">
+                  {isAr ? 'مجانية الآن' : 'Free Now'}
+                </div>
+              ) : (
+                <div className="text-3xl font-black font-mono text-white">
+                  {price1Device} <span className="text-xs font-sans text-neutral-300">ج.م / شهرياً</span>
+                </div>
+              )}
+              <div className="text-xs text-neutral-300 font-bold">
+                {isFreePromo ? (isAr ? 'مفتوحة مجاناً بمناسبة التحديث' : 'Unlocked free for new release') : isAr ? 'هاتف طفل واحد' : '1 child device'}
               </div>
             </div>
 
@@ -349,6 +402,11 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
           <button
             type="button"
             onClick={() => {
+              if (isFreePromo) {
+                if (onOpenRadar) onOpenRadar();
+                else onBackToApp?.();
+                return;
+              }
               setSelectedPlan('pro_1');
               const el = document.getElementById('payment-transfer-box');
               el?.scrollIntoView({ behavior: 'smooth' });
@@ -356,11 +414,19 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
             className="w-full min-h-[46px] rounded-xl orange-luxury-accent hover:opacity-95 text-white font-black text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer shadow-md"
           >
             <Zap className="w-4 h-4" strokeWidth={2.25} />
-            <span>{isAr ? 'اختيار باقة هاتف (99 ج.م)' : 'Select 1-Phone Plan'}</span>
+            <span>
+              {isFreePromo
+                ? isAr
+                  ? 'تفعيل مجاني وربط الهاتف'
+                  : 'Activate Free & Pair'
+                : isAr
+                ? `اختيار باقة هاتف (${price1Device} ج.م)`
+                : 'Select 1-Phone Plan'}
+            </span>
           </button>
         </div>
 
-        {/* Plan 3: Pro 2 (150 EGP - 2 Devices) */}
+        {/* Plan 3: 2 Devices */}
         <div
           className={`relative p-6 rounded-3xl orange-luxury-card flex flex-col justify-between space-y-6 transition ${
             selectedPlan === 'pro_2' ? 'ring-2 ring-[#FF7900] scale-[1.01]' : ''
@@ -368,7 +434,7 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
         >
           <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-lg bg-[#111114] border border-[#FF7900] text-[#FF7900] text-[11px] font-black tracking-wide shadow-sm flex items-center gap-1 whitespace-nowrap">
             <Sparkles className="w-3 h-3" strokeWidth={2.25} />
-            <span>{isAr ? 'هاتفين (150 ج.م)' : '2 Phones'}</span>
+            <span>{isFreePromo ? (isAr ? 'هاتفين مجاناً' : '2 Phones Free') : isAr ? `هاتفين (${price2Devices} ج.م)` : '2 Phones'}</span>
           </div>
 
           <div className="space-y-4 pt-1">
@@ -377,20 +443,26 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
                 {isAr ? 'باقة هاتفين' : 'Two Phones Plan'}
               </span>
               <h3 className="text-xl font-black text-white flex items-center gap-2">
-                <span>{isAr ? 'باقة هاتفين' : 'Pro Family'}</span>
+                <span>{isAr ? 'باقة هاتفين للأبناء' : 'Family Duo'}</span>
                 <Crown className="w-4 h-4 text-[#FF7900]" strokeWidth={2.25} />
               </h3>
               <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
                 {isAr
-                  ? 'ربط وحماية هاتفين للأبناء في نفس الوقت بسعر اقتصادي.'
+                  ? 'ربط وحماية هاتفين للأبناء في نفس الوقت مع متابعة كاملة.'
                   : 'Protect 2 child devices simultaneously.'}
               </p>
             </div>
 
             <div className="space-y-0.5">
-              <div className="text-3xl font-black font-mono text-white">
-                {price2Devices} <span className="text-xs font-sans text-neutral-300">ج.م / شهرياً</span>
-              </div>
+              {isFreePromo ? (
+                <div className="text-2xl font-black text-[#FF7900]">
+                  {isAr ? 'مجانية الآن' : 'Free Now'}
+                </div>
+              ) : (
+                <div className="text-3xl font-black font-mono text-white">
+                  {price2Devices} <span className="text-xs font-sans text-neutral-300">ج.م / شهرياً</span>
+                </div>
+              )}
               <div className="text-xs text-[#FF7900] font-bold">
                 {isAr ? 'هاتفين للأبناء في نفس الوقت' : '2 devices included'}
               </div>
@@ -419,6 +491,11 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
           <button
             type="button"
             onClick={() => {
+              if (isFreePromo) {
+                if (onOpenRadar) onOpenRadar();
+                else onBackToApp?.();
+                return;
+              }
               setSelectedPlan('pro_2');
               const el = document.getElementById('payment-transfer-box');
               el?.scrollIntoView({ behavior: 'smooth' });
@@ -426,11 +503,19 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
             className="w-full min-h-[46px] rounded-xl orange-luxury-accent hover:opacity-95 text-white font-black text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer shadow-md"
           >
             <Crown className="w-4 h-4" strokeWidth={2.25} />
-            <span>{isAr ? 'اختيار باقة هاتفين (150 ج.م)' : 'Select 2-Phones Plan'}</span>
+            <span>
+              {isFreePromo
+                ? isAr
+                  ? 'تفعيل هاتفين مجاناً الآن'
+                  : 'Activate 2 Phones Free'
+                : isAr
+                ? `اختيار باقة هاتفين (${price2Devices} ج.م)`
+                : 'Select 2-Phones Plan'}
+            </span>
           </button>
         </div>
 
-        {/* Plan 4: Pro 3 (200 EGP - 3 Devices) */}
+        {/* Plan 4: 3 Devices */}
         <div
           className={`relative p-6 rounded-3xl orange-luxury-card flex flex-col justify-between space-y-6 transition ${
             selectedPlan === 'pro_3' ? 'ring-2 ring-[#FF7900] scale-[1.01]' : ''
@@ -438,29 +523,35 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
         >
           <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-lg bg-[#111114] border border-[#FF7900] text-white text-[11px] font-black tracking-wide shadow-sm flex items-center gap-1 whitespace-nowrap">
             <Sparkles className="w-3 h-3 text-[#FF7900]" strokeWidth={2.25} />
-            <span>{isAr ? '3 هواتف (200 ج.م)' : '3 Phones'}</span>
+            <span>{isFreePromo ? (isAr ? 'العائلة كلها مجاناً' : 'Full Family Free') : isAr ? `3 هواتف (${price3Devices} ج.م)` : '3 Phones'}</span>
           </div>
 
           <div className="space-y-4 pt-1">
             <div className="space-y-1">
               <span className="text-xs font-extrabold text-[#FF7900]">
-                {isAr ? 'باقة 3 هواتف' : 'Three Phones Plan'}
+                {isAr ? 'باقة العائلة الكاملة' : 'Full Family Plan'}
               </span>
               <h3 className="text-xl font-black text-white flex items-center gap-2">
-                <span>{isAr ? 'باقة العائلة الكبيرة' : 'Pro Large Family'}</span>
+                <span>{isAr ? 'باقة العائلة الكبيرة' : 'Large Family'}</span>
                 <Crown className="w-4 h-4 text-amber-400" strokeWidth={2.25} />
               </h3>
               <p className="text-xs sm:text-sm text-orange-100/90 leading-relaxed">
                 {isAr
-                  ? 'ربط وحماية 3 هواتف للأبناء في نفس الوقت مع أولوية دعم كاملة.'
-                  : 'Protect 3 child devices simultaneously.'}
+                  ? 'ربط وحماية 3 هواتف للأبناء وأكثر في نفس الوقت مع كافة المزايا.'
+                  : 'Protect 3+ child devices simultaneously.'}
               </p>
             </div>
 
             <div className="space-y-0.5">
-              <div className="text-3xl font-black font-mono text-white">
-                {price3Devices} <span className="text-xs font-sans text-orange-200">ج.م / شهرياً</span>
-              </div>
+              {isFreePromo ? (
+                <div className="text-2xl font-black text-[#FF7900]">
+                  {isAr ? 'مجانية الآن' : 'Free Now'}
+                </div>
+              ) : (
+                <div className="text-3xl font-black font-mono text-white">
+                  {price3Devices} <span className="text-xs font-sans text-orange-200">ج.م / شهرياً</span>
+                </div>
+              )}
               <div className="text-xs text-amber-300 font-bold">
                 {isAr ? '3 هواتف للأبناء في نفس الوقت' : '3 devices included'}
               </div>
@@ -489,6 +580,11 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
           <button
             type="button"
             onClick={() => {
+              if (isFreePromo) {
+                if (onOpenRadar) onOpenRadar();
+                else onBackToApp?.();
+                return;
+              }
               setSelectedPlan('pro_3');
               const el = document.getElementById('payment-transfer-box');
               el?.scrollIntoView({ behavior: 'smooth' });
@@ -496,25 +592,41 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
             className="w-full min-h-[46px] rounded-xl orange-luxury-accent hover:opacity-95 text-white font-black text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer shadow-md"
           >
             <Crown className="w-4 h-4" strokeWidth={2.25} />
-            <span>{isAr ? 'اختيار باقة 3 هواتف (200 ج.م)' : 'Select 3-Phones Plan'}</span>
+            <span>
+              {isFreePromo
+                ? isAr
+                  ? 'تفعيل العائلة مجاناً الآن'
+                  : 'Activate Family Free'
+                : isAr
+                ? `اختيار باقة 3 هواتف (${price3Devices} ج.م)`
+                : 'Select 3-Phones Plan'}
+            </span>
           </button>
         </div>
       </div>
 
-      {/* Pre-Payment WhatsApp Reassurance & Free Trial Guarantee */}
+      {/* Pre-Payment / Free Promo Reassurance & WhatsApp Help */}
       <div className="p-5 rounded-3xl orange-surface-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="text-sm font-black text-[#111114] dark:text-white flex items-center gap-2">
             <ShieldCheck className="w-5 h-5 text-[#FF7900] shrink-0" />
-            <span>جرّبي مجاناً أولاً أو اسألينا قبل الدفع مباشرة</span>
+            <span>
+              {isFreePromo
+                ? 'استمتعي بكل المزايا مجاناً الآن — وفريقنا معكِ في أي خطوة'
+                : 'جرّبي مجاناً أولاً أو اسألينا قبل الدفع مباشرة'}
+            </span>
           </div>
           <p className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed">
-            لديكِ 24 ساعة مجانية كاملة لتجربة ربط هاتف طفلكِ والتأكد من عمل الرادار. ولو عندك أي سؤال قبل الدفع، اضغطي على زر الواتساب المباشر.
+            {isFreePromo
+              ? 'جميع المزايا متاحة مجاناً بمناسبة الإصدار الجديد والتحديث الأخير بدون أي رسوم. وإذا احتجتِ مساعدة في ربط هاتف طفلكِ تواصل معنا فوراً عبر الواتساب.'
+              : 'لديكِ 24 ساعة مجانية كاملة لتجربة ربط هاتف طفلكِ والتأكد من عمل الرادار. ولو عندك أي سؤال قبل الدفع، اضغطي على زر الواتساب المباشر.'}
           </p>
         </div>
         <a
           href={`https://wa.me/${cleanWhatsapp}?text=${encodeURIComponent(
-            `السلام عليكم، أستفسر عن باقات تطبيق ماميز وتجربة الـ 24 ساعة المجانية قبل الاشتراك`
+            isFreePromo
+              ? 'السلام عليكم، أجرب تطبيق ماميز (Mammies) في الفترة المجانية وأحتاج مساعدة سريعة'
+              : 'السلام عليكم، أستفسر عن باقات تطبيق ماميز وتجربة الـ 24 ساعة المجانية قبل الاشتراك'
           )}`}
           target="_blank"
           rel="noopener noreferrer"
@@ -525,7 +637,8 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
         </a>
       </div>
 
-      {/* Payment & Transfer Box (Manual Transfer + Fawry Gateway) */}
+      {/* Payment & Transfer Box (Only rendered when Free Launch Promo is turned OFF) */}
+      {!isFreePromo && (
       <div
         id="payment-transfer-box"
         className="p-6 sm:p-8 rounded-3xl orange-surface-card space-y-6"
@@ -683,16 +796,16 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
             <div className="p-3 rounded-xl bg-white dark:bg-[#18181B] border border-[#FF7900]/35 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-bold text-[#111114] dark:text-neutral-200">
                 {isAr
-                  ? 'لربط الباقة تلقائياً بحسابكِ ومتابعة طلبكِ: سجّلي الدخول بحساب Google قبل أو بعد الإرسال.'
-                  : 'Sign in with Google to link your subscription automatically.'}
+                  ? 'لربط الباقة تلقائياً بحسابكِ ومتابعة طلبكِ: سجّلي الدخول بالبريد أو بحساب Google.'
+                  : 'Sign in with Email or Google to link your subscription automatically.'}
               </span>
               <button
                 type="button"
-                onClick={() => signInWithGoogle()}
+                onClick={() => openAuthModal()}
                 disabled={authLoading}
                 className="min-h-[34px] px-3.5 rounded-lg bg-[#111114] hover:bg-[#FF7900] text-white font-black text-xs cursor-pointer transition disabled:opacity-60"
               >
-                {authLoading ? (isAr ? 'جارٍ الدخول...' : 'Wait...') : isAr ? 'دخول سريع بـ Google' : 'Sign in with Google'}
+                {authLoading ? (isAr ? 'جارٍ الدخول...' : 'Wait...') : isAr ? 'تفعيل مجاني / دخول' : 'Free Sign In'}
               </button>
             </div>
           )}
@@ -806,6 +919,7 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
           </div>
         </form>
       </div>
+      )}
 
       {/* Trust & Guarantee Strip — Luxury Dark Orange */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center text-xs pt-4 border-t border-[#FF7900]/25">

@@ -1,11 +1,15 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
   User,
+  createUserWithEmailAndPassword,
   getRedirectResult,
   onAuthStateChanged,
+  sendEmailVerification,
+  signInWithEmailAndPassword,
   signInWithPopup,
   signInWithRedirect,
   signOut,
+  updateProfile,
 } from 'firebase/auth';
 import {
   doc,
@@ -55,6 +59,7 @@ export interface AppConfig {
   plan2DevicesPriceEgp: number;
   plan3DevicesPriceEgp: number;
   proMonthlyPriceEgp: number;
+  freeLaunchPromoEnabled: boolean;
   proPlanEnabled: boolean;
   maintenanceMode: boolean;
   supportContact: string;
@@ -85,6 +90,7 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   plan2DevicesPriceEgp: 150,
   plan3DevicesPriceEgp: 200,
   proMonthlyPriceEgp: 99,
+  freeLaunchPromoEnabled: true,
   proPlanEnabled: true,
   maintenanceMode: false,
   supportContact: 'support@mammies.app',
@@ -133,8 +139,13 @@ interface FirebaseContextValue {
   isAndroid: boolean;
   authLoading: boolean;
   authError: string | null;
+  isAuthModalOpen: boolean;
+  openAuthModal: () => void;
+  closeAuthModal: () => void;
   clearAuthError: () => void;
   signInWithGoogle: () => Promise<User | null>;
+  signUpWithEmail: (name: string, email: string, password: string) => Promise<User | null>;
+  signInWithEmail: (email: string, password: string) => Promise<User | null>;
   signOutUser: () => Promise<void>;
 }
 
@@ -148,6 +159,7 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [appConfig, setAppConfig] = useState<AppConfig>(DEFAULT_APP_CONFIG);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isInAppBrowser] = useState(() => detectInAppBrowser());
   const [isAndroid] = useState(() => isAndroidBrowser());
 
@@ -175,6 +187,7 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             plan2DevicesPriceEgp: Number(data.plan2DevicesPriceEgp ?? DEFAULT_APP_CONFIG.plan2DevicesPriceEgp),
             plan3DevicesPriceEgp: Number(data.plan3DevicesPriceEgp ?? DEFAULT_APP_CONFIG.plan3DevicesPriceEgp),
             proMonthlyPriceEgp: Number(data.proMonthlyPriceEgp ?? DEFAULT_APP_CONFIG.proMonthlyPriceEgp),
+            freeLaunchPromoEnabled: data.freeLaunchPromoEnabled !== false,
             proPlanEnabled: data.proPlanEnabled !== false,
             maintenanceMode: Boolean(data.maintenanceMode),
             supportContact: String(data.supportContact ?? DEFAULT_APP_CONFIG.supportContact),
@@ -282,7 +295,8 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         const userRef = doc(db, 'users', uid);
         const existingSnap = await getDoc(userRef);
 
-        if (!existingSnap.exists() && firebaseUser.emailVerified && email) {
+        const isPasswordProvider = firebaseUser.providerData.some((p) => p.providerId === 'password');
+        if (!existingSnap.exists() && (firebaseUser.emailVerified || isPasswordProvider) && email) {
           await setDoc(userRef, {
             uid,
             displayName,
@@ -325,6 +339,9 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             }
             if (staleWaSet.has(String(existing.customerServicePhone ?? '').trim())) {
               patch.customerServicePhone = DEFAULT_APP_CONFIG.customerServicePhone;
+            }
+            if (existing.freeLaunchPromoEnabled === undefined) {
+              patch.freeLaunchPromoEnabled = true;
             }
             if (Object.keys(patch).length > 0) {
               patch.updatedBy = uid;
@@ -401,11 +418,115 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       });
   }, []);
 
+  const openAuthModal = () => {
+    setAuthError(null);
+    setIsAuthModalOpen(true);
+  };
+
+  const closeAuthModal = () => {
+    setIsAuthModalOpen(false);
+  };
+
+  const signUpWithEmail = async (
+    name: string,
+    emailInput: string,
+    password: string
+  ): Promise<User | null> => {
+    const cleanEmail = emailInput.trim().toLowerCase();
+    const cleanName = (name.trim() || cleanEmail.split('@')[0] || 'أم ماميز').slice(0, 100);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
+      setAuthError('يرجى كتابة بريد إلكتروني صحيح.');
+      return null;
+    }
+    if (password.length < 6) {
+      setAuthError('كلمة المرور يجب أن تكون 6 أحرف أو أرقام على الأقل.');
+      return null;
+    }
+
+    setAuthLoading(true);
+    setAuthError(null);
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
+      if (cleanName) {
+        await updateProfile(cred.user, { displayName: cleanName }).catch(() => {});
+      }
+      await setDoc(
+        doc(db, 'users', cred.user.uid),
+        {
+          uid: cred.user.uid,
+          displayName: cleanName,
+          email: cleanEmail,
+          plan: 'free',
+          status: 'active',
+          role: 'mom',
+          babyName: 'آدم',
+          babyAgeMonths: 7,
+          babyWeight: '8.2',
+          lastPeriodDate: '2026-03-01',
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      ).catch(() => {});
+      sendEmailVerification(cred.user).catch(() => {});
+      void trackAppEvent('sign_in', 'email_signup', cred.user);
+      setIsAuthModalOpen(false);
+      return cred.user;
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.includes('email-already-in-use')) {
+        setAuthError('هذا البريد مسجل بالفعل — اضغطي على «تسجيل الدخول» وأدخلي كلمة المرور.');
+      } else if (msg.includes('invalid-email')) {
+        setAuthError('صيغة البريد الإلكتروني غير صحيحة.');
+      } else if (msg.includes('weak-password')) {
+        setAuthError('يرجى اختيار كلمة مرور من 6 أحرف على الأقل.');
+      } else if (msg.includes('operation-not-allowed')) {
+        setAuthError('يلزم تفعيل الدخول بالبريد وكلمة المرور (Email/Password) من لوحة Firebase Authentication.');
+      } else {
+        setAuthError('تعذر إنشاء الحساب حالياً، يرجى المحاولة مرة أخرى.');
+      }
+      return null;
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const signInWithEmail = async (emailInput: string, password: string): Promise<User | null> => {
+    const cleanEmail = emailInput.trim().toLowerCase();
+    if (!cleanEmail || !password) {
+      setAuthError('يرجى إدخال البريد الإلكتروني وكلمة المرور.');
+      return null;
+    }
+    setAuthLoading(true);
+    setAuthError(null);
+    try {
+      const cred = await signInWithEmailAndPassword(auth, cleanEmail, password);
+      void trackAppEvent('sign_in', 'email_login', cred.user);
+      setIsAuthModalOpen(false);
+      return cred.user;
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.includes('invalid-credential') || msg.includes('wrong-password') || msg.includes('user-not-found')) {
+        setAuthError('البريد الإلكتروني أو كلمة المرور غير صحيحة.');
+      } else if (msg.includes('too-many-requests')) {
+        setAuthError('تم تكرار المحاولات كثيراً، يرجى الانتظار قليلاً ثم المحاولة.');
+      } else if (msg.includes('operation-not-allowed')) {
+        setAuthError('يلزم تفعيل الدخول بالبريد وكلمة المرور (Email/Password) من لوحة Firebase Authentication.');
+      } else {
+        setAuthError('تعذر تسجيل الدخول حالياً، يرجى التحقق من البيانات.');
+      }
+      return null;
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
   const signInWithGoogle = async (): Promise<User | null> => {
     if (isInAppBrowser) {
       setAuthError(
-        'متصفح فيسبوك أو تيك توك الداخلي يمنع نافذة تسجيل دخول Google. اضغطي على زر "فتح في متصفح Chrome" بالأعلى أو القائمة ⋮ ← فتح في المتصفح لإتمام الدخول في ثانية.'
+        'متصفح فيسبوك أو تيك توك يمنع نافذة Google — سجلي فوراً بالبريد وكلمة المرور هنا في ثوانٍ بدون مغادرة التطبيق!'
       );
+      setIsAuthModalOpen(true);
       return null;
     }
 
@@ -416,6 +537,7 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       if (res?.user) {
         void trackAppEvent('sign_in', 'google_popup', res.user);
       }
+      setIsAuthModalOpen(false);
       return res.user;
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -433,17 +555,20 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
 
       if (msg.includes('popup-closed-by-user')) {
-        setAuthError('تم إغلاق نافذة تسجيل الدخول قبل الإتمام.');
+        setAuthError('تم إغلاق نافذة Google قبل الإتمام — يمكنكِ التسجيل بالبريد الإلكتروني بالأسفل فوراً.');
       } else if (msg.includes('disallowed_useragent')) {
         setAuthError(
-          'يرجى فتح الموقع في متصفح Chrome أو Safari (من القائمة ⋮ بالأعلى) لإتمام تسجيل الدخول بحساب Google.'
+          'هذا المتصفح يمنع نافذة Google — سجلي بالبريد وكلمة المرور هنا في ثوانٍ أو افتحي في Chrome.'
         );
+        setIsAuthModalOpen(true);
       } else if (msg.includes('popup-blocked')) {
-        setAuthError('حظر المتصفح نافذة تسجيل الدخول المنبثقة. يرجى السماح بها أو الفتح في Chrome.');
+        setAuthError('تم حظر النافذة المنبثقة — يمكنكِ التسجيل بالبريد وكلمة المرور بالأسفل فوراً.');
+        setIsAuthModalOpen(true);
       } else if (msg.includes('unauthorized-domain')) {
-        setAuthError('نطاق هذا الموقع غير مضاف بعد في نطاقات تسجيل الدخول المصرح بها في Firebase.');
+        setAuthError('نطاق هذا الموقع غير مضاف في Authorized domains بـ Firebase — استخدمي التسجيل بالبريد الإلكتروني هنا فوراً.');
+        setIsAuthModalOpen(true);
       } else {
-        setAuthError('تعذر تسجيل الدخول حالياً، يرجى المحاولة مرة أخرى.');
+        setAuthError('تعذر تسجيل الدخول بـ Google حالياً، يمكنكِ التسجيل بالبريد وكلمة المرور فوراً.');
       }
       return null;
     } finally {
@@ -463,7 +588,7 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   // 1-Day Free Trial (24 hours) & Device Quota Calculation
-  const isOwner = Boolean(user?.email && user.email.toLowerCase() === OWNER_EMAIL);
+  const isOwner = Boolean(user?.emailVerified && user?.email?.toLowerCase() === OWNER_EMAIL);
   const userCreatedAt = userProfile?.createdAt?.toDate ? userProfile.createdAt.toDate() : null;
 
   const { isTrialExpired: rawExpired, trialRemainingHours } = computeTrialStatus(
@@ -471,16 +596,18 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     appConfig.freeTrialHours || 24
   );
 
-  const isTrialExpired = Boolean(
-    rawExpired && userProfile?.plan === 'free' && !isAdmin && !isOwner
-  );
+  const isTrialExpired = appConfig.freeLaunchPromoEnabled
+    ? false
+    : Boolean(rawExpired && userProfile?.plan === 'free' && !isAdmin && !isOwner);
 
-  const maxAllowedDevices = computeMaxAllowedDevices(
-    userProfile?.plan || 'free',
-    isTrialExpired,
-    Boolean(isAdmin || isOwner),
-    appConfig.maxProDevices || 10
-  );
+  const maxAllowedDevices = appConfig.freeLaunchPromoEnabled
+    ? Math.max(3, appConfig.maxProDevices || 5)
+    : computeMaxAllowedDevices(
+        userProfile?.plan || 'free',
+        isTrialExpired,
+        Boolean(isAdmin || isOwner),
+        appConfig.maxProDevices || 10
+      );
 
   return (
     <FirebaseContext.Provider
@@ -497,8 +624,13 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         isAndroid,
         authLoading,
         authError,
+        isAuthModalOpen,
+        openAuthModal,
+        closeAuthModal,
         clearAuthError: () => setAuthError(null),
         signInWithGoogle,
+        signUpWithEmail,
+        signInWithEmail,
         signOutUser,
       }}
     >

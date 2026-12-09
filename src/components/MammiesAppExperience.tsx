@@ -75,7 +75,7 @@ export const MammiesAppExperience: React.FC<MammiesAppExperienceProps> = ({
   onOpenInstallModal,
   onOpenAIChat,
 }) => {
-  const { user, userProfile, signInWithGoogle } = useFirebase();
+  const { user, userProfile, openAuthModal } = useFirebase();
   const [activeTab, setActiveTab] = useState<'child' | 'vaccines' | 'pregnancy' | 'food' | 'community'>('child');
   const [inPhoneFrame, setInPhoneFrame] = useState(false);
 
@@ -351,10 +351,10 @@ export const MammiesAppExperience: React.FC<MammiesAppExperienceProps> = ({
                 <span>كل ما تحتاجينه لمتابعة صحة ونمو طفلكِ.</span>
                 <button
                   type="button"
-                  onClick={() => signInWithGoogle()}
-                  className="text-[#1D4ED8] dark:text-[#60A5FA] underline font-bold cursor-pointer"
+                  onClick={() => openAuthModal()}
+                  className="text-[#FF7900] underline font-bold cursor-pointer"
                 >
-                  سجلي الدخول لحفظ السجلات سحابياً
+                  سجلي مجاناً بالبريد أو Google لحفظ السجلات سحابياً
                 </button>
               </>
             )}

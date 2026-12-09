@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { collectProjectSourceFiles, crc32, createZipBuffer } from './zipBuilder.ts';
-import { parseRepoInput } from './sourceExportRoute.ts';
+import { computeGitBlobSha, isValidUtf8Text, parseRepoInput } from './sourceExportRoute.ts';
 
 test('crc32 produces standard IEEE 802.3 checksum', () => {
   assert.equal(crc32(Buffer.from('123456789', 'utf8')), 0xcbf43926);
@@ -95,4 +95,13 @@ test('parseRepoInput normalizes plain repo names and full GitHub URLs with queri
     owner: 'user1',
     repo: 'mammies',
   });
+});
+
+test('computeGitBlobSha matches standard git hash-object SHA-1 and isValidUtf8Text separates text from binaries', () => {
+  assert.equal(
+    computeGitBlobSha(Buffer.from('hello\n', 'utf8')),
+    'ce013625030ba8dba906f756967f9e9ca394464a'
+  );
+  assert.equal(isValidUtf8Text(Buffer.from('{"name":"ماميز"}\n', 'utf8')), true);
+  assert.equal(isValidUtf8Text(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00])), false);
 });
