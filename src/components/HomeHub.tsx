@@ -484,8 +484,8 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                 {appConfig.announcementActive && appConfig.announcementBody
                   ? appConfig.announcementBody
                   : isAr
-                  ? 'فترة مجانية تماماً لكل الاشتراكات وربط هواتف الأبناء — جرّبي الآن ومش هتخسري!'
-                  : 'All subscriptions and child phone links are completely free for a limited launch period!'}
+                  ? `عرض إطلاق مجاني مؤقت بمناسبة الإصدار الجديد (بدلاً من ${appConfig.plan1DevicePriceEgp || 99} ج.م/شهر) لكل المزايا وربط الهواتف!`
+                  : `Limited-time free launch period (reg. ${appConfig.plan1DevicePriceEgp || 99} EGP/mo) for all features and child phone links!`}
               </span>
             </div>
           </div>
@@ -856,8 +856,8 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                   <span>
                     {isFreePromo
                       ? isAr
-                        ? 'مجاناً بدون فيزا أو اشتراك حالي'
-                        : '100% Free — No card required'
+                        ? `مجاناً الآن خلال فترة الإطلاق (بدلاً من ${appConfig.plan1DevicePriceEgp || 99} ج.م/شهر)`
+                        : `Free during launch (reg. ${appConfig.plan1DevicePriceEgp || 99} EGP/mo) — No card required`
                       : isAr
                       ? `الباقات تبدأ من ${appConfig.plan1DevicePriceEgp || 99} ج.م/شهر`
                       : `From ${appConfig.plan1DevicePriceEgp || 99} EGP/mo`}

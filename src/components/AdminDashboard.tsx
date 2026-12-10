@@ -215,6 +215,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
   const [isDeployBoxOpen, setIsDeployBoxOpen] = useState(true);
   const [ghRepoInput, setGhRepoInput] = useState('mammies');
   const [ghTokenInput, setGhTokenInput] = useState('');
+  const [showGhToken, setShowGhToken] = useState(false);
   const [isPushingGithub, setIsPushingGithub] = useState(false);
   const [ghPushError, setGhPushError] = useState<string | null>(null);
   const [ghPushResult, setGhPushResult] = useState<{
@@ -284,8 +285,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
       setGhPushError('اكتب اسم الريبو على GitHub (مثال: mammies).');
       return;
     }
-    if (!ghTokenInput.trim()) {
+    const rawToken = ghTokenInput.trim();
+    if (!rawToken) {
       setGhPushError('الصق كود الربط (Token) من GitHub أولاً.');
+      return;
+    }
+
+    const embeddedToken = rawToken.match(
+      /(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{20,255}|github_pat_[A-Za-z0-9_]{20,255}/
+    );
+    const cleanToken = embeddedToken ? embeddedToken[0] : rawToken;
+    if (!/^[\x21-\x7E]{10,255}$/.test(cleanToken)) {
+      setGhPushError(
+        'الخانة فيها كلام عربي أو حروف غلط مش كود GitHub! امسح الخانة والصق فقط الكود الإنجليزي اللي بيبدأ بـ ghp_ أو github_pat_.'
+      );
       return;
     }
 
@@ -306,7 +319,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
         headers,
         body: JSON.stringify({
           repo: ghRepoInput.trim(),
-          token: ghTokenInput.trim(),
+          token: cleanToken,
         }),
       });
 
@@ -1054,15 +1067,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
                   <label className="block text-[11px] font-bold text-stone-600 dark:text-stone-300">
                     كود الربط (الصق الـ Token هنا — لا يُحفظ)
                   </label>
-                  <input
-                    type="password"
-                    value={ghTokenInput}
-                    onChange={(e) => setGhTokenInput(e.target.value)}
-                    placeholder="ghp_..."
-                    dir="ltr"
-                    autoComplete="off"
-                    className="w-full min-h-[44px] px-3.5 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] text-xs font-mono text-stone-900 dark:text-white"
-                  />
+                  <div className="relative">
+                    <input
+                      type={showGhToken ? 'text' : 'password'}
+                      value={ghTokenInput}
+                      onChange={(e) => {
+                        setGhTokenInput(e.target.value);
+                        if (ghPushError) setGhPushError(null);
+                      }}
+                      placeholder="ghp_..."
+                      dir="ltr"
+                      autoComplete="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      className="w-full min-h-[44px] ps-3.5 pe-10 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] text-xs font-mono text-stone-900 dark:text-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowGhToken((v) => !v)}
+                      aria-label={showGhToken ? 'إخفاء الكود' : 'إظهار الكود'}
+                      className="absolute end-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 dark:hover:text-white p-1 cursor-pointer"
+                    >
+                      {showGhToken ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                 </div>
 
                 <div className="sm:col-span-3">

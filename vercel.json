@@ -7,7 +7,7 @@
   },
   "rewrites": [
     {
-      "source": "/((?!api/|assets/).*)",
+      "source": "/((?!api/|assets/|robots\\.txt|sitemap\\.xml).*)",
       "destination": "/index.html"
     }
   ]

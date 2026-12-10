@@ -82,17 +82,46 @@ Language & Tone:
       parts: [{ text: message.slice(0, 3000) }],
     });
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-4-hydrogen',
-      contents,
-      config: {
-        systemInstruction,
-        tools: [{ googleSearch: {} }],
-      },
-    });
+    const modelsToTry = ['gemini-4-hydrogen', 'gemini-3.5-flash-lite'] as const;
+    let replyText = '';
+    let lastErr: unknown = null;
 
-    const text = response.text?.trim();
-    if (!text) {
+    for (const modelName of modelsToTry) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const response = await ai.models.generateContent({
+            model: modelName,
+            contents,
+            config: {
+              systemInstruction,
+            },
+          });
+          const candidate = response.text?.trim();
+          if (candidate) {
+            replyText = candidate;
+            break;
+          }
+        } catch (err) {
+          lastErr = err;
+          const status =
+            err && typeof err === 'object' && 'status' in err
+              ? Number((err as { status?: unknown }).status)
+              : 0;
+          if (status === 400 || status === 401 || status === 403) {
+            throw err;
+          }
+          if (attempt === 0) {
+            await new Promise((resolve) => setTimeout(resolve, 650));
+          }
+        }
+      }
+      if (replyText) break;
+    }
+
+    if (!replyText) {
+      if (lastErr) {
+        console.error('Gemini AI Chat Error after retries:', lastErr);
+      }
       return {
         status: 503,
         body: { error: UNAVAILABLE_MESSAGE },
@@ -101,7 +130,7 @@ Language & Tone:
 
     return {
       status: 200,
-      body: { reply: text, source: 'gemini' },
+      body: { reply: replyText, source: 'gemini' },
     };
   } catch (err) {
     console.error('Gemini AI Chat Error:', err);

@@ -9,9 +9,11 @@ import {
   LogIn,
   ExternalLink,
   AlertCircle,
+  Phone,
 } from 'lucide-react';
 import { useFirebase, buildChromeIntentUrl } from '../contexts/FirebaseContext';
 import { Language } from '../utils/translations';
+import { submitVisitorLead } from '../utils/visitorTracking';
 
 interface AuthModalProps {
   language: Language;
@@ -35,6 +37,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ language, appUrl }) => {
 
   const [mode, setMode] = useState<'signup' | 'login'>('signup');
   const [name, setName] = useState('');
+  const [whatsapp, setWhatsapp] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
@@ -46,7 +49,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({ language, appUrl }) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (mode === 'signup') {
-      await signUpWithEmail(name, email, password);
+      const createdUser = await signUpWithEmail(name, email, password);
+      if (createdUser) {
+        const trimmedWa = whatsapp.trim();
+        if (trimmedWa) {
+          void submitVisitorLead({
+            contactInput: trimmedWa,
+            name: name.trim() || createdUser.displayName || undefined,
+            source: 'auth_signup',
+          }).catch(() => {});
+        }
+        setWhatsapp('');
+      }
     } else {
       await signInWithEmail(email, password);
     }
@@ -156,16 +170,30 @@ export const AuthModal: React.FC<AuthModalProps> = ({ language, appUrl }) => {
           {/* Email & Password Form */}
           <form onSubmit={handleSubmit} className="space-y-3">
             {mode === 'signup' && (
-              <div className="relative">
-                <UserIcon className="w-4 h-4 text-neutral-400 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder={isAr ? 'الاسم (مثال: أم آدم)' : 'Your Name'}
-                  className="w-full min-h-[46px] ps-10 pe-3.5 rounded-xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 text-sm text-[#111114] dark:text-white focus:outline-none focus:border-[#FF7900]"
-                />
-              </div>
+              <>
+                <div className="relative">
+                  <UserIcon className="w-4 h-4 text-neutral-400 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder={isAr ? 'الاسم (مثال: أم آدم)' : 'Your Name'}
+                    className="w-full min-h-[46px] ps-10 pe-3.5 rounded-xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 text-sm text-[#111114] dark:text-white focus:outline-none focus:border-[#FF7900]"
+                  />
+                </div>
+
+                <div className="relative">
+                  <Phone className="w-4 h-4 text-neutral-400 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="tel"
+                    dir="ltr"
+                    value={whatsapp}
+                    onChange={(e) => setWhatsapp(e.target.value)}
+                    placeholder={isAr ? 'رقم الواتساب للتفعيل والمتابعة (اختياري)' : 'WhatsApp number (optional)'}
+                    className="w-full min-h-[46px] ps-10 pe-3.5 rounded-xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 text-sm text-[#111114] dark:text-white focus:outline-none focus:border-[#FF7900]"
+                  />
+                </div>
+              </>
             )}
 
             <div className="relative">

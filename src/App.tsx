@@ -36,6 +36,8 @@ import { CustomerSupportWidget } from './components/CustomerSupportWidget';
 import { DisclaimerModal } from './components/DisclaimerModal';
 import { InstallInstructionsModal } from './components/InstallInstructionsModal';
 import { AuthModal } from './components/AuthModal';
+import { CompliancePages } from './components/CompliancePages';
+import { resolveComplianceRoute, type CompliancePageId } from './utils/complianceRoute';
 import {
   initRetargetingPixels,
   trackSectionInterest,
@@ -156,6 +158,11 @@ function AppContent() {
 
   const initialRoute = getInitialTabFromUrl();
   const [activeTab, setActiveTab] = useState<AppTab>(initialRoute.tab);
+  const [compliancePage, setCompliancePage] = useState<CompliancePageId | null>(() =>
+    typeof window !== 'undefined'
+      ? resolveComplianceRoute(window.location.pathname, window.location.search)
+      : null
+  );
   const [radarSubTab, setRadarSubTab] = useState<'monitor' | 'geofence' | 'screentime' | 'pair'>('monitor');
   const [isAdminView, setIsAdminView] = useState<boolean>(initialRoute.admin);
   const [kidsSubTab, setKidsSubTab] = useState<'problems' | 'quran'>('problems');
@@ -226,6 +233,14 @@ function AppContent() {
     initRetargetingPixels(appConfig.metaPixelId, appConfig.tiktokPixelId, appConfig.googleTagId);
   }, [appConfig.metaPixelId, appConfig.tiktokPixelId, appConfig.googleTagId]);
 
+  useEffect(() => {
+    const onPopState = () => {
+      setCompliancePage(resolveComplianceRoute(window.location.pathname, window.location.search));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   // Light real-time SOS status watch for signed-in mothers to display indicator dot on Radar tab
   useEffect(() => {
     if (!user) {
@@ -269,7 +284,27 @@ function AppContent() {
     } catch {}
   };
 
+  const clearComplianceUrlIfNeeded = () => {
+    setCompliancePage(null);
+    if (
+      typeof window !== 'undefined' &&
+      resolveComplianceRoute(window.location.pathname, window.location.search) !== null
+    ) {
+      window.history.pushState({}, '', '/');
+    }
+  };
+
+  const openCompliancePage = (page: CompliancePageId) => {
+    setIsAdminView(false);
+    setCompliancePage(page);
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', `/${page}`);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   const handleSelectTab = (tab: AppTab) => {
+    clearComplianceUrlIfNeeded();
     setIsAdminView(false);
     setActiveTab(tab);
     trackSectionInterest(tab);
@@ -282,6 +317,7 @@ function AppContent() {
   };
 
   const openClinicWithMessage = (msg: string, consultant: ConsultantType = 'mariam') => {
+    clearComplianceUrlIfNeeded();
     setActiveConsultant(consultant);
     setChatInitialMessage(msg);
     setIsAdminView(false);
@@ -293,6 +329,7 @@ function AppContent() {
   };
 
   const openAdminPortal = () => {
+    clearComplianceUrlIfNeeded();
     setIsAdminView(true);
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -476,6 +513,23 @@ function AppContent() {
               <AdminDashboard appUrl={appUrl} />
             </Suspense>
           </div>
+        ) : compliancePage ? (
+          <div>
+            <CompliancePages
+              page={compliancePage}
+              language={language}
+              onSelectPage={openCompliancePage}
+              onBackHome={() => handleSelectTab('home')}
+              onOpenStore={() => handleSelectTab('store')}
+            />
+            <Footer
+              onOpenInstallModal={() => setIsInstallModalOpen(true)}
+              onOpenCompliancePage={openCompliancePage}
+              onOpenPwaDiagnostics={isAdmin ? () => setIsPwaDiagOpen(true) : undefined}
+              onOpenAdminPortal={openAdminPortal}
+              theme={theme}
+            />
+          </div>
         ) : activeTab === 'store' ? (
           <Suspense fallback={<TabLoadingFallback isAr={isAr} />}>
             <MammiesStore
@@ -510,6 +564,7 @@ function AppContent() {
             />
             <Footer
               onOpenInstallModal={() => setIsInstallModalOpen(true)}
+              onOpenCompliancePage={openCompliancePage}
               onOpenPwaDiagnostics={isAdmin ? () => setIsPwaDiagOpen(true) : undefined}
               onOpenAdminPortal={openAdminPortal}
               theme={theme}
@@ -669,6 +724,7 @@ function AppContent() {
                     onOpenInstallModal={() => setIsInstallModalOpen(true)}
                     onOpenInstallInstructions={() => setIsInstallInstructionsOpen(true)}
                     onOpenDisclaimer={() => setIsDisclaimerOpen(true)}
+                    onOpenCompliancePage={openCompliancePage}
                     onOpenPwaDiagnostics={isAdmin ? () => setIsPwaDiagOpen(true) : undefined}
                     onOpenAdminPortal={openAdminPortal}
                     theme={theme}

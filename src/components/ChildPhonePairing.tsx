@@ -264,6 +264,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
   const [cloudChildren, setCloudChildren] = useState<ChildDevice[]>([]);
   const [activeChildId, setActiveChildId] = useState<string>('c1');
   const [demoChildren, setDemoChildren] = useState<ChildDevice[]>(DEMO_CHILDREN);
+  const [showSignedInDemo, setShowSignedInDemo] = useState(false);
   const [demoSosAlert, setDemoSosAlert] = useState<{ childName: string; time: string; location: string } | null>(null);
   const [sosSent, setSosSent] = useState(false);
   const [capabilities, setCapabilities] = useState<ParentalCapabilities | null>(null);
@@ -519,7 +520,8 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
   }, [user, deviceRole, pairedChildDocId]);
 
   const isCloudMode = Boolean(user);
-  const children = isCloudMode ? cloudChildren : demoChildren;
+  const isUsingDemoChildren = !isCloudMode || (cloudChildren.length === 0 && showSignedInDemo);
+  const children = isUsingDemoChildren ? demoChildren : cloudChildren;
   const activeChild: ChildDevice | null =
     children.find((c) => c.id === activeChildId) || children[0] || null;
 
@@ -611,10 +613,11 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
 
   // Mom action: Lock/unlock child screen via Firestore + FCM HTTP v1 API
   const toggleLockDevice = async (childId: string) => {
-    if (!isCloudMode) {
+    if (isUsingDemoChildren) {
       setDemoChildren((prev) =>
         prev.map((c) => (c.id === childId ? { ...c, isLocked: !c.isLocked } : c))
       );
+      showToast('تم تبديل قفل الشاشة في العرض التوضيحي بنجاح!', 'success');
       return;
     }
     const target = cloudChildren.find((c) => c.id === childId);
@@ -647,10 +650,11 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
 
   // Mom action: Set allowed daily screen time + notify companion API
   const handleSetScreenTime = async (childId: string, minutes: number) => {
-    if (!isCloudMode) {
+    if (isUsingDemoChildren) {
       setDemoChildren((prev) =>
         prev.map((c) => (c.id === childId ? { ...c, allowedMinutes: minutes } : c))
       );
+      showToast(`تم ضبط الحد اليومي إلى ${minutes} دقيقة (عرض توضيحي).`, 'success');
       return;
     }
     const target = cloudChildren.find((c) => c.id === childId);
@@ -679,7 +683,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
   // Mom action: Ring remote alarm on child device via FCM + Realtime command
   const handleRingChildAlarm = async (child: ChildDevice) => {
     playAlertTone('ring');
-    if (!isCloudMode || !user) {
+    if (isUsingDemoChildren || !user) {
       showToast(`تم تشغيل نغمة التنبيه التجريبية لهاتف ${child.name}.`, 'success');
       return;
     }
@@ -700,7 +704,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
 
   // Mom action: Toggle blocked app policy (executed by Companion Android APK / synced live)
   const handleToggleBlockedApp = async (childId: string, appId: string) => {
-    if (!isCloudMode) {
+    if (isUsingDemoChildren) {
       setDemoChildren((prev) =>
         prev.map((c) => {
           if (c.id !== childId) return c;
@@ -711,6 +715,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
           return { ...c, blockedApps: next };
         })
       );
+      showToast('تم تحديث التطبيقات المحظورة في العرض التوضيحي.', 'success');
       return;
     }
     const target = cloudChildren.find((c) => c.id === childId);
@@ -741,11 +746,11 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
 
   // Mom action: Toggle App Lock master switch for selected child device
   const toggleAppLock = async (childId: string) => {
-    if (!isCloudMode) {
+    if (isUsingDemoChildren) {
       setDemoChildren((prev) =>
         prev.map((c) => (c.id === childId ? { ...c, appLockActive: !c.appLockActive } : c))
       );
-      showToast('تم تبديل حالة قفل التطبيقات والألعاب بنجاح (معاينة).', 'success');
+      showToast('تم تبديل حالة قفل التطبيقات والألعاب بنجاح (عرض توضيحي).', 'success');
       return;
     }
     const target = cloudChildren.find((c) => c.id === childId);
@@ -815,7 +820,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
 
   // Mom action: Unpair a child device
   const handleUnpairChild = async (childId: string, childName: string) => {
-    if (!isCloudMode) return;
+    if (isUsingDemoChildren) return;
     const path = `children/${childId}`;
     try {
       await deleteDoc(doc(db, 'children', childId));
@@ -1262,7 +1267,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-white/10 rounded-2xl">
             <div className="flex items-center gap-2.5 flex-wrap">
               <span className="text-xs text-neutral-500 dark:text-neutral-400 font-bold">
-                الأطفال المربوطين ({isCloudMode ? `${cloudChildren.length} / ${maxAllowedDevices}` : 'معاينة'}):
+                الأطفال المربوطين ({isCloudMode && !isUsingDemoChildren ? `${cloudChildren.length} / ${maxAllowedDevices}` : 'معاينة حية'}):
               </span>
               {children.map((child) => (
                 <button
@@ -1279,10 +1284,19 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                   <span>{child.name}</span>
                 </button>
               ))}
-              {isCloudMode && cloudChildren.length === 0 && (
+              {isCloudMode && cloudChildren.length === 0 && !showSignedInDemo && (
                 <span className="text-xs text-neutral-500 dark:text-neutral-400">
                   لا يوجد هواتف مربوطة بعد
                 </span>
+              )}
+              {isCloudMode && cloudChildren.length === 0 && showSignedInDemo && (
+                <button
+                  type="button"
+                  onClick={() => setShowSignedInDemo(false)}
+                  className="text-xs font-black text-[#FF7900] underline cursor-pointer"
+                >
+                  إنهاء المعاينة التوضيحية
+                </button>
               )}
             </div>
 
@@ -1430,6 +1444,22 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
             })}
           </div>
 
+          {/* Demo banner for signed-in mothers previewing interactive controls */}
+          {isCloudMode && cloudChildren.length === 0 && showSignedInDemo && parentTab !== 'pair' && (
+            <div className="p-3.5 rounded-2xl bg-[#FFF4EB] dark:bg-[#FF7900]/12 border border-[#FF7900]/45 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="font-bold text-[#111114] dark:text-white">
+                <strong className="text-[#FF7900]">عرض تفاعلي توضيحي:</strong> جرّبي الآن قفل الشاشة، حظر التطبيقات، وتحديد الموقع — وعند الجاهزية اربطي هاتف طفلكِ الحقيقي.
+              </div>
+              <button
+                type="button"
+                onClick={() => setParentTab('pair')}
+                className="min-h-[36px] px-4 rounded-xl bg-[#FF7900] text-white font-black cursor-pointer transition hover:opacity-95"
+              >
+                ربط هاتف طفلي الآن
+              </button>
+            </div>
+          )}
+
           {/* Empty state when signed-in Mom has 0 children on monitor/screentime tabs */}
           {isCloudMode && !activeChild && parentTab !== 'pair' && parentTab !== 'geofence' && (
             <div className="p-8 rounded-3xl bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-white/10 text-center space-y-4">
@@ -1441,17 +1471,27 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                   لم يتم ربط هاتف طفل بحسابكِ بعد
                 </h3>
                 <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                  أنشئي كود الربط الآن من تبويب «كود الربط والـ QR» ليكون جاهزاً لربط هاتف طفلكِ مجاناً في ثوانٍ.
+                  أنشئي كود الربط الآن من تبويب «كود الربط والـ QR» ليكون جاهزاً لربط هاتف طفلكِ مجاناً، أو شاهدي العرض التفاعلي الحي أولاً.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setParentTab('pair')}
-                className="min-h-[44px] px-5 rounded-2xl bg-[#FF7900] hover:bg-[#E06800] text-white text-xs font-black transition inline-flex items-center gap-2 cursor-pointer shadow-sm"
-              >
-                <QrCode className="w-4 h-4" />
-                <span>الذهاب لكود الربط والـ QR</span>
-              </button>
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setParentTab('pair')}
+                  className="min-h-[44px] px-5 rounded-2xl bg-[#FF7900] hover:bg-[#E06800] text-white text-xs font-black transition inline-flex items-center gap-2 cursor-pointer shadow-sm"
+                >
+                  <QrCode className="w-4 h-4" />
+                  <span>الذهاب لكود الربط والـ QR</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowSignedInDemo(true)}
+                  className="min-h-[44px] px-5 rounded-2xl bg-[#111114] dark:bg-white/10 hover:bg-[#1E1E24] text-white text-xs font-black transition inline-flex items-center gap-2 cursor-pointer"
+                >
+                  <Eye className="w-4 h-4 text-[#FF7900]" />
+                  <span>تجربة العرض التفاعلي الحي أولاً</span>
+                </button>
+              </div>
             </div>
           )}
 
@@ -1522,7 +1562,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                     <span>رنين هاتف الطفل بأعلى صوت</span>
                   </button>
 
-                  {isCloudMode && (
+                  {!isUsingDemoChildren && (
                     <button
                       type="button"
                       onClick={() => handleUnpairChild(activeChild.id, activeChild.name)}
@@ -1620,8 +1660,8 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                     <button
                       type="button"
                       onClick={async () => {
-                        if (!isCloudMode || !user || !activeChild) {
-                          showToast('تم إرسال طلب تحديث الموقع (معاينة).', 'success');
+                        if (isUsingDemoChildren || !user || !activeChild) {
+                          showToast('تم إرسال طلب تحديث الموقع (عرض توضيحي).', 'success');
                           return;
                         }
                         try {

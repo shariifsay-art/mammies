@@ -1,12 +1,26 @@
 import React, { useRef } from 'react';
-import { Download, ShieldCheck, Heart, Wrench, Smartphone, FileText, MessageCircle } from 'lucide-react';
+import {
+  Download,
+  ShieldCheck,
+  Heart,
+  Wrench,
+  Smartphone,
+  FileText,
+  MessageCircle,
+  MapPin,
+  Mail,
+  Tag,
+  RefreshCw,
+} from 'lucide-react';
 import { Theme } from '../utils/translations';
 import { useFirebase } from '../contexts/FirebaseContext';
+import type { CompliancePageId } from '../utils/complianceRoute';
 
 interface FooterProps {
   onOpenInstallModal: () => void;
   onOpenInstallInstructions?: () => void;
   onOpenDisclaimer?: () => void;
+  onOpenCompliancePage?: (page: CompliancePageId) => void;
   onOpenPwaDiagnostics?: () => void;
   onOpenAdminPortal?: () => void;
   theme?: Theme;
@@ -16,6 +30,7 @@ export const Footer: React.FC<FooterProps> = ({
   onOpenInstallModal,
   onOpenInstallInstructions,
   onOpenDisclaimer,
+  onOpenCompliancePage,
   onOpenPwaDiagnostics,
   onOpenAdminPortal,
 }) => {
@@ -29,6 +44,12 @@ export const Footer: React.FC<FooterProps> = ({
     digitsWhatsapp.startsWith('01') && digitsWhatsapp.length === 11
       ? `2${digitsWhatsapp}`
       : digitsWhatsapp || '201220711637';
+
+  const supportEmail =
+    appConfig.supportContact && appConfig.supportContact.includes('@')
+      ? appConfig.supportContact
+      : 'support@mammies.app';
+  const supportPhone = appConfig.customerServicePhone || '01220711637';
 
   const handleTripleTapOwner = () => {
     if (!onOpenAdminPortal) return;
@@ -44,6 +65,16 @@ export const Footer: React.FC<FooterProps> = ({
     resetTimerRef.current = setTimeout(() => {
       tapCountRef.current = 0;
     }, 1500);
+  };
+
+  const handleComplianceLink = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    page: CompliancePageId
+  ) => {
+    if (onOpenCompliancePage) {
+      e.preventDefault();
+      onOpenCompliancePage(page);
+    }
   };
 
   return (
@@ -104,7 +135,69 @@ export const Footer: React.FC<FooterProps> = ({
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-400">
+      {/* CBE Compliance Bar: Direct Official Links + Egypt Address & Email */}
+      <div className="max-w-6xl mx-auto mt-6 pt-5 border-t border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center text-xs">
+        <div className="lg:col-span-6 space-y-1.5 text-center sm:text-right text-neutral-300">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 font-bold">
+            <MapPin className="w-3.5 h-3.5 text-[#FF7900] shrink-0" />
+            <span>جمهورية مصر العربية — القاهرة، مدينة نصر، الحي العاشر، شارع مصطفى النحاس</span>
+          </div>
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-neutral-300">
+            <a href={`mailto:${supportEmail}`} className="inline-flex items-center gap-1.5 hover:text-[#FF7900] transition" dir="ltr">
+              <Mail className="w-3.5 h-3.5 text-[#FF7900]" />
+              <span>{supportEmail}</span>
+            </a>
+            <span aria-hidden="true">•</span>
+            <span dir="ltr">هاتف الدعم: {supportPhone}</span>
+          </div>
+        </div>
+
+        <nav
+          aria-label="الروابط القانونية والأسعار"
+          className="lg:col-span-6 flex flex-wrap items-center justify-center lg:justify-end gap-2"
+        >
+          <a
+            href="/pricing"
+            onClick={(e) => handleComplianceLink(e, 'pricing')}
+            className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#FF7900] text-white font-bold transition inline-flex items-center gap-1.5"
+          >
+            <Tag className="w-3.5 h-3.5 text-[#FF7900]" />
+            <span>الباقات والأسعار (99–200 ج.م)</span>
+          </a>
+          <a
+            href="/refund"
+            onClick={(e) => handleComplianceLink(e, 'refund')}
+            className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#FF7900] text-white font-bold transition inline-flex items-center gap-1.5"
+          >
+            <RefreshCw className="w-3.5 h-3.5 text-[#FF7900]" />
+            <span>سياسة الاستبدال والاسترجاع</span>
+          </a>
+          <a
+            href="/terms"
+            onClick={(e) => handleComplianceLink(e, 'terms')}
+            className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#FF7900] text-white font-bold transition inline-flex items-center gap-1.5"
+          >
+            <FileText className="w-3.5 h-3.5 text-[#FF7900]" />
+            <span>الشروط والأحكام</span>
+          </a>
+          <a
+            href="/privacy"
+            onClick={(e) => handleComplianceLink(e, 'privacy')}
+            className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#FF7900] text-white font-bold transition"
+          >
+            <span>سياسة الخصوصية</span>
+          </a>
+          <a
+            href="/contact"
+            onClick={(e) => handleComplianceLink(e, 'contact')}
+            className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#FF7900] text-white font-bold transition"
+          >
+            <span>تواصل معنا</span>
+          </a>
+        </nav>
+      </div>
+
+      <div className="max-w-6xl mx-auto mt-6 pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-400">
         <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
           <div className="flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-[#FF7900]" strokeWidth={2.25} />

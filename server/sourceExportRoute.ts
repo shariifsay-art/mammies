@@ -132,6 +132,26 @@ export function parseRepoInput(rawRepo: string): { owner?: string; repo?: string
   return {};
 }
 
+export function sanitizeGitHubToken(rawToken: string): string | null {
+  const raw = String(rawToken || '').trim();
+  if (!raw) return null;
+
+  // If the user pasted extra Arabic text or labels alongside a GitHub token, extract the token automatically
+  const embedded = raw.match(
+    /(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{20,255}|github_pat_[A-Za-z0-9_]{20,255}/
+  );
+  if (embedded) {
+    return embedded[0];
+  }
+
+  // Reject any whitespace or non-ASCII characters that would crash HTTP Authorization headers
+  if (!/^[\x21-\x7E]{10,255}$/.test(raw)) {
+    return null;
+  }
+
+  return raw;
+}
+
 type GitTreeItemInput =
   | { path: string; mode: '100644'; type: 'blob'; sha: string }
   | { path: string; mode: '100644'; type: 'blob'; content: string };
@@ -189,11 +209,18 @@ export function registerSourceExportRoute(app: Express) {
     }
 
     const body = (req.body || {}) as { token?: unknown; repo?: unknown };
-    const token = typeof body.token === 'string' ? body.token.trim() : '';
+    const rawToken = typeof body.token === 'string' ? body.token.trim() : '';
     const rawRepo = typeof body.repo === 'string' ? body.repo.trim() : '';
 
-    if (!token) {
+    if (!rawToken) {
       return res.status(400).json({ error: 'من فضلك الصق كود الربط (GitHub Token) أولاً.' });
+    }
+    const token = sanitizeGitHubToken(rawToken);
+    if (!token) {
+      return res.status(400).json({
+        error:
+          'كود الربط (Token) يحتوي على حروف عربية أو رموز غير صحيحة. امسح الخانة والصق فقط كود GitHub الإنجليزي الذي يبدأ بـ ghp_ أو github_pat_.',
+      });
     }
     if (!rawRepo) {
       return res.status(400).json({ error: 'من فضلك اكتب اسم الريبو على GitHub (مثال: mammies).' });
