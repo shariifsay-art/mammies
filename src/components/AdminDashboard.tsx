@@ -511,6 +511,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
               data.audienceGender === 'female' || data.audienceGender === 'male' || data.audienceGender === 'unspecified'
                 ? data.audienceGender
                 : undefined,
+            eventType: data.eventType ? String(data.eventType) : undefined,
+            eventLabel: data.eventLabel ? String(data.eventLabel) : undefined,
             visitorUid: data.visitorUid ? String(data.visitorUid) : undefined,
             visitorName: data.visitorName ? String(data.visitorName) : undefined,
             visitorEmail: data.visitorEmail ? String(data.visitorEmail) : undefined,

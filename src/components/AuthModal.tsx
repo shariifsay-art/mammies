@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { useFirebase, buildChromeIntentUrl } from '../contexts/FirebaseContext';
 import { Language } from '../utils/translations';
-import { submitVisitorLead } from '../utils/visitorTracking';
+import { parseVisitorLeadContact, submitVisitorLead } from '../utils/visitorTracking';
 
 interface AuthModalProps {
   language: Language;
@@ -40,6 +40,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ language, appUrl }) => {
   const [whatsapp, setWhatsapp] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [savedLeadForContact, setSavedLeadForContact] = useState('');
 
   if (!isAuthModalOpen) return null;
 
@@ -49,12 +50,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({ language, appUrl }) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (mode === 'signup') {
+      const trimmedWa = whatsapp.trim();
+      const parsedWa = trimmedWa ? parseVisitorLeadContact(trimmedWa) : null;
+      if (parsedWa && savedLeadForContact !== parsedWa.contact) {
+        setSavedLeadForContact(parsedWa.contact);
+        void submitVisitorLead({
+          contactInput: trimmedWa,
+          name: name.trim() || undefined,
+          source: 'auth_signup',
+        }).catch(() => {});
+      }
+
       const createdUser = await signUpWithEmail(name, email, password);
       if (createdUser) {
-        const trimmedWa = whatsapp.trim();
-        if (trimmedWa) {
+        if (!parsedWa && email.trim() && savedLeadForContact !== email.trim().toLowerCase()) {
+          setSavedLeadForContact(email.trim().toLowerCase());
           void submitVisitorLead({
-            contactInput: trimmedWa,
+            contactInput: email.trim(),
             name: name.trim() || createdUser.displayName || undefined,
             source: 'auth_signup',
           }).catch(() => {});

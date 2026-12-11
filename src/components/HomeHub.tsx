@@ -604,6 +604,86 @@ export const HomeHub: React.FC<HomeHubProps> = ({
         </div>
       </div>
 
+      {/* Above-the-Fold Quick WhatsApp / Email Free Activation Strip (Only for guests) */}
+      {!user && (
+        <div className="rounded-2xl sm:rounded-3xl orange-luxury-card p-4 sm:p-5 flex flex-col justify-between gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="space-y-0.5">
+              <div className="inline-flex items-center gap-1.5 text-[#FF7900] text-xs font-black">
+                <Sparkles className="w-4 h-4 text-[#FF7900]" strokeWidth={2.35} />
+                <span>
+                  {isFreePromo
+                    ? isAr
+                      ? 'تفعيل سريع في 5 ثوانٍ · مجاناً بمناسبة الإصدار الجديد'
+                      : '5-Second Activation · Free Launch Offer'
+                    : isAr
+                    ? 'هدية الترحيب · تجربة 24 ساعة مجانية'
+                    : 'Welcome Gift · 24h Free Trial'}
+                </span>
+              </div>
+              <h2 className="text-sm sm:text-base font-black tracking-tight text-white leading-snug">
+                {isAr
+                  ? 'سجّلي رقم الواتساب أو بريدكِ الآن لاستلام كود ربط هاتف طفلكِ فوراً'
+                  : 'Enter your WhatsApp or email to receive your free pairing code instantly'}
+              </h2>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => openAuthModal()}
+              className="min-h-[38px] px-3.5 rounded-xl orange-luxury-subcard text-white font-black text-xs transition flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-center whitespace-nowrap"
+            >
+              <ShieldCheck className="w-4 h-4 text-[#FF7900]" strokeWidth={2.25} />
+              <span>{isAr ? 'أو افتحي حساب كامل' : 'Full Free Account'}</span>
+            </button>
+          </div>
+
+          {leadSubmitted ? (
+            <div className="p-3 rounded-2xl bg-white/10 border border-[#FF7900]/45 text-white text-xs sm:text-sm font-bold flex items-center gap-2">
+              <Check className="w-4 h-4 text-[#FF7900] shrink-0" />
+              <span>
+                {isAr
+                  ? 'تم تسجيل بياناتكِ بنجاح! يمكنكِ تصفح كل الأقسام وتجربة رادار الأسرة مجاناً الآن.'
+                  : 'Saved! You can explore all sections and test Family Radar free now.'}
+              </span>
+            </div>
+          ) : (
+            <form onSubmit={handleSaveVisitorLead} className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <input
+                type="text"
+                value={leadName}
+                onChange={(e) => setLeadName(e.target.value)}
+                placeholder={isAr ? 'الاسم (اختياري)' : 'Name (optional)'}
+                className="sm:col-span-3 min-h-[44px] px-3.5 rounded-xl bg-white/8 border border-white/15 text-white placeholder:text-neutral-400 text-xs focus:outline-none focus:border-[#FF7900]"
+              />
+              <input
+                type="text"
+                required
+                value={leadContact}
+                onChange={(e) => {
+                  setLeadContact(e.target.value);
+                  if (leadError) setLeadError(null);
+                }}
+                placeholder={isAr ? 'رقم الواتساب (مثال: 010...) أو الإيميل' : 'WhatsApp number or email'}
+                dir="auto"
+                className="sm:col-span-5 min-h-[44px] px-3.5 rounded-xl bg-white/8 border border-white/15 text-white placeholder:text-neutral-400 text-xs focus:outline-none focus:border-[#FF7900]"
+              />
+              <button
+                type="submit"
+                disabled={leadBusy}
+                className="sm:col-span-4 min-h-[44px] px-4 rounded-xl orange-luxury-accent hover:opacity-95 text-white font-black text-xs transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 whitespace-nowrap"
+              >
+                <span>{leadBusy ? (isAr ? 'جارٍ الحفظ...' : 'Saving...') : (isAr ? 'ارسلي لي التفعيل مجاناً' : 'Get Free Access')}</span>
+              </button>
+            </form>
+          )}
+
+          {leadError && (
+            <p className="text-xs font-bold text-amber-300">{leadError}</p>
+          )}
+        </div>
+      )}
+
       {/* 4. Signature My Orange Circular & Square Feature Grid ("إمكانيات ربط هاتف الأبناء بخط عريض واضح") */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
@@ -804,190 +884,103 @@ export const HomeHub: React.FC<HomeHubProps> = ({
         </div>
       </div>
 
-      {/* 7. Free Launch Access & Visitor Lead Split Grid (Zero Price Tags When Free Promo Active) */}
-      {(!isPaidPlan || !user) && (
-        <div className={`grid grid-cols-1 ${!user && !isPaidPlan ? 'lg:grid-cols-12' : ''} gap-4 items-stretch`}>
-          {!isPaidPlan && (
-            <div
-              className={`${
-                !user ? 'lg:col-span-5' : ''
-              } rounded-3xl orange-surface-card p-5 flex flex-col justify-between gap-4`}
-            >
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-xs font-black text-[#FF7900]">
-                  <Sparkles className="w-4 h-4 shrink-0" strokeWidth={2.3} />
-                  <span>
-                    {isFreePromo
-                      ? isAr
-                        ? 'فترة مجانية تماماً بمناسبة الإصدار الجديد'
-                        : 'Free Launch Offer'
-                      : user && isTrialExpired
-                      ? isAr
-                        ? 'انتهت تجربة الـ 24 ساعة المجانية'
-                        : 'Your 24h Free Trial Has Ended'
-                      : user
-                      ? isAr
-                        ? `تجربتكِ المجانية سارية · متبقي ${trialRemainingHours} ساعة`
-                        : `Free Trial Active · ${trialRemainingHours}h left`
-                      : isAr
-                      ? 'دخول فوري بدون تسجيل'
-                      : 'Instant Guest Access'}
-                  </span>
-                </div>
-                <h2 className="text-base sm:text-lg font-black text-[#111114] dark:text-white leading-snug">
-                  {isFreePromo
+      {/* 7. Free Launch Access Banner (Full-Width Clean Card) */}
+      {!isPaidPlan && (
+        <div className="rounded-3xl orange-surface-card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-2 max-w-2xl">
+            <div className="flex items-center gap-2 text-xs font-black text-[#FF7900]">
+              <Sparkles className="w-4 h-4 shrink-0" strokeWidth={2.3} />
+              <span>
+                {isFreePromo
+                  ? isAr
+                    ? 'فترة مجانية تماماً بمناسبة الإصدار الجديد'
+                    : 'Free Launch Offer'
+                  : user && isTrialExpired
+                  ? isAr
+                    ? 'انتهت تجربة الـ 24 ساعة المجانية'
+                    : 'Your 24h Free Trial Has Ended'
+                  : user
+                  ? isAr
+                    ? `تجربتكِ المجانية سارية · متبقي ${trialRemainingHours} ساعة`
+                    : `Free Trial Active · ${trialRemainingHours}h left`
+                  : isAr
+                  ? 'دخول فوري بدون تسجيل'
+                  : 'Instant Guest Access'}
+              </span>
+            </div>
+            <h2 className="text-base sm:text-lg font-black text-[#111114] dark:text-white leading-snug">
+              {isFreePromo
+                ? isAr
+                  ? 'فعّلي رادار الأسرة ومدير هواتف الأبناء مجاناً الآن — جرّبي ومش هتخسري!'
+                  : 'Activate Family Radar & Child Phone Control free now!'
+                : user && isTrialExpired
+                ? isAr
+                  ? 'اشتركي في باقات ماميز لحفظ سجلات الأسرة وتفعيل رادار الأسرة'
+                  : 'Upgrade to Mammies Pro to unlock full Family Radar'
+                : isAr
+                ? 'جربي رادار الأسرة والطبيبة مجاناً أو سجلي لحفظ السجلات'
+                : 'Try Family Radar & Smart Clinic free or sign in'}
+            </h2>
+            <p className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="inline-flex items-center gap-1">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#FF7900]" />
+                <span>{isAr ? 'آمن ومشفر للأسرة' : 'Safe & encrypted'}</span>
+              </span>
+              <span>·</span>
+              <span>
+                {isFreePromo
+                  ? isAr
+                    ? `مجاناً الآن خلال فترة الإطلاق (بدلاً من ${appConfig.plan1DevicePriceEgp || 99} ج.م/شهر)`
+                    : `Free during launch (reg. ${appConfig.plan1DevicePriceEgp || 99} EGP/mo) — No card required`
+                  : isAr
+                  ? `الباقات تبدأ من ${appConfig.plan1DevicePriceEgp || 99} ج.م/شهر`
+                  : `From ${appConfig.plan1DevicePriceEgp || 99} EGP/mo`}
+              </span>
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            {!user ? (
+              <button
+                type="button"
+                onClick={() => openAuthModal()}
+                disabled={authLoading}
+                className="min-h-[44px] px-5 rounded-xl orange-luxury-accent hover:opacity-95 text-white font-black text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              >
+                <Sparkles className="w-4 h-4 shrink-0" />
+                <span>
+                  {authLoading
                     ? isAr
-                      ? 'فعّلي رادار الأسرة ومدير هواتف الأبناء مجاناً الآن — جرّبي ومش هتخسري!'
-                      : 'Activate Family Radar & Child Phone Control free now!'
-                    : user && isTrialExpired
-                    ? isAr
-                      ? 'اشتركي في باقات ماميز لحفظ سجلات الأسرة وتفعيل رادار الأسرة'
-                      : 'Upgrade to Mammies Pro to unlock full Family Radar'
+                      ? 'جارٍ الدخول...'
+                      : 'Wait...'
                     : isAr
-                    ? 'جربي رادار الأسرة والطبيبة مجاناً أو سجلي بـ Google لحفظ السجلات'
-                    : 'Try Family Radar & Smart Clinic free or sign in with Google'}
-                </h2>
-                <p className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="inline-flex items-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#FF7900]" />
-                    <span>{isAr ? 'آمن ومشفر للأسرة' : 'Safe & encrypted'}</span>
-                  </span>
-                  <span>·</span>
-                  <span>
-                    {isFreePromo
-                      ? isAr
-                        ? `مجاناً الآن خلال فترة الإطلاق (بدلاً من ${appConfig.plan1DevicePriceEgp || 99} ج.م/شهر)`
-                        : `Free during launch (reg. ${appConfig.plan1DevicePriceEgp || 99} EGP/mo) — No card required`
-                      : isAr
-                      ? `الباقات تبدأ من ${appConfig.plan1DevicePriceEgp || 99} ج.م/شهر`
-                      : `From ${appConfig.plan1DevicePriceEgp || 99} EGP/mo`}
-                  </span>
-                </p>
-              </div>
+                    ? 'فعّلي حسابكِ مجاناً الآن'
+                    : 'Activate Free Account'}
+                </span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => openRadarAt('pair')}
+                className="min-h-[44px] px-5 rounded-xl orange-luxury-accent hover:opacity-95 text-white font-black text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <QrCode className="w-4 h-4 shrink-0" />
+                <span>{isAr ? 'ربط هاتف طفل مجاناً' : 'Pair Child Phone Free'}</span>
+              </button>
+            )}
 
-              <div className="flex flex-wrap items-center gap-2.5">
-                {!user ? (
-                  <button
-                    type="button"
-                    onClick={() => openAuthModal()}
-                    disabled={authLoading}
-                    className="flex-1 min-h-[44px] px-4 rounded-xl orange-luxury-accent hover:opacity-95 text-white font-black text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
-                  >
-                    <Sparkles className="w-4 h-4 shrink-0" />
-                    <span>
-                      {authLoading
-                        ? isAr
-                          ? 'جارٍ الدخول...'
-                          : 'Wait...'
-                        : isAr
-                        ? 'فعّلي حسابكِ مجاناً الآن'
-                        : 'Activate Free Account'}
-                    </span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => openRadarAt('pair')}
-                    className="flex-1 min-h-[44px] px-4 rounded-xl orange-luxury-accent hover:opacity-95 text-white font-black text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <QrCode className="w-4 h-4 shrink-0" />
-                    <span>{isAr ? 'ربط هاتف طفل مجاناً' : 'Pair Child Phone Free'}</span>
-                  </button>
-                )}
-
-                <a
-                  href={`https://wa.me/${cleanWa}?text=${encodeURIComponent(
-                    'السلام عليكم، أستخدم تطبيق ماميز (Mammies) وأرغب في مساعدة سريعة في ربط الهاتف'
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-h-[44px] px-4 rounded-xl bg-[#111114] dark:bg-white/10 hover:bg-[#1E1E24] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 transition shrink-0"
-                >
-                  <MessageCircle className="w-4 h-4 text-[#FF7900]" />
-                  <span>{isAr ? 'واتساب' : 'WhatsApp'}</span>
-                </a>
-              </div>
-            </div>
-          )}
-
-          {!user && (
-            <div className="lg:col-span-7 rounded-3xl orange-luxury-card p-5 flex flex-col justify-between gap-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="inline-flex items-center gap-1.5 text-[#FF7900] text-xs font-black">
-                    <Sparkles className="w-4 h-4 text-[#FF7900]" strokeWidth={2.35} />
-                    <span>
-                      {isFreePromo
-                        ? isAr
-                          ? 'هدية الإصدار الجديد · مجاناً بالكامل'
-                          : 'New Release Gift · 100% Free'
-                        : isAr
-                        ? 'هدية الترحيب · تجربة 24 ساعة مجانية'
-                        : 'Welcome Gift · 24h Free Trial'}
-                    </span>
-                  </div>
-                  <h2 className="text-base sm:text-lg font-black tracking-tight text-white leading-snug">
-                    {isAr
-                      ? 'سجّلي رقم الواتساب أو بريدكِ لاستلام رابط التفعيل وكود الربط في ثوانٍ'
-                      : 'Leave your WhatsApp or email to receive your free access link'}
-                  </h2>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => openRadarAt('pair')}
-                  className="min-h-[40px] px-4 rounded-xl orange-luxury-subcard text-white font-black text-xs transition flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-center whitespace-nowrap"
-                >
-                  <Radar className="w-4 h-4 text-[#FF7900]" strokeWidth={2.25} />
-                  <span>{isAr ? 'رادار الأسرة' : 'Family Radar'}</span>
-                </button>
-              </div>
-
-              {leadSubmitted ? (
-                <div className="p-3.5 rounded-2xl bg-white/10 border border-[#FF7900]/45 text-white text-xs sm:text-sm font-bold flex items-center gap-2">
-                  <Check className="w-4 h-4 text-[#FF7900] shrink-0" />
-                  <span>
-                    {isAr
-                      ? 'تم تسجيل بياناتك بنجاح! يمكنكِ تصفح كل الأقسام وربط الهواتف مجاناً الآن.'
-                      : 'Saved! You can explore all sections and pair phones free now.'}
-                  </span>
-                </div>
-              ) : (
-                <form onSubmit={handleSaveVisitorLead} className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                  <input
-                    type="text"
-                    value={leadName}
-                    onChange={(e) => setLeadName(e.target.value)}
-                    placeholder={isAr ? 'الاسم (اختياري)' : 'Name (optional)'}
-                    className="sm:col-span-3 min-h-[44px] px-3.5 rounded-xl bg-white/8 border border-white/15 text-white placeholder:text-neutral-400 text-xs focus:outline-none focus:border-[#FF7900]"
-                  />
-                  <input
-                    type="text"
-                    required
-                    value={leadContact}
-                    onChange={(e) => {
-                      setLeadContact(e.target.value);
-                      if (leadError) setLeadError(null);
-                    }}
-                    placeholder={isAr ? 'رقم الواتساب أو البريد الإلكتروني' : 'WhatsApp number or email'}
-                    dir="auto"
-                    className="sm:col-span-5 min-h-[44px] px-3.5 rounded-xl bg-white/8 border border-white/15 text-white placeholder:text-neutral-400 text-xs focus:outline-none focus:border-[#FF7900]"
-                  />
-                  <button
-                    type="submit"
-                    disabled={leadBusy}
-                    className="sm:col-span-4 min-h-[44px] px-4 rounded-xl orange-luxury-accent hover:opacity-95 text-white font-black text-xs transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 whitespace-nowrap"
-                  >
-                    <span>{leadBusy ? (isAr ? 'جارٍ الحفظ...' : 'Saving...') : (isAr ? 'احفظي لي التفعيل مجاناً' : 'Get Free Access')}</span>
-                  </button>
-                </form>
-              )}
-
-              {leadError && (
-                <p className="text-xs font-bold text-amber-300">{leadError}</p>
-              )}
-            </div>
-          )}
+            <a
+              href={`https://wa.me/${cleanWa}?text=${encodeURIComponent(
+                'السلام عليكم، أستخدم تطبيق ماميز (Mammies) وأرغب في مساعدة سريعة في ربط الهاتف'
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[44px] px-4 rounded-xl bg-[#111114] dark:bg-white/10 hover:bg-[#1E1E24] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 transition shrink-0"
+            >
+              <MessageCircle className="w-4 h-4 text-[#FF7900]" />
+              <span>{isAr ? 'واتساب' : 'WhatsApp'}</span>
+            </a>
+          </div>
         </div>
       )}
 

@@ -254,10 +254,23 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
             </div>
             <button
               type="button"
-              onClick={() => (onOpenRadar ? onOpenRadar() : onBackToApp?.())}
+              onClick={() => {
+                if (!user) {
+                  openAuthModal();
+                  return;
+                }
+                if (onOpenRadar) onOpenRadar();
+                else onBackToApp?.();
+              }}
               className="min-h-[40px] px-4 rounded-xl orange-luxury-accent hover:opacity-95 text-white font-black text-xs whitespace-nowrap cursor-pointer shrink-0"
             >
-              {isAr ? 'ابدئي ربط الهاتف مجاناً' : 'Start Pairing Free'}
+              {!user
+                ? isAr
+                  ? 'فعّلي حسابكِ مجاناً الآن'
+                  : 'Activate Free Account Now'
+                : isAr
+                ? 'ابدئي ربط الهاتف مجاناً'
+                : 'Start Pairing Free'}
             </button>
           </div>
         ) : (
@@ -329,7 +342,14 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
 
           <button
             type="button"
-            onClick={() => (onOpenRadar ? onOpenRadar() : onBackToApp?.())}
+            onClick={() => {
+              if (!user) {
+                openAuthModal();
+                return;
+              }
+              if (onOpenRadar) onOpenRadar();
+              else onBackToApp?.();
+            }}
             className="w-full min-h-[46px] px-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white font-black text-xs sm:text-sm transition flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Sparkles className="w-4 h-4 text-[#FF7900]" />
@@ -403,6 +423,10 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
             type="button"
             onClick={() => {
               if (isFreePromo) {
+                if (!user) {
+                  openAuthModal();
+                  return;
+                }
                 if (onOpenRadar) onOpenRadar();
                 else onBackToApp?.();
                 return;
@@ -492,6 +516,10 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
             type="button"
             onClick={() => {
               if (isFreePromo) {
+                if (!user) {
+                  openAuthModal();
+                  return;
+                }
                 if (onOpenRadar) onOpenRadar();
                 else onBackToApp?.();
                 return;
@@ -581,6 +609,10 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
             type="button"
             onClick={() => {
               if (isFreePromo) {
+                if (!user) {
+                  openAuthModal();
+                  return;
+                }
                 if (onOpenRadar) onOpenRadar();
                 else onBackToApp?.();
                 return;

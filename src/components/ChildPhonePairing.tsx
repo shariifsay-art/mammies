@@ -1188,15 +1188,26 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
-          <div className="p-3.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-1">
+          <button
+            type="button"
+            onClick={() => {
+              if (!user) {
+                openAuthModal();
+              } else {
+                setDeviceRole('parent');
+                setParentTab('pair');
+              }
+            }}
+            className="text-start p-3.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] hover:border-[#FF7900] border border-neutral-200 dark:border-white/10 space-y-1 cursor-pointer transition"
+          >
             <div className="font-black text-[#111114] dark:text-white flex items-center gap-2">
               <span className="w-6 h-6 rounded-lg bg-[#FF7900] text-white flex items-center justify-center text-xs font-mono">1</span>
               <span>إنشاء كود الأسرة (هاتف الأم)</span>
             </div>
             <p className="text-[11px] text-neutral-600 dark:text-neutral-400">
-              سجلي الدخول بحساب Google وافتحي تبويب «كود الربط والـ QR» ليظهر الكود والباركود مباشرة.
+              سجلي الدخول مجاناً (بالبريد أو Google) وافتحي تبويب «كود الربط والـ QR» ليظهر الكود والباركود مباشرة.
             </p>
-          </div>
+          </button>
           <div className="p-3.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-1">
             <div className="font-black text-[#111114] dark:text-white flex items-center gap-2">
               <span className="w-6 h-6 rounded-lg bg-[#FF7900] text-white flex items-center justify-center text-xs font-mono">2</span>
