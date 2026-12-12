@@ -104,7 +104,7 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   customerServicePhone: '01220711637',
   customerServiceWelcomeMsg: 'أهلاً بكِ في خدمة عملاء ماميز! كيف يمكننا مساعدتك اليوم؟',
   customerServiceEnabled: true,
-  activeServicesOrder: ['radar', 'clinic', 'kids', 'baby', 'quran'],
+  activeServicesOrder: ['radar', 'agenda', 'clinic', 'kids', 'baby', 'quran'],
   metaPixelId: '',
   tiktokPixelId: '',
   googleTagId: '',

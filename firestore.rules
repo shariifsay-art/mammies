@@ -296,6 +296,36 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidFamilyMemberBox(data) {
+      return data.keys().hasAll(['userId', 'name', 'relation', 'colorTheme', 'emoji', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'name', 'relation', 'ageLabel', 'colorTheme', 'emoji', 'bioNote', 'createdAt', 'updatedAt'])
+        && isValidId(data.userId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+        && data.relation in ['child', 'mom', 'dad', 'family']
+        && (!('ageLabel' in data) || (data.ageLabel is string && data.ageLabel.size() <= 40))
+        && data.colorTheme in ['orange', 'emerald', 'blue', 'rose', 'amber', 'violet']
+        && data.emoji is string && data.emoji.size() >= 1 && data.emoji.size() <= 16
+        && (!('bioNote' in data) || (data.bioNote is string && data.bioNote.size() <= 200))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFamilyJournalEntry(data) {
+      return data.keys().hasAll(['userId', 'memberId', 'category', 'moodOrTone', 'title', 'content', 'eventDate', 'pinned', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'memberId', 'category', 'moodOrTone', 'title', 'content', 'actionTaken', 'eventDate', 'pinned', 'createdAt', 'updatedAt'])
+        && isValidId(data.userId)
+        && isValidId(data.memberId)
+        && data.category in ['behavior', 'event', 'memory', 'speech', 'milestone']
+        && data.moodOrTone in ['positive', 'proud', 'needs_followup', 'neutral']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 2000
+        && (!('actionTaken' in data) || (data.actionTaken is string && data.actionTaken.size() <= 400))
+        && data.eventDate is string && data.eventDate.size() >= 4 && data.eventDate.size() <= 20 && data.eventDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.pinned is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     function isValidChildLocation(data) {
       return data.keys().hasAll(['pairingCode', 'latitude', 'longitude', 'updatedAt'])
         && data.keys().hasOnly(['pairingCode', 'latitude', 'longitude', 'accuracy', 'batteryLevel', 'isOnline', 'status', 'updatedAt', 'timestamp'])
@@ -505,6 +535,50 @@ service cloud.firestore {
           && incoming().updatedAt == request.time
           && incoming().diff(existing()).affectedKeys().hasOnly(['done', 'updatedAt']);
         allow delete: if isValidId(vaccineId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /familyMembers/{memberId} {
+        allow get: if isValidId(memberId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if (isOwner(userId) || isAdmin())
+          && isValidId(memberId)
+          && isValidFamilyMemberBox(incoming())
+          && incoming().userId == userId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if (isOwner(userId) || isAdmin())
+          && isValidId(memberId)
+          && isValidFamilyMemberBox(incoming())
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'relation', 'ageLabel', 'colorTheme', 'emoji', 'bioNote', 'updatedAt'
+          ]);
+        allow delete: if isValidId(memberId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /journalEntries/{entryId} {
+        allow get: if isValidId(entryId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if (isOwner(userId) || isAdmin())
+          && isValidId(entryId)
+          && isValidFamilyJournalEntry(incoming())
+          && incoming().userId == userId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId)/familyMembers/$(incoming().memberId));
+        allow update: if (isOwner(userId) || isAdmin())
+          && isValidId(entryId)
+          && isValidFamilyJournalEntry(incoming())
+          && incoming().userId == existing().userId
+          && incoming().memberId == existing().memberId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'category', 'moodOrTone', 'title', 'content', 'actionTaken', 'eventDate', 'pinned', 'updatedAt'
+          ]);
+        allow delete: if isValidId(entryId) && (isOwner(userId) || isAdmin());
       }
     }
 

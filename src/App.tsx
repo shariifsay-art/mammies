@@ -21,6 +21,7 @@ import {
   ExternalLink,
   Copy,
   Check,
+  NotebookPen,
 } from 'lucide-react';
 import { db } from './firebase';
 import { usePWAInstall } from './hooks/usePWAInstall';
@@ -80,6 +81,9 @@ const PwaDiagnosticModal = React.lazy(() =>
 const MammiesStore = React.lazy(() =>
   import('./components/MammiesStore').then((m) => ({ default: m.MammiesStore }))
 );
+const FamilyAgendaSection = React.lazy(() =>
+  import('./components/FamilyAgendaSection').then((m) => ({ default: m.FamilyAgendaSection }))
+);
 
 const TabLoadingFallback: React.FC<{ isAr: boolean }> = ({ isAr }) => (
   <div className="max-w-4xl mx-auto px-4 py-16 flex flex-col items-center justify-center gap-3 text-center">
@@ -116,7 +120,8 @@ function getInitialTabFromUrl(): { tab: AppTab; admin: boolean } {
       requestedTab === 'clinic' ||
       requestedTab === 'kids' ||
       requestedTab === 'baby' ||
-      requestedTab === 'store'
+      requestedTab === 'store' ||
+      requestedTab === 'agenda'
     ) {
       return { tab: requestedTab, admin: false };
     }
@@ -165,7 +170,7 @@ function AppContent() {
   );
   const [radarSubTab, setRadarSubTab] = useState<'monitor' | 'geofence' | 'screentime' | 'pair'>('monitor');
   const [isAdminView, setIsAdminView] = useState<boolean>(initialRoute.admin);
-  const [kidsSubTab, setKidsSubTab] = useState<'problems' | 'quran'>('problems');
+  const [kidsSubTab, setKidsSubTab] = useState<'problems' | 'agenda' | 'quran'>('problems');
   const [babySubTab, setBabySubTab] = useState<'tracker' | 'install'>('tracker');
 
   const [chatInitialMessage, setChatInitialMessage] = useState('');
@@ -590,9 +595,17 @@ function AppContent() {
               initialMessage={chatInitialMessage}
             />
           </Suspense>
+        ) : activeTab === 'agenda' ? (
+          <Suspense fallback={<TabLoadingFallback isAr={isAr} />}>
+            <FamilyAgendaSection
+              language={language}
+              theme={theme}
+              onOpenAIChatWithMessage={(msg) => openClinicWithMessage(msg, 'mariam')}
+            />
+          </Suspense>
         ) : activeTab === 'kids' ? (
           <div className="space-y-4">
-            {/* Clean 2-Way Segmented Bar for Kids Tab */}
+            {/* Clean 3-Way Segmented Bar for Kids Tab */}
             <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -601,22 +614,22 @@ function AppContent() {
                   </h2>
                   <p className="text-xs text-neutral-500 dark:text-neutral-400">
                     {isAr
-                      ? 'اختاري بين دليل حل المشكلات السلوكية أو المصحف المعلم للأطفال'
-                      : 'Switch between Behavioral Parenting Guide and Kids Quran'}
+                      ? 'اختاري بين دليل حل المشكلات السلوكية، أجندة ومذكرة الأسرة، أو المصحف المعلم'
+                      : 'Switch between Behavioral Parenting Guide, Family Agenda, and Kids Quran'}
                   </p>
                 </div>
 
                 <div
                   role="tablist"
                   aria-label={isAr ? 'أقسام الأطفال' : 'Kids Sections'}
-                  className="inline-flex p-1 rounded-2xl bg-neutral-200/80 dark:bg-[#18181B] border border-neutral-200 dark:border-white/10 gap-1"
+                  className="inline-flex flex-wrap p-1 rounded-2xl bg-neutral-200/80 dark:bg-[#18181B] border border-neutral-200 dark:border-white/10 gap-1"
                 >
                   <button
                     type="button"
                     role="tab"
                     aria-selected={kidsSubTab === 'problems'}
                     onClick={() => setKidsSubTab('problems')}
-                    className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                    className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                       kidsSubTab === 'problems'
                         ? 'bg-[#FF7900] text-white shadow-xs'
                         : 'text-neutral-600 dark:text-neutral-300 hover:text-[#111114] dark:hover:text-white'
@@ -628,9 +641,23 @@ function AppContent() {
                   <button
                     type="button"
                     role="tab"
+                    aria-selected={kidsSubTab === 'agenda'}
+                    onClick={() => setKidsSubTab('agenda')}
+                    className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                      kidsSubTab === 'agenda'
+                        ? 'bg-[#FF7900] text-white shadow-xs'
+                        : 'text-neutral-600 dark:text-neutral-300 hover:text-[#111114] dark:hover:text-white'
+                    }`}
+                  >
+                    <NotebookPen className="w-3.5 h-3.5 shrink-0" />
+                    <span>{isAr ? 'أجندة الأسرة' : 'Family Agenda'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
                     aria-selected={kidsSubTab === 'quran'}
                     onClick={() => setKidsSubTab('quran')}
-                    className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                    className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                       kidsSubTab === 'quran'
                         ? 'bg-[#111114] dark:bg-[#FF7900] text-white shadow-xs'
                         : 'text-neutral-600 dark:text-neutral-300 hover:text-[#111114] dark:hover:text-white'
@@ -646,6 +673,12 @@ function AppContent() {
             <Suspense fallback={<TabLoadingFallback isAr={isAr} />}>
               {kidsSubTab === 'problems' ? (
                 <ChildProblemsSolver
+                  language={language}
+                  theme={theme}
+                  onOpenAIChatWithMessage={(msg) => openClinicWithMessage(msg, 'mariam')}
+                />
+              ) : kidsSubTab === 'agenda' ? (
+                <FamilyAgendaSection
                   language={language}
                   theme={theme}
                   onOpenAIChatWithMessage={(msg) => openClinicWithMessage(msg, 'mariam')}

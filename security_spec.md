@@ -9,6 +9,7 @@
 6. Child devices CANNOT self-unlock (`isLocked`) or extend `allowedMinutes` during Tier 2 telemetry updates.
 7. `/users/{userId}` PII is strictly private to `isOwner(userId)` or `isAdmin()` (no blanket `isSignedIn()` reads or lists).
 8. Every `allow list` validates `resource.data` directly without `get()` or `exists()`.
+9. `/users/{userId}/familyMembers/{memberId}` and `/users/{userId}/journalEntries/{entryId}` are private to `isOwner(userId)` or `isAdmin()`; creating a journal entry requires `exists(...)` on the referenced `memberId` box inside the same user's `familyMembers`, and `memberId` + `userId` are immutable on update.
 
 ## 2. Dirty Dozen Adversarial Payloads (Must Return PERMISSION_DENIED)
 1. Unauthenticated write to `/config/app`.
@@ -22,4 +23,7 @@
 9. Child device updating `{ isLocked: false }` or `{ allowedMinutes: 999 }` on `/children/{childId}`.
 10. Child device creating `/children/{childId}` with fake `parentUid` not matching `/pairings/{code}`.
 11. User writing client-faked timestamp `createdAt` != `request.time`.
-12. Non-owner reading or listing `/users/{otherUid}/feedLogs`.
+12. Non-owner reading/listing `/users/{otherUid}/feedLogs`, `/users/{otherUid}/familyMembers`, or `/users/{otherUid}/journalEntries`.
+13. Creating a `/users/{uid}/journalEntries/{entryId}` pointing to a non-existent `memberId` or mutating `memberId` on update.
+14. Injecting oversized `content` (> 2000 chars) or invalid `eventDate` format into `journalEntries`.
+

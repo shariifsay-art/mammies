@@ -328,6 +328,42 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["contact", "contactType", "source", "country", "deviceType", "createdAt"]
+    },
+    "FamilyMemberBox": {
+      "title": "FamilyMemberBox",
+      "description": "Dedicated personal agenda box for a family member (child, mother, father, or relative)",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "relation": { "type": "string", "enum": ["child", "mom", "dad", "family"] },
+        "ageLabel": { "type": "string", "maxLength": 40 },
+        "colorTheme": { "type": "string", "enum": ["orange", "emerald", "blue", "rose", "amber", "violet"] },
+        "emoji": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "bioNote": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "relation", "colorTheme", "emoji", "createdAt", "updatedAt"]
+    },
+    "FamilyJournalEntry": {
+      "title": "FamilyJournalEntry",
+      "description": "Timestamped parenting behavior log, spoken quote, milestone, or memory archived inside a family member box",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memberId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["behavior", "event", "memory", "speech", "milestone"] },
+        "moodOrTone": { "type": "string", "enum": ["positive", "proud", "needs_followup", "neutral"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "actionTaken": { "type": "string", "maxLength": 400 },
+        "eventDate": { "type": "string", "minLength": 4, "maxLength": 20, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "pinned": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "memberId", "category", "moodOrTone", "title", "content", "eventDate", "pinned", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -374,6 +410,14 @@
     "/users/{userId}/vaccines/{vaccineId}": {
       "schema": { "$ref": "#/entities/VaccineRecord" },
       "description": "Mother's persistent vaccine completion status"
+    },
+    "/users/{userId}/familyMembers/{memberId}": {
+      "schema": { "$ref": "#/entities/FamilyMemberBox" },
+      "description": "Individual family member boxes for Mammies Family Agenda & Journal"
+    },
+    "/users/{userId}/journalEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/FamilyJournalEntry" },
+      "description": "Parenting behavior logs, milestones, spoken quotes, and event archive entries per family member"
     },
     "/subscription_requests/{requestId}": {
       "schema": { "$ref": "#/entities/SubscriptionRequest" },

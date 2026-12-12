@@ -106,6 +106,12 @@ export const ALL_SERVICES_INFO: Record<
     badge: 'حماية وأمان',
     icon: '📡',
   },
+  agenda: {
+    title: 'أجندة ومذكرة الأسرة',
+    desc: 'صندوق مستقل لكل فرد لتسجيل التربية والسلوكيات وأرشيف الأحداث والكلام للذكرى',
+    badge: 'مذكرة وأرشيف',
+    icon: '📒',
+  },
   clinic: {
     title: 'عيادة الطبيبة والاستشارات الذكية',
     desc: 'د. مريم لطب الأطفال والسلوك وأ. سلمى للدعم الأسري وحماية الأمهات',
@@ -191,7 +197,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
   const [servicesOrder, setServicesOrder] = useState<string[]>(
     appConfig.activeServicesOrder && appConfig.activeServicesOrder.length > 0
       ? appConfig.activeServicesOrder
-      : ['radar', 'clinic', 'kids', 'baby', 'quran']
+      : ['radar', 'agenda', 'clinic', 'kids', 'baby', 'quran']
   );
 
   // Problem CMS Form state

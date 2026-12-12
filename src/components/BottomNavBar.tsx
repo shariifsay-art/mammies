@@ -9,7 +9,7 @@ import {
 import { Language } from '../utils/translations';
 import appIconMark from '../assets/images/mammies_icon_mark.jpg';
 
-export type AppTab = 'radar' | 'clinic' | 'home' | 'kids' | 'baby' | 'store';
+export type AppTab = 'radar' | 'clinic' | 'home' | 'kids' | 'baby' | 'store' | 'agenda';
 
 interface BottomNavBarProps {
   activeTab: AppTab;

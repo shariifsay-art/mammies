@@ -13,6 +13,7 @@ import {
   RefreshCw,
   Menu,
   X,
+  NotebookPen,
 } from 'lucide-react';
 import { Language, Theme, TRANSLATIONS } from '../utils/translations';
 import { useFirebase } from '../contexts/FirebaseContext';
@@ -105,6 +106,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const navItems: Array<{ id: AppTab; ar: string; en: string }> = [
     { id: 'home', ar: 'الرئيسية', en: 'Home' },
     { id: 'radar', ar: 'رادار الأسرة', en: 'Family Radar' },
+    { id: 'agenda', ar: 'أجندة الأسرة', en: 'Agenda' },
     { id: 'clinic', ar: 'الطبيبة', en: 'Doctor' },
     { id: 'kids', ar: 'الأطفال', en: 'Kids' },
     { id: 'baby', ar: 'الرضيع', en: 'Baby' },
@@ -367,6 +369,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <Crown className="w-4 h-4 text-white" strokeWidth={2.25} />
                   <span>{isAr ? 'متجر الباقات والترقية' : 'Plans & Pro Store'}</span>
                 </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onSelectTab('agenda');
+                }}
+                className="w-full min-h-[44px] px-3 rounded-xl bg-white/8 hover:bg-white/15 border border-white/15 text-white font-bold flex items-center gap-2 cursor-pointer transition"
+              >
+                <NotebookPen className="w-4 h-4 text-[#FF7900]" strokeWidth={2.25} />
+                <span>{isAr ? 'أجندة ومذكرة الأسرة' : 'Family Agenda & Journal'}</span>
               </button>
 
               <div className="grid grid-cols-2 gap-2">

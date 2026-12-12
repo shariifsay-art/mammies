@@ -20,6 +20,7 @@ import {
   MapPin,
   ShieldOff,
   BellRing,
+  NotebookPen,
 } from 'lucide-react';
 import { Language, Theme } from '../utils/translations';
 import { DeviceInfo, normalizeApkDownloadUrl } from '../utils/pwa-utils';
@@ -289,6 +290,16 @@ export const HomeHub: React.FC<HomeHubProps> = ({
       metaEn: 'Family Radar',
       icon: Radar,
     },
+    agenda: {
+      tab: 'agenda',
+      titleAr: 'أجندة ومذكرة الأسرة',
+      titleEn: 'Family Agenda & Journal',
+      descAr: 'صندوق مستقل لكل فرد: سجلات التربية والسلوكيات، سطور الأحداث، وأرشيف الذكريات.',
+      descEn: 'One box per family member: behavior logs, daily lines, and searchable memory archive.',
+      metaAr: 'صندوق لكل فرد',
+      metaEn: 'Family Archive',
+      icon: NotebookPen,
+    },
     clinic: {
       tab: 'clinic',
       titleAr: 'الطبيبة والاستشارات الذكية',
@@ -343,10 +354,14 @@ export const HomeHub: React.FC<HomeHubProps> = ({
     },
   };
 
-  const configuredOrder =
+  const configuredOrderRaw =
     appConfig.activeServicesOrder && appConfig.activeServicesOrder.length > 0
       ? appConfig.activeServicesOrder
-      : ['radar', 'clinic', 'kids', 'baby'];
+      : ['radar', 'agenda', 'clinic', 'kids', 'baby'];
+
+  const configuredOrder = configuredOrderRaw.includes('agenda')
+    ? configuredOrderRaw
+    : ['radar', 'agenda', ...configuredOrderRaw.filter((id) => id !== 'radar')];
 
   const quickDestinations = configuredOrder
     .map((id) => servicesMap[id])
@@ -838,6 +853,39 @@ export const HomeHub: React.FC<HomeHubProps> = ({
           </a>
         </div>
       )}
+
+      {/* Featured Family Agenda Banner */}
+      <div className="rounded-2xl sm:rounded-3xl orange-surface-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 border-[#FF7900]/35">
+        <div className="flex items-start sm:items-center gap-3 min-w-0">
+          <span className="w-11 h-11 rounded-2xl orange-luxury-accent text-white flex items-center justify-center shrink-0">
+            <NotebookPen className="w-5 h-5" strokeWidth={2.25} />
+          </span>
+          <div className="min-w-0 space-y-0.5">
+            <div className="text-xs font-black text-[#FF7900]">
+              {isAr ? 'ميزة جديدة للأسرة · صندوق خاص لكل فرد' : 'New Family Feature · One Box per Member'}
+            </div>
+            <h2 className="text-sm sm:text-base font-black text-[#111114] dark:text-white leading-snug">
+              {isAr
+                ? 'أجندة ومذكرة الأسرة — سجلات التربية والسلوكيات وأرشيف الأحداث للذكرى'
+                : 'Family Agenda & Journal — Behavior Logs & Memories Archive'}
+            </h2>
+            <p className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed">
+              {isAr
+                ? 'صندوق منظم لكل طفل ولكل فرد لكتابة سطور الأحداث، مواقف التربية، وكلام الأطفال الجميل في أرشيف دائم.'
+                : 'Keep each child or family member’s parenting notes, quotes, and daily events neatly archived.'}
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onSelectTab('agenda')}
+          className="min-h-[44px] px-5 rounded-xl orange-luxury-accent hover:opacity-95 text-white text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition cursor-pointer shrink-0 whitespace-nowrap"
+        >
+          <NotebookPen className="w-4 h-4 shrink-0" />
+          <span>{isAr ? 'افتحي أجندة الأسرة' : 'Open Family Agenda'}</span>
+        </button>
+      </div>
 
       {/* 6. Symmetrical Core Family Workspaces ("أقسام التطبيق الشاملة") */}
       <div id="app-sections" className="space-y-3">
