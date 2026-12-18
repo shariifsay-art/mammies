@@ -162,7 +162,7 @@ export const Footer: React.FC<FooterProps> = ({
             className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#FF7900] text-white font-bold transition inline-flex items-center gap-1.5"
           >
             <Tag className="w-3.5 h-3.5 text-[#FF7900]" />
-            <span>الباقات والأسعار (99–200 ج.م)</span>
+            <span>الباقات والأسعار (النسخة الحالية مجانية)</span>
           </a>
           <a
             href="/refund"

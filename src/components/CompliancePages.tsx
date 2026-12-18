@@ -11,11 +11,10 @@ import {
   ArrowLeft,
   CheckCircle2,
   Clock,
-  CreditCard,
+  Info,
 } from 'lucide-react';
 import { Language } from '../utils/translations';
 import { useFirebase } from '../contexts/FirebaseContext';
-import { SUBSCRIPTION_PLANS } from '../utils/subscriptionRules';
 import type { CompliancePageId } from '../utils/complianceRoute';
 
 interface CompliancePagesProps {
@@ -49,10 +48,6 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
   const isAr = language === 'ar';
   const BackIcon = isAr ? ArrowRight : ArrowLeft;
 
-  const p1Price = appConfig.plan1DevicePriceEgp || SUBSCRIPTION_PLANS.pro_1.priceEgp;
-  const p2Price = appConfig.plan2DevicesPriceEgp || SUBSCRIPTION_PLANS.pro_2.priceEgp;
-  const p3Price = appConfig.plan3DevicesPriceEgp || SUBSCRIPTION_PLANS.pro_3.priceEgp;
-
   const supportEmail =
     appConfig.supportContact && appConfig.supportContact.includes('@')
       ? appConfig.supportContact
@@ -63,7 +58,7 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
     { id: 'contact', href: '/contact', labelAr: 'العنوان والتواصل في مصر', labelEn: 'Contact & Egypt Address' },
     { id: 'pricing', href: '/pricing', labelAr: 'الباقات والأسعار', labelEn: 'Pricing & Plans' },
     { id: 'refund', href: '/refund', labelAr: 'الاستبدال والاسترجاع', labelEn: 'Refund & Exchange' },
-    { id: 'terms', href: '/terms', labelAr: 'الشروط والأحكام والخصوصية', labelEn: 'Terms & Privacy' },
+    { id: 'terms', href: '/terms', labelAr: 'الشروط والخصوصية', labelEn: 'Terms & Privacy' },
   ];
 
   const isTermsOrPrivacy = page === 'terms' || page === 'privacy';
@@ -78,14 +73,14 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
         <button
           type="button"
           onClick={onBackHome}
-          className="min-h-[42px] px-4 py-2 rounded-xl orange-luxury-card text-white text-xs sm:text-sm font-black flex items-center gap-2 cursor-pointer transition hover:brightness-110"
+          className="min-h-[44px] px-4 py-2 rounded-xl orange-luxury-card text-white text-xs sm:text-sm font-black flex items-center gap-2 cursor-pointer transition hover:brightness-110"
         >
           <BackIcon className="w-4 h-4 text-[#FF7900]" />
           <span>{isAr ? 'العودة إلى الرئيسية' : 'Back to Home'}</span>
         </button>
 
         <div className="flex items-center gap-2 text-xs font-black text-[#FF7900]">
-          <ShieldCheck className="w-4 h-4" />
+          <ShieldCheck className="w-4 h-4 shrink-0" />
           <span>{EGYPT_BUSINESS_INFO.brandNameAr}</span>
         </div>
       </div>
@@ -126,12 +121,12 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
               <span>{isAr ? 'بيانات التواصل والمقر في جمهورية مصر العربية' : 'Contact & Business Address in Egypt'}</span>
             </div>
             <h1 className="text-xl sm:text-2xl font-black text-[#111114] dark:text-white">
-              {isAr ? 'تواصل معنا — ماميز (Mammies Egypt)' : 'Contact Us — Mammies Egypt'}
+              {isAr ? 'تواصل معنا — ماميز (Mammies)' : 'Contact Us — Mammies'}
             </h1>
             <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
               {isAr
-                ? 'منصة وتطبيق ماميز لتقديم خدمات رقمية واشتراكات شهرية لمتابعة ورعاية الأسرة وحماية هواتف الأبناء في مصر والوطن العربي.'
-                : 'Mammies provides monthly digital SaaS subscriptions for family care, parenting support, and child device safety in Egypt.'}
+                ? 'منصة وتطبيق ماميز لتقديم خدمات رقمية لمتابعة ورعاية الأسرة وأدوات إدارة هواتف الأبناء بموافقة ولي الأمر.'
+                : 'Mammies digital platform for family care, parenting tools, and parental child phone management.'}
             </p>
           </div>
 
@@ -152,7 +147,7 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
             <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-1.5">
               <div className="flex items-center gap-2 text-xs font-black text-[#FF7900]">
                 <Mail className="w-4 h-4" />
-                <span>{isAr ? 'البريد الإلكتروني الرسمي للدعم والشكاوى' : 'Official Support Email'}</span>
+                <span>{isAr ? 'البريد الإلكتروني الرسمي للدعم وحذف الحساب' : 'Official Support & Data Deletion Email'}</span>
               </div>
               <p className="text-sm font-bold text-[#111114] dark:text-white" dir="ltr">
                 <a href={`mailto:${supportEmail}`} className="hover:text-[#FF7900] underline">
@@ -195,69 +190,88 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
           <div className="space-y-2 border-b border-neutral-200 dark:border-white/10 pb-4">
             <div className="inline-flex items-center gap-2 text-xs font-black text-[#FF7900]">
               <Tag className="w-4 h-4" />
-              <span>{isAr ? 'باقات الاشتراك والأسعار بالجنيه المصري (EGP)' : 'Subscription Plans & Prices (EGP)'}</span>
+              <span>{isAr ? 'حالة الاشتراك والباقات المستقبلية (EGP)' : 'Subscription Status & Planned Tiers (EGP)'}</span>
             </div>
             <h1 className="text-xl sm:text-2xl font-black text-[#111114] dark:text-white">
-              {isAr ? 'أسعار باقات تطبيق ماميز (Mammies)' : 'Mammies Official Pricing & Packages'}
+              {isAr ? 'الباقات والأسعار — تطبيق ماميز (Mammies)' : 'Mammies Pricing & Plans'}
             </h1>
             <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
               {isAr
-                ? 'تشمل جميع الباقات اشتراكاً رقمياً شهرياً في خدمات رادار الأسرة، التحكم الأبوي في هواتف الأبناء، قفل الشاشة والتطبيقات، الاستغاثة الفورية SOS، واستشارات الأم والطفل.'
-                : 'Monthly digital SaaS plans for Family Radar, Child Phone Parental Control, App Blocking, Screen Time Lock, SOS alerts, and Parenting Clinic.'}
+                ? 'النسخة الحالية مجانية للتجربة والتسويق، ولا توجد بوابة دفع إلكترونية مفعّلة حالياً، كما أن شراء الباقات غير متاح الآن.'
+                : 'The current version is free for marketing and trial. No online payment gateway is active yet and purchasing is currently disabled.'}
             </p>
+          </div>
+
+          {/* Honest Notice Banner */}
+          <div className="p-4 sm:p-5 rounded-2xl orange-luxury-card border border-[#FF7900]/45 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-2.5 text-xs sm:text-sm font-bold leading-relaxed">
+              <Info className="w-5 h-5 text-[#FF7900] shrink-0 mt-0.5" />
+              <span>
+                {isAr
+                  ? 'لا توجد بوابة دفع إلكترونية مفعّلة حالياً (غير متاح الدفع عبر البطاقات البنكية أو المحافظ الآن). النسخة الحالية مجانية للتسويق والتجربة، والأسعار بالأسفل تمثل الخطة المستقبلية المخطط لها فقط.'
+                  : 'No online payment gateway is active right now. The current version is free for marketing and trial, and prices below are planned future tiers only.'}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenStore}
+              className="min-h-[42px] px-4 rounded-xl orange-luxury-accent hover:opacity-95 text-white text-xs font-black whitespace-nowrap cursor-pointer shrink-0"
+            >
+              {isAr ? 'صفحة الباقات والتطبيق' : 'Open App Plans'}
+            </button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {[
               {
-                titleAr: 'باقة هاتف طفل واحد',
-                titleEn: 'Single Child Phone Plan',
-                price: p1Price,
-                devices: isAr ? 'جهاز طفل واحد' : '1 Child Device',
+                titleAr: 'هاتف الأم + هاتف الابن',
+                titleEn: 'Mom + 1 Child Phone',
+                price: 99,
+                devices: isAr ? 'هاتف الأم + هاتف طفل واحد' : 'Mom + 1 Child Device',
                 features: isAr
                   ? [
-                      'تحديد الموقع المباشر GPS',
-                      'حظر التطبيقات وإدارة وقت الشاشة',
-                      'تنبيهات الطوارئ SOS',
-                      'استشارات الأم والطفل والمصحف',
+                      'ربط هاتف ابن واحد بحساب الأم',
+                      'تنظيم وقت الشاشة وتقييد التطبيقات',
+                      'متابعة الموقع عند تفعيل إذن GPS',
+                      'أجندة الأسرة والطبيبة الذكية',
                     ]
-                  : ['Live GPS location', 'App block & screen time', 'SOS alerts', 'Parenting & kids clinic'],
+                  : ['Link 1 child device', 'Screen time & app controls', 'GPS with permission', 'Family Agenda & Clinic'],
               },
               {
-                titleAr: 'باقة هاتفين للأسرة (الأكثر طلباً)',
-                titleEn: 'Family 2-Phones Plan',
-                price: p2Price,
-                devices: isAr ? 'هاتفان للأبناء' : '2 Child Devices',
+                titleAr: 'هاتف الأم + هاتفين للأبناء',
+                titleEn: 'Mom + 2 Child Phones',
+                price: 150,
+                devices: isAr ? 'هاتف الأم + هاتفان للأبناء' : 'Mom + 2 Child Devices',
                 highlighted: true,
                 features: isAr
                   ? [
-                      'تغطية كاملة لهاتفين في وقت واحد',
-                      'قفل فوري للشاشة عن بُعد',
-                      'تتبع مسار الأمان والبطارية',
-                      'دعم فني مباشر وأولوية التفعيل',
+                      'ربط هاتفين للأبناء بحساب الأم',
+                      'إدارة مستقلة لكل هاتف',
+                      'قفل الشاشة وتنبيهات الطوارئ SOS',
+                      'كل أدوات الأسرة ويوميات الرضيع',
                     ]
-                  : ['2 child phones linked', 'Remote screen lock', 'Safe zone & battery', 'Priority support'],
+                  : ['Link 2 child phones', 'Per-device controls', 'Screen lock & SOS alerts', 'All family & baby tools'],
               },
               {
-                titleAr: 'باقة 3 هواتف (العائلة الكبيرة)',
-                titleEn: 'Large Family 3-Phones Plan',
-                price: p3Price,
-                devices: isAr ? 'حتى 3 هواتف للأبناء' : 'Up to 3 Child Devices',
+                titleAr: 'هاتف الأم + 3 هواتف للأبناء',
+                titleEn: 'Mom + 3 Child Phones',
+                price: 200,
+                devices: isAr ? 'هاتف الأم + 3 هواتف (وكل هاتف إضافي +50 ج.م)' : 'Mom + 3 Phones (+50 EGP per extra)',
                 features: isAr
                   ? [
-                      'حماية حتى 3 هواتف للأبناء',
-                      'إدارة شاملة للتطبيقات والأوقات',
-                      'جميع خدمات الرعاية الأسرية',
-                      'أولوية الدعم الفني على مدار الأسبوع',
+                      'ربط 3 هواتف للأبناء بحساب الأم',
+                      'إضافة أي هاتف إضافي بـ 50 ج.م شهرياً',
+                      'إدارة التطبيقات والأوقات والمناطق الآمنة',
+                      'جميع خدمات الرعاية الأسرية في التطبيق',
                     ]
-                  : ['Up to 3 child phones', 'Full parental control', 'All family care tools', '7-day priority support'],
+                  : ['Link 3 child phones', '+50 EGP per extra phone', 'App controls & safe zones', 'All family care tools'],
               },
             ].map((plan) => (
               <div
                 key={plan.titleEn}
                 className={`rounded-2xl p-5 flex flex-col justify-between gap-4 border ${
                   plan.highlighted
-                    ? 'bg-[#FFF7F0] dark:bg-[#111114] border-[#FF7900] shadow-md'
+                    ? 'bg-[#FFF7F0] dark:bg-[#111114] border-[#FF7900] shadow-xs'
                     : 'bg-[#F5F5F7] dark:bg-[#111114] border-neutral-200 dark:border-white/10'
                 }`}
               >
@@ -266,12 +280,12 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
                   <h2 className="text-base font-black text-[#111114] dark:text-white">
                     {isAr ? plan.titleAr : plan.titleEn}
                   </h2>
-                  <div className="flex items-baseline gap-1.5">
+                  <div className="flex items-baseline gap-2">
                     <span className="text-3xl font-black text-[#111114] dark:text-white tabular-nums">
                       {plan.price}
                     </span>
                     <span className="text-xs font-black text-[#FF7900]">
-                      {isAr ? 'ج.م / شهرياً (EGP)' : 'EGP / month'}
+                      {isAr ? 'ج.م / شهرياً (خطة مستقبلية)' : 'EGP / month (planned)'}
                     </span>
                   </div>
                   <ul className="space-y-2 text-xs font-bold text-neutral-700 dark:text-neutral-200 pt-1">
@@ -284,26 +298,17 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
                   </ul>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={onOpenStore}
-                  className="w-full min-h-[44px] rounded-xl orange-luxury-accent hover:opacity-95 text-white text-xs font-black cursor-pointer transition"
-                >
-                  {isAr ? 'اشترك الآن في الباقة' : 'Subscribe to Plan'}
-                </button>
+                <div className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-neutral-200/70 dark:bg-white/10 text-neutral-700 dark:text-neutral-200 text-xs font-black flex items-center justify-center text-center">
+                  {isAr ? 'غير متاح للشراء حالياً — النسخة مجانية' : 'Not purchasable yet — Free Version'}
+                </div>
               </div>
             ))}
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2 font-bold text-neutral-700 dark:text-neutral-200">
-              <CreditCard className="w-4 h-4 text-[#FF7900] shrink-0" />
-              <span>
-                {isAr
-                  ? 'طرق الدفع المتاحة: البطاقات البنكية (فيزا / ماستركارد / ميزة)، المحافظ الإلكترونية (فودافون كاش / اتصالات / أورنج)، إنستاباي، وفوري — جميع الأسعار شاملة الضريبة بالجنيه المصري، مع توفر فترة تجربة مجانية قبل الدفع.'
-                  : 'Accepted payment methods: Visa, Mastercard, Meeza, Mobile Wallets, InstaPay & Fawry. All prices in EGP inclusive of applicable taxes.'}
-              </span>
-            </div>
+          <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 text-xs font-bold text-neutral-700 dark:text-neutral-200 leading-relaxed">
+            {isAr
+              ? 'ملاحظة: سعر أي هاتف إضافي فوق 3 هواتف في الخطة المستقبلية هو +50 ج.م شهرياً. حالياً التطبيق مجاني للتجربة والتسويق ولا توجد بوابة دفع إلكترونية مفعّلة.'
+              : 'Note: Each additional child device above 3 phones is planned at +50 EGP/month. Currently the app is free for marketing & trial with no active online payment gateway.'}
           </div>
         </section>
       )}
@@ -321,60 +326,48 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
                 ? 'سياسة الاستبدال والاسترجاع — تطبيق ماميز (Mammies)'
                 : 'Refund, Exchange & Cancellation Policy — Mammies'}
             </h1>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400">
+            <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
               {isAr
-                ? 'متوافقة مع ضوابط البنك المركزي المصري وقانون حماية المستهلك للخدمات الرقمية والاشتراكات'
-                : 'Compliant with Central Bank of Egypt and Egyptian Consumer Protection rules for digital services'}
+                ? 'تنويه مهم: النسخة الحالية مجانية للتجربة والتسويق ولا توجد أي مدفوعات إلكترونية مفعّلة الآن. تسري هذه السياسة فور تفعيل الاشتراكات المدفوعة وبوابة الدفع رسمياً.'
+                : 'Notice: The current version is free for trial and marketing with no active online payments yet. This policy takes effect once paid subscriptions are officially activated.'}
             </p>
           </div>
 
           <div className="space-y-4 text-xs sm:text-sm text-neutral-700 dark:text-neutral-200 leading-relaxed">
             <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-1.5">
               <h2 className="font-black text-[#111114] dark:text-white">
-                {isAr ? '1. استرجاع المبلغ المدفوع (Refund Policy):' : '1. Subscription Refund:'}
+                {isAr ? '1. الوضع الحالي للتطبيق:' : '1. Current App Status:'}
               </h2>
               <p>
                 {isAr
-                  ? 'يحق للمشترك طلب استرداد كامل المبلغ خلال 14 يوماً من تاريخ الدفع في حالة عدم تفعيل الخدمة بنجاح، أو حدوث عطل تقني يمنع استخدام المزايا الأساسية ولم يتم حله خلال 48 ساعة عمل، أو في حالة تكرار الخصم بالخطأ.'
-                  : 'Subscribers may request a full refund within 14 days of payment if the service fails to activate, experiences an unresolved core technical fault within 48 business hours, or in case of duplicate charges.'}
+                  ? 'لا يتم تحصيل أي رسوم مالية عبر الموقع أو التطبيق في النسخة الحالية، ولا توجد بوابة دفع مفعّلة لاستقبال مدفوعات الآن.'
+                  : 'No fees are collected in the current version, and no online payment gateway is active yet.'}
               </p>
             </div>
 
             <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-1.5">
               <h2 className="font-black text-[#111114] dark:text-white">
-                {isAr ? '2. الاستبدال أو تعديل الباقة (Plan Exchange & Upgrade):' : '2. Plan Exchange & Upgrade:'}
+                {isAr ? '2. الاسترجاع بعد تفعيل الاشتراكات المدفوعة مستقبلاً:' : '2. Future Refund Rules:'}
               </h2>
               <p>
                 {isAr
-                  ? 'يمكن استبدال أو ترقية الباقة الحالية (مثلاً من باقة هاتف واحد إلى باقة هاتفين أو 3 هواتف) في أي وقت دون رسوم إضافية مع احتساب المدة المتبقية من الاشتراك الحالي.'
-                  : 'You may exchange or upgrade your active plan (e.g., from 1 phone to 2 or 3 phones) at any time with remaining credit applied.'}
-              </p>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-1.5">
-              <h2 className="font-black text-[#111114] dark:text-white">
-                {isAr ? '3. إلغاء الاشتراك ومدة رد الأموال:' : '3. Cancellation & Refund Timeline:'}
-              </h2>
-              <p>
-                {isAr
-                  ? 'يمكن إلغاء الاشتراك في أي وقت لوقف أي تجديد مستقبلي. في حالات الاسترداد المقبولة، يتم إرجاع المبلغ إلى نفس وسيلة الدفع الأصلية (البطاقة البنكية أو المحفظة الإلكترونية) خلال 7 إلى 14 يوم عمل وفقاً لقواعد البنك المصدر.'
-                  : 'Subscriptions can be cancelled anytime. Approved refunds are processed back to the original card or wallet within 7 to 14 business days.'}
+                  ? 'عند تفعيل الدفع الإلكتروني مستقبلاً، يحق للمستخدم طلب مراجعة أو استرداد قيمة الاشتراك في حالة عدم تفعيل الخدمة أو حدوث خطأ في الخصم أو عطل تقني يمنع الاستخدام الأساسي.'
+                  : 'Once online payments are activated in the future, users may request a refund review if service fails to activate, a billing error occurs, or a core technical issue prevents usage.'}
               </p>
             </div>
 
             <div className="p-4 rounded-2xl bg-[#FFF4EB] dark:bg-[#FF7900]/10 border border-[#FF7900]/40 space-y-1.5">
               <h2 className="font-black text-[#FF7900]">
-                {isAr ? '4. كيفية تقديم طلب الاسترجاع أو الاستبدال:' : '4. How to Request a Refund:'}
+                {isAr ? '3. التواصل لأي استفسار أو طلب:' : '3. Contact for Any Request:'}
               </h2>
               <p>
                 {isAr
-                  ? `أرسل بريد الاشتراك ورقم المعاملة إلى البريد الرسمي (${supportEmail}) أو عبر رقم خدمة العملاء (${supportPhone}) وسيتولى الفريق مراجعة الطلب والرد خلال 24 ساعة.`
-                  : `Send your registered email and transaction reference to ${supportEmail} or ${supportPhone}.`}
+                  ? `لأي استفسار أو طلب بخصوص الحساب، يمكنكِ التواصل معنا عبر البريد الإلكتروني (${supportEmail} أو ${EGYPT_BUSINESS_INFO.emailSecondary}) أو عبر الهاتف والواتساب (${supportPhone}).`
+                  : `For any inquiry or request, reach us at ${supportEmail} (${EGYPT_BUSINESS_INFO.emailSecondary}) or ${supportPhone}.`}
               </p>
             </div>
           </div>
 
-          {/* Embedded Quick Links to Terms & Contact on same page */}
           <div className="pt-4 border-t border-neutral-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="font-bold text-neutral-600 dark:text-neutral-300">
               {isAr ? 'مقر النشاط: القاهرة، مدينة نصر — مصر' : EGYPT_BUSINESS_INFO.addressEn} · {supportEmail}
@@ -386,9 +379,9 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
                   e.preventDefault();
                   onSelectPage('terms');
                 }}
-                className="px-3 py-1.5 rounded-xl bg-[#111114] text-white font-black hover:bg-[#FF7900] transition"
+                className="px-3.5 py-2 rounded-xl bg-[#111114] text-white font-black hover:bg-[#FF7900] transition"
               >
-                {isAr ? 'اطلع على الشروط والأحكام' : 'View Terms & Conditions'}
+                {isAr ? 'الشروط والخصوصية' : 'Terms & Privacy'}
               </a>
               <a
                 href="/pricing"
@@ -396,9 +389,9 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
                   e.preventDefault();
                   onSelectPage('pricing');
                 }}
-                className="px-3 py-1.5 rounded-xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 font-black hover:border-[#FF7900] transition"
+                className="px-3.5 py-2 rounded-xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 font-black hover:border-[#FF7900] transition"
               >
-                {isAr ? 'عرض الأسعار والباقات' : 'View Pricing'}
+                {isAr ? 'عرض الباقات' : 'View Pricing'}
               </a>
             </div>
           </div>
@@ -429,41 +422,69 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
               </h2>
               <p>
                 {isAr
-                  ? 'تطبيق ماميز (Mammies) منصة تقنية تقدم خدمات الرعاية الأسرية، الإرشاد التربوي والصحي العام، وأدوات الإدارة الأبوية لهواتف الأبناء بموافقة ولي الأمر داخل الأسرة. الإرشادات الذكية لا تُعد بديلاً عن الاستشارة الطبية المباشرة.'
-                  : 'Mammies is a digital SaaS platform offering family care tools, general parenting guidance, and parental device management with family consent.'}
+                  ? 'تطبيق ماميز (Mammies) منصة تقنية تقدم أدوات لتنظيم شؤون الأسرة، إرشادات تربوية وصحية عامة، وأدوات لربط هاتف الطفل بولي الأمر بموافقة داخل الأسرة. الإرشادات الذكية في التطبيق لأغراض التثقيف فقط ولا تُعد بديلاً عن الطبيب المختص.'
+                  : 'Mammies provides family organization tools, general parenting guidance, and parental device management within the family. Smart guidance is educational only and does not replace medical care.'}
               </p>
             </div>
 
             <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-1.5">
               <h2 className="font-black text-[#111114] dark:text-white">
-                {isAr ? '2. الاشتراكات والدفع الإلكتروني:' : '2. Subscriptions & Payments:'}
+                {isAr ? '2. حالة الباقات والدفع الإلكتروني:' : '2. Plans & Online Payment Status:'}
               </h2>
               <p>
                 {isAr
-                  ? 'تُعرض جميع الأسعار بالجنيه المصري (99 ج.م، 150 ج.م، 200 ج.م شهرياً حسب عدد الأجهزة). تتم معالجة المدفوعات الإلكترونية عبر بوابات دفع مرخصة ولا يقوم التطبيق بتخزين بيانات البطاقات البنكية.'
-                  : 'All prices are listed in EGP (99, 150, 200 EGP/month). Online payments are processed securely by licensed payment gateways; card credentials are never stored on our servers.'}
+                  ? 'النسخة الحالية مجانية للتجربة والتسويق، ولا توجد أي بوابة دفع إلكترونية مفعّلة حالياً، ولا يطلب التطبيق إدخال أي بيانات بطاقات بنكية. الأسعار المعروضة في صفحة الباقات (99 ج.م لهاتف الابن، 150 ج.م لهاتفين، 200 ج.م لـ 3 هواتف، و+50 ج.م لأي هاتف إضافي) تمثل الخطة المستقبلية ولا تُتاح للشراء إلا بعد تفعيل بوابة الدفع رسمياً.'
+                  : 'The current version is free for marketing & trial. No online payment gateway is currently active and no card details are collected.'}
+              </p>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-2">
+              <h2 className="font-black text-[#111114] dark:text-white">
+                {isAr ? '3. البيانات التي يجمعها التطبيق وكيف تُحفظ:' : '3. Data We Collect & How It Is Stored:'}
+              </h2>
+              <ul className="list-disc ps-5 space-y-1">
+                <li>
+                  {isAr
+                    ? 'بيانات الحساب عند التسجيل: الاسم والبريد الإلكتروني (أو حساب Google)، ورقم الواتساب اختيارياً إذا أدخلتيه للتواصل.'
+                    : 'Account details: name, email (or Google account), and optional WhatsApp contact if provided.'}
+                </li>
+                <li>
+                  {isAr
+                    ? 'بيانات ربط هاتف الطفل: كود الأسرة، لقب الطفل أو نوع الجهاز، حالة البطارية والاتصال، وإحداثيات الموقع الجغرافي فقط عند منح إذن الموقع GPS على هاتف الطفل.'
+                    : 'Child phone link data: family code, device label, battery/online state, and GPS location only when permission is granted on the child phone.'}
+                </li>
+                <li>
+                  {isAr
+                    ? 'المحتوى الاختياري: ملاحظات «أجندة الأسرة» أو سجل الرضيع والتطعيمات التي تدخلينها بنفسك، وتُحفظ محلياً في المتصفح أو في حسابكِ على Google Firebase.'
+                    : 'Optional notes: Family Agenda and baby logs stored locally or in your Google Firebase account.'}
+                </li>
+              </ul>
+              <p className="pt-1">
+                {isAr
+                  ? 'يتم الاتصال والتخزين عبر Google Firebase (Authentication وCloud Firestore) وبروتوكول HTTPS وقواعد صلاحيات تفصل بيانات كل مستخدم، ولا نقوم ببيع أو مشاركة بياناتكِ أو بيانات أطفالكِ لأغراض إعلانية.'
+                  : 'Data is handled through Google Firebase over HTTPS with per-user access rules, and is never sold for advertising.'}
+              </p>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-[#FFF4EB] dark:bg-[#FF7900]/10 border border-[#FF7900]/40 space-y-1.5">
+              <h2 className="font-black text-[#FF7900]">
+                {isAr ? '4. كيف تطلبين حذف حسابكِ وبياناتكِ؟' : '4. How to Delete Your Account & Data:'}
+              </h2>
+              <p>
+                {isAr
+                  ? `يمكنكِ في أي وقت طلب حذف حسابكِ وكافة البيانات المرتبطة به نهائياً بإرسال رسالة من بريدكِ المسجل إلى (${supportEmail}) أو (${EGYPT_BUSINESS_INFO.emailSecondary}) أو التواصل عبر الهاتف/الواتساب (${supportPhone}).`
+                  : `You may request full deletion of your account and data anytime by emailing ${supportEmail} or ${EGYPT_BUSINESS_INFO.emailSecondary}, or calling/messaging ${supportPhone}.`}
               </p>
             </div>
 
             <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-1.5">
               <h2 className="font-black text-[#111114] dark:text-white">
-                {isAr ? '3. الخصوصية وحماية بيانات الأسرة:' : '3. Privacy & Data Security:'}
+                {isAr ? '5. بيانات إدارة التطبيق:' : '5. Operator Contact:'}
               </h2>
               <p>
                 {isAr
-                  ? 'نجمع الحد الأدنى اللازم لتشغيل الحساب وربط هواتف الأبناء بشكل مشفّر ومؤمّن بالكامل. لا يتم بيع أو مشاركة بيانات المستخدمين أو الأطفال مع أي أطراف إعلانية ثالثة، ويحق للمستخدم طلب حذف حسابه وبياناته في أي وقت.'
-                  : 'We collect only necessary account and linked-device data over encrypted channels and never sell user or child data to third parties.'}
-              </p>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-1.5">
-              <h2 className="font-black text-[#111114] dark:text-white">
-                {isAr ? '4. القانون الحاكم وبيانات التاجر:' : '4. Governing Law & Merchant Contact:'}
-              </h2>
-              <p>
-                {isAr
-                  ? `تخضع هذه الشروط لقوانين جمهورية مصر العربية. العنوان: ${EGYPT_BUSINESS_INFO.addressAr} — البريد: ${supportEmail} — الهاتف: ${supportPhone}.`
-                  : `Governed by the laws of Egypt. Address: ${EGYPT_BUSINESS_INFO.addressEn} — Email: ${supportEmail} — Phone: ${supportPhone}.`}
+                  ? `العنوان: ${EGYPT_BUSINESS_INFO.addressAr} — البريد: ${supportEmail} — الهاتف: ${supportPhone}.`
+                  : `Address: ${EGYPT_BUSINESS_INFO.addressEn} — Email: ${supportEmail} — Phone: ${supportPhone}.`}
               </p>
             </div>
           </div>

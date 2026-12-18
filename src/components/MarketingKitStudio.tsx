@@ -144,7 +144,7 @@ export const MarketingKitStudio: React.FC<MarketingKitStudioProps> = ({ appUrl }
         image: doctorCareImg,
         aspectClass: 'aspect-[4/3]',
         utmSource: 'facebook_clinic_post',
-        body: `كل أم جديدة بتسأل نفسها بالليل: الرضعة دي كفاية؟ معاد التطعيم الجاي إمتى؟ الحرارة دي طبيعية؟ 🩺\n\nتطبيق ماميز (Mammies) بقى رفيقك اليومي في البيت:\n• د. مريم للاستشارات التربوية ورعاية الأطفال 24 ساعة\n• سجل كامل للرضاعة والوجبات والتطعيمات الإلزامية\n• ركن المصحف المعلم لترديد قصار السور مع طفلك\n\nافتحي التطبيق وثبّتيه على شاشة موبايلك في 5 ثواني 👇\n${cleanBaseUrl}?utm_source=facebook_clinic_post`,
+        body: `كل أم جديدة بتسأل نفسها بالليل: الرضعة دي كفاية؟ معاد التطعيم الجاي إمتى؟ الحرارة دي طبيعية؟ 🩺\n\nتطبيق ماميز (Mammies) بقى رفيقك اليومي في البيت:\n• د. مريم للاستشارات التربوية ورعاية الأطفال 24 ساعة\n• سجل كامل للرضاعة والوجبات والتطعيمات الإلزامية\n• ركن المصحف المعلم لترديد قصار السور مع طفلك\n\nافتحي التطبيق وثبّتيه على شاشة موبايلك مجاناً الآن 👇\n${cleanBaseUrl}?utm_source=facebook_clinic_post`,
       },
     ],
     [cleanBaseUrl]
@@ -627,7 +627,7 @@ export const MarketingKitStudio: React.FC<MarketingKitStudioProps> = ({ appUrl }
         <div className="p-3.5 rounded-2xl bg-black/30 border border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-orange-50">
           <div className="flex items-center gap-2 font-bold">
             <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>باقة مجانية للتجربة الفورية + باقات Pro عائلية بأسعار اقتصادية عبر المحافظ الإلكترونية وإنستاباي وفوري.</span>
+            <span>النسخة الحالية من تطبيق ماميز مجانية للتجربة والتسويق ولا توجد بوابات دفع إلكترونية مفعّلة حالياً.</span>
           </div>
           <span className="text-xs font-mono text-[#FFBE7B] truncate" dir="ltr">
             {cleanBaseUrl}

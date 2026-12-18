@@ -168,6 +168,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
   // Monetization & limits form state
   const [maxFreeDevices, setMaxFreeDevices] = useState(appConfig.maxFreeDevices);
   const [maxProDevices, setMaxProDevices] = useState(appConfig.maxProDevices);
+  const [plan1DevicePriceEgp, setPlan1DevicePriceEgp] = useState(appConfig.plan1DevicePriceEgp);
+  const [plan2DevicesPriceEgp, setPlan2DevicesPriceEgp] = useState(appConfig.plan2DevicesPriceEgp);
+  const [plan3DevicesPriceEgp, setPlan3DevicesPriceEgp] = useState(appConfig.plan3DevicesPriceEgp);
   const [proMonthlyPriceEgp, setProMonthlyPriceEgp] = useState(appConfig.proMonthlyPriceEgp);
   const [freeLaunchPromoEnabled, setFreeLaunchPromoEnabled] = useState(appConfig.freeLaunchPromoEnabled);
   const [proPlanEnabled, setProPlanEnabled] = useState(appConfig.proPlanEnabled);
@@ -379,7 +382,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
     }
     setMaxFreeDevices(appConfig.maxFreeDevices);
     setMaxProDevices(appConfig.maxProDevices);
+    setPlan1DevicePriceEgp(appConfig.plan1DevicePriceEgp);
+    setPlan2DevicesPriceEgp(appConfig.plan2DevicesPriceEgp);
+    setPlan3DevicesPriceEgp(appConfig.plan3DevicesPriceEgp);
     setProMonthlyPriceEgp(appConfig.proMonthlyPriceEgp);
+    setFreeLaunchPromoEnabled(appConfig.freeLaunchPromoEnabled);
     setProPlanEnabled(appConfig.proPlanEnabled);
     setMaintenanceMode(appConfig.maintenanceMode);
     setSupportContact(appConfig.supportContact);
@@ -752,6 +759,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
   const saveConfigUpdates = async (partial: {
     maxFreeDevices?: number;
     maxProDevices?: number;
+    plan1DevicePriceEgp?: number;
+    plan2DevicesPriceEgp?: number;
+    plan3DevicesPriceEgp?: number;
     proMonthlyPriceEgp?: number;
     freeLaunchPromoEnabled?: boolean;
     proPlanEnabled?: boolean;
@@ -781,13 +791,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
     }
     setIsSaving(true);
     try {
+      const p1 = Math.max(0, Math.min(10000, Number(partial.plan1DevicePriceEgp ?? plan1DevicePriceEgp)));
+      const p2 = Math.max(0, Math.min(10000, Number(partial.plan2DevicesPriceEgp ?? plan2DevicesPriceEgp)));
+      const p3 = Math.max(0, Math.min(10000, Number(partial.plan3DevicesPriceEgp ?? plan3DevicesPriceEgp)));
       const payload = {
         announcementTitle: (partial.announcementTitle ?? notifTitle).slice(0, 120),
         announcementBody: (partial.announcementBody ?? notifBody).slice(0, 600),
         announcementActive: partial.announcementActive ?? notifActive,
         maxFreeDevices: Math.max(1, Math.min(20, Math.round(partial.maxFreeDevices ?? maxFreeDevices))),
         maxProDevices: Math.max(1, Math.min(100, Math.round(partial.maxProDevices ?? maxProDevices))),
-        proMonthlyPriceEgp: Math.max(0, Math.min(10000, Number(partial.proMonthlyPriceEgp ?? proMonthlyPriceEgp))),
+        plan1DevicePriceEgp: p1,
+        plan2DevicesPriceEgp: p2,
+        plan3DevicesPriceEgp: p3,
+        proMonthlyPriceEgp: Math.max(0, Math.min(10000, Number(partial.proMonthlyPriceEgp ?? p1))),
         freeLaunchPromoEnabled: partial.freeLaunchPromoEnabled ?? freeLaunchPromoEnabled,
         proPlanEnabled: partial.proPlanEnabled ?? proPlanEnabled,
         maintenanceMode: partial.maintenanceMode ?? maintenanceMode,
@@ -1961,17 +1977,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
 
                   <div className="sm:col-span-2 lg:col-span-3">
                     <label className="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1">
-                      🌐 رابط بوابة الدفع الإلكتروني (فيزا / ماستركارد) أو رابط المتجر:
+                      🌐 رابط بوابة الدفع الإلكتروني (XPay / فيزا / ماستركارد / فوري):
                     </label>
                     <input
                       type="url"
                       value={customStoreUrl}
                       onChange={(e) => setCustomStoreUrl(e.target.value)}
-                      placeholder="https://accept.paymob.com/... أو رابط متجرك"
+                      placeholder="https://community.xpay.app/... أو رابط الدفع من XPay"
                       className="w-full min-h-[40px] px-3.5 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] text-xs font-mono"
                     />
                     <span className="text-[10px] text-stone-500 mt-1 block">
-                      رابط مباشر لبوابة Paymob أو Kashier أو Fawry أو صفحة بيع خارجية
+                      بعد وصول رسالة موافقة XPay: انسخ رابط الدفع (Payment Link) أو رابط المتجر من لوحة XPay وضعه هنا ثم اضغط حفظ.
                     </span>
                   </div>
 
@@ -1994,37 +2010,37 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
               <div className="p-5 rounded-3xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] space-y-3">
                 <div className="flex items-center gap-2 text-sm font-bold text-stone-900 dark:text-stone-100">
                   <HelpCircle className="w-4 h-4 text-[#1D4ED8]" />
-                  <span>دليل الإجراءات القانونية والتقنية لربط الدفع الإلكتروني في مصر</span>
+                  <span>خطوات ربط بوابة الدفع XPay والمحافظ في مصر</span>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs leading-relaxed text-stone-600 dark:text-stone-300">
                   <div className="p-4 rounded-2xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] space-y-2">
-                    <div className="font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
-                      <CheckCircle2 className="w-4 h-4" />
-                      <span>المسار الأول: العمل الفوري اليوم (بدون أي أوراق)</span>
+                    <div className="font-bold text-[#1D4ED8] dark:text-[#60A5FA] flex items-center gap-1.5">
+                      <CreditCard className="w-4 h-4" />
+                      <span>الخطوة فور وصول رسالة تأكيد XPay</span>
                     </div>
                     <p>
-                      تستطيع البدء الآن مباشرة واستقبال الأرباح دون الحاجة لسجل تجاري أو بطاقة ضريبية عبر <strong>فودافون كاش وإنستاباي</strong> الشخصي:
+                      بمجرد وصول بريد الموافقة وتفعيل حسابك على <strong>XPay</strong>:
                     </p>
                     <ul className="list-disc list-inside space-y-1 text-[11px] text-stone-500 dark:text-stone-400">
-                      <li>اكتب رقم محفظتك وعنوان إنستاباي في الحقول بالأعلى واضغط حفظ.</li>
-                      <li>المشتركة تقوم بالتحويل من محفظتها أو تطبيق بنكها في دقيقة.</li>
-                      <li>تصلك رسالة التأكيد على هاتفك، ثم تذهب لتبويب <strong>«المشتركات»</strong> وتضغط زر <strong>«تفعيل باقة Pro»</strong> بثانية واحدة!</li>
+                      <li>ادخل لوحة تحكم XPay وأنشئ <strong>رابط دفع (Payment Link)</strong> بالأسعار الجديدة (49 / 79 / 99 ج.م) أو انسخ رابط متجرك المباشر.</li>
+                      <li>الصق الرابط في خانة <strong>«رابط بوابة الدفع الإلكتروني (XPay)»</strong> بالأعلى واضغط <strong>حفظ</strong> ليظهر زر الدفع للأمهات فوراً.</li>
+                      <li>اربط حسابك البنكي داخل XPay لاستلام التحويلات، وإذا أردت تفعيلاً آلياً بالكامل لاحقاً انسخ <strong>API Key</strong> و <strong>Community ID</strong> لنربطهما مباشرة بالسيرفر.</li>
                     </ul>
                   </div>
 
                   <div className="p-4 rounded-2xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] space-y-2">
-                    <div className="font-bold text-[#1D4ED8] dark:text-[#60A5FA] flex items-center gap-1.5">
-                      <CreditCard className="w-4 h-4" />
-                      <span>المسار الثاني: بوابة الدفع الآلي بالفيزا (Paymob / Fawry)</span>
+                    <div className="font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4" />
+                      <span>الدفع الموازي السريع (فودافون كاش وإنستاباي)</span>
                     </div>
                     <p>
-                      إذا أردت خصم الاشتراكات أوتوماتيكياً عبر بطاقات Visa/Mastercard:
+                      بجانب XPay، تعمل المحافظ وإنستاباي فوراً لزيادة المبيعات مع من لا تملك بطاقة بنكية:
                     </p>
                     <ul className="list-disc list-inside space-y-1 text-[11px] text-stone-500 dark:text-stone-400">
-                      <li><strong>المتطلبات:</strong> بطاقة رقم قومي + سجل تجاري أو وثيقة العمل الحر (Freelance Certificate) الصادرة مجاناً من وزارة الاتصالات أو العمل.</li>
-                      <li><strong>الشركات المعتمدة:</strong> Paymob (بيموب) أو Fawry Pay أو Kashier (كاشير).</li>
-                      <li>بعد التعاقد، يمنحونك رابط صفحة دفع (Payment Link)، تضعه في خانة «رابط بوابة الدفع الإلكتروني» بالأعلى، وسيتم توجيه الأمهات إليه للدفع المباشر بالبطاقة.</li>
+                      <li>رقم محفظتك وعنوان إنستاباي ظاهرين للأمهات مع زر نسخ سريع.</li>
+                      <li>عند استلام التحويل، ادخل تبويب <strong>«المشتركات»</strong> واضغط زر <strong>«تفعيل الباقة»</strong> بثانية واحدة.</li>
+                      <li>تأكد من إلغاء تحديد «الفترة المجانية الكاملة» في تبويب <strong>«الأسعار والحدود»</strong> لتظهر الأسعار وزر XPay للجميع.</li>
                     </ul>
                   </div>
                 </div>
@@ -2040,19 +2056,87 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
           {/* TAB: MONETIZATION, PRICING & DEVICE LIMITS */}
           {activeTab === 'monetization' && (
             <div className="p-6 rounded-3xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] space-y-5">
-              <div>
-                <h3 className="text-base font-black text-stone-900 dark:text-stone-50">
-                  إعدادات الباقات والأرباح وحدود الأجهزة
-                </h3>
-                <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-                  تتحكمين من هنا في أقصى عدد هواتف أطفال مسموح بربطها لكل باقة وسعر الاشتراك الشهري.
-                </p>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-base font-black text-stone-900 dark:text-stone-50">
+                    إعدادات الباقات والأسعار وحدود الأجهزة
+                  </h3>
+                  <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                    الأسعار المخطط لها مستقبلاً: 99 ج.م (هاتف الأم + هاتف الابن) · 150 ج.م (هاتفان) · 200 ج.م (3 هواتف) + 50 ج.م لكل هاتف إضافي.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={isSaving}
+                  onClick={() => {
+                    setPlan1DevicePriceEgp(99);
+                    setPlan2DevicesPriceEgp(150);
+                    setPlan3DevicesPriceEgp(200);
+                    setProMonthlyPriceEgp(99);
+                    void saveConfigUpdates({
+                      plan1DevicePriceEgp: 99,
+                      plan2DevicesPriceEgp: 150,
+                      plan3DevicesPriceEgp: 200,
+                      proMonthlyPriceEgp: 99,
+                    });
+                  }}
+                  className="min-h-[40px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs transition cursor-pointer shrink-0 shadow-xs"
+                >
+                  تطبيق تسعير الباقات المخطط (99 / 150 / 200 ج.م)
+                </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">
-                    أقصى هواتف (الباقة المجانية):
+                    سعر باقة هاتف واحد (ج.م / شهرياً):
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={10000}
+                    value={plan1DevicePriceEgp}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      setPlan1DevicePriceEgp(val);
+                      setProMonthlyPriceEgp(val);
+                    }}
+                    className="w-full min-h-[42px] px-3 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] text-sm font-mono font-bold"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">
+                    سعر باقة هاتفين (ج.م / شهرياً):
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={10000}
+                    value={plan2DevicesPriceEgp}
+                    onChange={(e) => setPlan2DevicesPriceEgp(Number(e.target.value))}
+                    className="w-full min-h-[42px] px-3 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] text-sm font-mono font-bold"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">
+                    سعر باقة 3 هواتف (ج.م / شهرياً):
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={10000}
+                    value={plan3DevicesPriceEgp}
+                    onChange={(e) => setPlan3DevicesPriceEgp(Number(e.target.value))}
+                    className="w-full min-h-[42px] px-3 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] text-sm font-mono font-bold"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">
+                    أقصى هواتف (التجربة المجانية 24 ساعة):
                   </label>
                   <input
                     type="number"
@@ -2080,21 +2164,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
 
                 <div>
                   <label className="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">
-                    سعر الباقة المدفوعة (ج.م / شهرياً):
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={10000}
-                    value={proMonthlyPriceEgp}
-                    onChange={(e) => setProMonthlyPriceEgp(Number(e.target.value))}
-                    className="w-full min-h-[42px] px-3 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] text-sm font-mono font-bold"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">
-                    رقم أو بريد تفعيل الاشتراكات:
+                    بريد أو رقم تفعيل الاشتراكات:
                   </label>
                   <input
                     type="text"
@@ -2119,7 +2189,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
                   </span>
                 </label>
                 <p className="text-[11px] text-neutral-600 dark:text-neutral-300 leading-relaxed">
-                  عند تفعيل هذا الخيار تظهر جميع الباقات مجانية تماماً بدون أسعار أو دفع لتشجيع الزوار على تجربة رادار الأسرة. عند إلغاء التحديد والضغط على حفظ، تعود الأسعار وطرق الدفع فوراً.
+                  عند إلغاء تحديد هذا الخيار والضغط على حفظ، تظهر باقات الأسعار (49 / 79 / 99 ج.م) وطرق الدفع عبر XPay والمحافظ فوراً مع بقاء 24 ساعة تجربة مجانية للمستخدمين الجدد.
                 </p>
               </div>
 
@@ -2152,7 +2222,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
                   saveConfigUpdates({
                     maxFreeDevices,
                     maxProDevices,
-                    proMonthlyPriceEgp,
+                    plan1DevicePriceEgp,
+                    plan2DevicesPriceEgp,
+                    plan3DevicesPriceEgp,
+                    proMonthlyPriceEgp: plan1DevicePriceEgp,
                     freeLaunchPromoEnabled,
                     proPlanEnabled,
                     maintenanceMode,

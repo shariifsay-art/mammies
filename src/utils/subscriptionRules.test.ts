@@ -8,7 +8,7 @@ import {
   buildSubscriptionWhatsAppMessage,
 } from './subscriptionRules';
 
-test('SUBSCRIPTION_PLANS configures 2-device 24h free trial, 99 EGP for 1 device, 150 EGP for 2 devices', () => {
+test('SUBSCRIPTION_PLANS configures free marketing tier and 99 / 150 / 200 EGP planned tiers', () => {
   assert.equal(SUBSCRIPTION_PLANS.free.priceEgp, 0);
   assert.equal(SUBSCRIPTION_PLANS.free.devicesLimit, 2);
   assert.equal(SUBSCRIPTION_PLANS.free.isTrial, true);
@@ -18,6 +18,9 @@ test('SUBSCRIPTION_PLANS configures 2-device 24h free trial, 99 EGP for 1 device
 
   assert.equal(SUBSCRIPTION_PLANS.pro_2.priceEgp, 150);
   assert.equal(SUBSCRIPTION_PLANS.pro_2.devicesLimit, 2);
+
+  assert.equal(SUBSCRIPTION_PLANS.pro_3.priceEgp, 200);
+  assert.equal(SUBSCRIPTION_PLANS.pro_3.devicesLimit, 3);
 });
 
 test('computeTrialStatus calculates remaining hours accurately within 24 hours', () => {
@@ -80,7 +83,7 @@ test('canPairNewDevice enforces device limits and provides friendly Arabic reaso
 
 test('buildSubscriptionWhatsAppMessage generates correct text with pricing and account details', () => {
   const msg = buildSubscriptionWhatsAppMessage({
-    planTitle: 'باقة هاتف واحد (الأكثر طلباً)',
+    planTitle: 'هاتف الأم + هاتف الابن',
     amountEgp: 99,
     email: 'mother@example.com',
     name: 'سارة أحمد',
@@ -89,7 +92,7 @@ test('buildSubscriptionWhatsAppMessage generates correct text with pricing and a
   });
 
   assert.match(msg, /99 ج.م/);
-  assert.match(msg, /باقة هاتف واحد/);
+  assert.match(msg, /هاتف الأم \+ هاتف الابن/);
   assert.match(msg, /mother@example.com/);
   assert.match(msg, /01012345678/);
   assert.match(msg, /TXN-9988/);

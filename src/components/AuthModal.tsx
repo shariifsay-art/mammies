@@ -32,7 +32,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({ language, appUrl }) => {
     clearAuthError,
     isInAppBrowser,
     isAndroid,
-    appConfig,
   } = useFirebase();
 
   const [mode, setMode] = useState<'signup' | 'login'>('signup');
@@ -45,7 +44,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({ language, appUrl }) => {
   if (!isAuthModalOpen) return null;
 
   const isAr = language === 'ar';
-  const isFreePromo = appConfig.freeLaunchPromoEnabled !== false;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -80,11 +78,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ language, appUrl }) => {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
       dir={isAr ? 'rtl' : 'ltr'}
     >
-      <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-white/15 shadow-2xl overflow-hidden">
-        {/* My Orange Carbon Header */}
+      <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-white/15 shadow-2xl overflow-hidden my-auto">
+        {/* Header */}
         <div className="bg-[#111114] text-white px-5 py-4 flex items-center justify-between gap-3 border-b border-[#FF7900]/35">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="w-9 h-9 rounded-full bg-[#FF7900] text-white flex items-center justify-center shrink-0">
@@ -92,19 +90,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ language, appUrl }) => {
             </span>
             <div className="min-w-0">
               <div className="text-xs font-black text-[#FF7900]">
-                {isFreePromo
-                  ? isAr
-                    ? 'تفعيل مجاني 100% — الإصدار الجديد'
-                    : '100% Free Activation — New Release'
-                  : isAr
-                  ? 'حساب ماميز الآمن للأسرة'
-                  : 'Mammies Family Account'}
+                {isAr ? 'النسخة الحالية مجانية للتجربة' : 'Free Trial Version'}
               </div>
               <h3 className="text-sm sm:text-base font-black text-white truncate">
                 {mode === 'signup'
                   ? isAr
-                    ? 'فعّلي حسابكِ الآن في 10 ثوانٍ'
-                    : 'Activate Your Free Account'
+                    ? 'أنشئي حساب ولي الأمر مجاناً'
+                    : 'Create Parent Account'
                   : isAr
                   ? 'تسجيل الدخول إلى حسابكِ'
                   : 'Sign In to Mammies'}
@@ -119,28 +111,35 @@ export const AuthModal: React.FC<AuthModalProps> = ({ language, appUrl }) => {
               closeAuthModal();
             }}
             aria-label={isAr ? 'إغلاق' : 'Close'}
-            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer shrink-0 transition"
+            className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer shrink-0 transition"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <div className="p-5 space-y-4">
+          {/* Honest Onboarding Note */}
+          <div className="p-3 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 text-xs leading-relaxed text-neutral-700 dark:text-neutral-300">
+            {isAr
+              ? 'التسجيل يكون بالبريد الإلكتروني وكلمة المرور أو بحساب Google. بعد الدخول مباشرة، افتحي «رادار الأسرة» للحصول على كود الأسرة وربط هاتف الطفل.'
+              : 'Sign up with Email & Password or Google. Once inside, open Family Radar to get your Family Code and link your child phone.'}
+          </div>
+
           {/* In-App Browser Reassurance */}
           {isInAppBrowser && (
             <div className="p-3 rounded-2xl bg-[#FFF4EB] dark:bg-[#FF7900]/12 border border-[#FF7900]/40 text-xs leading-relaxed text-[#111114] dark:text-neutral-200">
               <strong className="text-[#FF7900] block mb-0.5">
-                {isAr ? 'تعمل مباشرة داخل فيسبوك وتيك توك!' : 'Works inside Facebook & TikTok!'}
+                {isAr ? 'ملاحظة لمستخدمات فيسبوك وتيك توك:' : 'In-app browser notice:'}
               </strong>
               <span>
                 {isAr
-                  ? 'متصفح فيسبوك أو تيك توك يمنع نافذة Google، لذا يمكنكِ التسجيل بالبريد وكلمة المرور هنا فوراً بدون مغادرة التطبيق.'
-                  : 'Register right here with email & password without leaving the app.'}
+                  ? 'متصفح فيسبوك وتيك توك قد يمنع نافذة Google، لذا سجلي هنا بالبريد وكلمة المرور مباشرة بدون مغادرة التطبيق.'
+                  : 'In-app browsers may block Google popups; register directly here using Email & Password.'}
               </span>
             </div>
           )}
 
-          {/* Clean Mode Tabs */}
+          {/* Mode Tabs */}
           <div className="grid grid-cols-2 p-1 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 gap-1 text-xs font-black">
             <button
               type="button"
@@ -148,7 +147,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ language, appUrl }) => {
                 clearAuthError();
                 setMode('signup');
               }}
-              className={`min-h-[42px] rounded-xl transition cursor-pointer ${
+              className={`min-h-[44px] rounded-xl transition cursor-pointer ${
                 mode === 'signup'
                   ? 'bg-[#FF7900] text-white shadow-xs'
                   : 'text-neutral-600 dark:text-neutral-300'
@@ -162,7 +161,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ language, appUrl }) => {
                 clearAuthError();
                 setMode('login');
               }}
-              className={`min-h-[42px] rounded-xl transition cursor-pointer ${
+              className={`min-h-[44px] rounded-xl transition cursor-pointer ${
                 mode === 'login'
                   ? 'bg-[#111114] dark:bg-white text-white dark:text-[#111114] shadow-xs'
                   : 'text-neutral-600 dark:text-neutral-300'
@@ -201,7 +200,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ language, appUrl }) => {
                     dir="ltr"
                     value={whatsapp}
                     onChange={(e) => setWhatsapp(e.target.value)}
-                    placeholder={isAr ? 'رقم الواتساب للتفعيل والمتابعة (اختياري)' : 'WhatsApp number (optional)'}
+                    placeholder={isAr ? 'رقم الواتساب للدعم والمتابعة (اختياري)' : 'WhatsApp for support (optional)'}
                     className="w-full min-h-[46px] ps-10 pe-3.5 rounded-xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 text-sm text-[#111114] dark:text-white focus:outline-none focus:border-[#FF7900]"
                   />
                 </div>
@@ -244,17 +243,25 @@ export const AuthModal: React.FC<AuthModalProps> = ({ language, appUrl }) => {
               <span>
                 {authLoading
                   ? isAr
-                    ? 'جارٍ التفعيل...'
+                    ? 'جارٍ التسجيل...'
                     : 'Please wait...'
                   : mode === 'signup'
                   ? isAr
-                    ? 'تفعيل الاشتراك المجاني الآن'
-                    : 'Activate Free Account Now'
+                    ? 'ابدئي مجاناً الآن'
+                    : 'Start Free Now'
                   : isAr
                   ? 'دخول إلى حسابي'
                   : 'Sign In'}
               </span>
             </button>
+
+            {mode === 'signup' && (
+              <p className="text-[11px] font-bold text-center text-neutral-500 dark:text-neutral-400">
+                {isAr
+                  ? 'النسخة الحالية مجانية للتجربة والتسويق · بدون بطاقة بنكية'
+                  : 'Free trial version · No card required'}
+              </p>
+            )}
           </form>
 
           {/* Divider + Optional Google Sign-In or Chrome Open */}
@@ -282,7 +289,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ language, appUrl }) => {
               className="w-full min-h-[44px] rounded-xl bg-[#F5F5F7] dark:bg-[#111114] hover:border-[#FF7900] border border-neutral-200 dark:border-white/10 text-[#111114] dark:text-white text-xs font-black flex items-center justify-center gap-2 cursor-pointer transition disabled:opacity-60"
             >
               <LogIn className="w-4 h-4 text-[#FF7900]" />
-              <span>{isAr ? 'الدخول السريع بحساب Google' : 'Continue with Google'}</span>
+              <span>{isAr ? 'الدخول بحساب Google' : 'Continue with Google'}</span>
             </button>
           )}
         </div>

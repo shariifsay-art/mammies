@@ -230,7 +230,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
     authLoading,
   } = useFirebase();
 
-  const isFreePromo = appConfig.freeLaunchPromoEnabled !== false;
+  const isFreePromo = Boolean(appConfig.freeLaunchPromoEnabled);
   const [deviceRole, setDeviceRole] = useState<'parent' | 'child'>('parent');
   const [parentTab, setParentTab] = useState<'monitor' | 'geofence' | 'screentime' | 'pair'>(
     initialParentTab || 'monitor'
@@ -1057,19 +1057,15 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
         </div>
       )}
 
-      {/* Auth Gate / Free Launch Promo OR Trial Banner */}
+      {/* Auth Gate / Free Marketing Version Banner */}
       {!user ? (
         <div className="mb-6 p-4 sm:p-5 rounded-3xl bg-[#111114] text-white border border-[#FF7900]/45 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-md">
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <div className="text-xs sm:text-sm font-black text-[#FF7900]">
-              {isFreePromo
-                ? 'فترة مجانية شاملة بمناسبة التحديث — جرّبي رادار الأسرة مجاناً الآن'
-                : 'وضع المعاينة التوضيحية — اضغطي لتفعيل تجربتكِ المجانية (24 ساعة) الآن'}
+              معاينة توضيحية ببيانات افتراضية، وليست موقع هاتف حقيقي
             </div>
-            <p className="text-xs text-neutral-300 leading-relaxed">
-              {isFreePromo
-                ? 'الشاشة بالأسفل مثال توضيحي فقط. فعّلي حسابكِ مجاناً بالبريد الإلكتروني أو بحساب Google في 10 ثوانٍ لاستلام كود الربط السحابي وربط هواتف أبنائكِ مجاناً.'
-                : 'الشاشة بالأسفل مثال توضيحي فقط. فعّلي حسابكِ بالبريد الإلكتروني أو Google لتجربة الـ 24 ساعة مجاناً واستلام كود الربط الحقيقي.'}
+            <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
+              سجّلي الدخول مجاناً بالبريد الإلكتروني وكلمة المرور أو بحساب Google للحصول على كود الأسرة وربط هاتف طفلكِ (النسخة الحالية مجانية للتجربة والتسويق ولا توجد بوابة دفع مفعّلة حالياً).
             </p>
           </div>
           <button
@@ -1079,13 +1075,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
             className="min-h-[44px] px-5 rounded-2xl bg-[#FF7900] hover:bg-[#E06800] text-white text-xs sm:text-sm font-black transition flex items-center gap-2 cursor-pointer shrink-0 disabled:opacity-60 shadow-md"
           >
             <LogIn className="w-4 h-4" />
-            <span>
-              {authLoading
-                ? 'جارِ الدخول...'
-                : isFreePromo
-                ? 'تفعيل مجاني الآن (بريد أو Google)'
-                : 'تفعيل الـ 24 ساعة مجاناً'}
-            </span>
+            <span>{authLoading ? 'جارِ الدخول...' : 'ابدئي مجاناً (بريد أو Google)'}</span>
           </button>
         </div>
       ) : isFreePromo ? (
@@ -1095,21 +1085,21 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
               <div className="font-black text-[#111114] dark:text-white flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-[#FF7900]" />
                 <span>
-                  الاشتراك المجاني الكامل مفعل — يمكنكِ ربط حتى {maxAllowedDevices} هواتف للأبناء مجاناً الآن
+                  النسخة الحالية مجانية للتجربة — يمكنكِ ربط حتى {maxAllowedDevices} هواتف للأبناء مجاناً
                 </span>
               </div>
               <p className="text-neutral-600 dark:text-neutral-400 text-[11px]">
-                بمناسبة الإصدار الجديد، جميع أدوات التتبع والتحكم في وقت الشاشة وحظر التطبيقات مفتوحة لكِ مجاناً بالكامل.
+                التطبيق حالياً في فترة التسويق المجانية ولا توجد بوابة دفع إلكترونية مفعّلة. استخدمي كود الأسرة لربط هاتف طفلكِ.
               </p>
             </div>
             <a
               href={`https://wa.me/${(() => {
                 const d = (appConfig.customerServiceWhatsapp || '201220711637').replace(/[^0-9]/g, '');
                 return d.startsWith('01') && d.length === 11 ? `2${d}` : d || '201220711637';
-              })()}?text=${encodeURIComponent('السلام عليكم، أستخدم رادار الأسرة في ماميز وأحتاج مساعدة سريعة في ربط هاتف طفلي')}`}
+              })()}?text=${encodeURIComponent('السلام عليكم، أستخدم رادار الأسرة في ماميز وأحتاج مساعدة في ربط هاتف طفلي')}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[40px] px-4 rounded-xl bg-[#111114] dark:bg-white/10 hover:bg-[#1E1E24] text-white font-bold text-xs flex items-center gap-1.5 transition shrink-0"
+              className="min-h-[44px] px-4 rounded-xl bg-[#111114] dark:bg-white/10 hover:bg-[#1E1E24] text-white font-bold text-xs flex items-center gap-1.5 transition shrink-0"
             >
               <MessageCircle className="w-3.5 h-3.5 text-[#FF7900]" />
               <span>مساعدة ربط الهواتف</span>
@@ -1124,12 +1114,12 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                 <Clock className="w-4 h-4 text-emerald-600" />
                 <span>
                   {isTrialExpired
-                    ? 'انتهت تجربة الـ 24 ساعة المجانية — اشتركي الآن لاستمرار ربط هواتف الأبناء'
-                    : `تجربتكِ المجانية سارية الآن · متبقي ${trialRemainingHours} ساعة لتجربة كل المزايا`}
+                    ? 'انتهت فترة التجربة — النسخة التسويقية مجانية حالياً ولا توجد بوابة دفع مفعّلة'
+                    : `تجربتكِ المجانية سارية الآن · متبقي ${trialRemainingHours} ساعة لتجربة المزايا`}
                 </span>
               </div>
               <p className="text-emerald-800 dark:text-emerald-300 text-[11px]">
-                الباقات تبدأ من {appConfig.plan1DevicePriceEgp || 99} ج.م شهرياً مع تفعيل فوري عبر فودافون كاش أو إنستاباي.
+                الباقات المخطط لها مستقبلاً تبدأ من {appConfig.plan1DevicePriceEgp || 99} ج.م، والشراء غير متاح حالياً.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -1137,10 +1127,10 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                 <button
                   type="button"
                   onClick={onOpenStore}
-                  className="min-h-[38px] px-4 rounded-xl bg-[#FF7900] hover:bg-[#E06800] text-white font-black text-xs transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+                  className="min-h-[44px] px-4 rounded-xl bg-[#FF7900] hover:bg-[#E06800] text-white font-black text-xs transition flex items-center gap-1.5 cursor-pointer shadow-xs"
                 >
                   <Crown className="w-3.5 h-3.5 text-white" />
-                  <span>{isTrialExpired ? 'اشتركي الآن' : 'عرض الباقات'}</span>
+                  <span>عرض تفاصيل الباقات</span>
                 </button>
               )}
               <a
@@ -1150,7 +1140,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                 })()}?text=${encodeURIComponent('السلام عليكم، أجرب تطبيق ماميز (Mammies) وأحتاج مساعدة في إعداد وضع الأم والطفل')}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[38px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 transition"
+                className="min-h-[44px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 transition"
               >
                 <MessageCircle className="w-3.5 h-3.5" />
                 <span>مساعدة واتساب</span>
@@ -1202,28 +1192,28 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
           >
             <div className="font-black text-[#111114] dark:text-white flex items-center gap-2">
               <span className="w-6 h-6 rounded-lg bg-[#FF7900] text-white flex items-center justify-center text-xs font-mono">1</span>
-              <span>إنشاء كود الأسرة (هاتف الأم)</span>
+              <span>التسجيل وكود الأسرة (هاتف الأم)</span>
             </div>
             <p className="text-[11px] text-neutral-600 dark:text-neutral-400">
-              سجلي الدخول مجاناً (بالبريد أو Google) وافتحي تبويب «كود الربط والـ QR» ليظهر الكود والباركود مباشرة.
+              سجّلي الدخول بالبريد الإلكتروني وكلمة المرور أو Google، وبعد الدخول افتحي «كود الربط والـ QR» لظهور كود الأسرة.
             </p>
           </button>
           <div className="p-3.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-1">
             <div className="font-black text-[#111114] dark:text-white flex items-center gap-2">
               <span className="w-6 h-6 rounded-lg bg-[#FF7900] text-white flex items-center justify-center text-xs font-mono">2</span>
-              <span>مسح الكود (هاتف الطفل)</span>
+              <span>إدخال الكود على هاتف الطفل</span>
             </div>
             <p className="text-[11px] text-neutral-600 dark:text-neutral-400">
-              افتحي تطبيق ماميز على هاتف طفلكِ واختر «وضع هاتف الأبناء» ثم امسحي QR أو أدخلي الكود.
+              افتحي ماميز على هاتف طفلكِ واختر «وضع هاتف الأبناء» ثم امسحي QR أو أدخلي الكود وامنحي إذن الموقع GPS.
             </p>
           </div>
           <div className="p-3.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-1">
             <div className="font-black text-[#111114] dark:text-white flex items-center gap-2">
               <span className="w-6 h-6 rounded-lg bg-[#FF7900] text-white flex items-center justify-center text-xs font-mono">3</span>
-              <span>متابعة وتحكم لحظي آمن</span>
+              <span>متابعة وتحكم من لوحة الأم</span>
             </div>
             <p className="text-[11px] text-neutral-600 dark:text-neutral-400">
-              يظهر الموقع المباشر، البطارية، قفل الشاشة، وحظر التطبيقات فوراً من لوحة الأم.
+              بعد إتمام الربط ومنح الإذن، يظهر هاتف الطفل الحقيقي والموقع والبطارية وإدارة وقت الشاشة في لوحتكِ.
             </p>
           </div>
         </div>
@@ -1274,11 +1264,25 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
 
       {deviceRole === 'parent' ? (
         <div className="space-y-6">
+          {/* Fixed permanent notice whenever demo data is displayed */}
+          {isUsingDemoChildren && (
+            <div className="p-3.5 sm:p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/35 border border-amber-300 dark:border-amber-700/60 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-black text-amber-900 dark:text-amber-200">
+              <span>معاينة توضيحية ببيانات افتراضية، وليست موقع هاتف حقيقي</span>
+              <button
+                type="button"
+                onClick={() => (user ? setParentTab('pair') : openAuthModal())}
+                className="min-h-[38px] px-3.5 rounded-xl bg-[#FF7900] hover:bg-[#E06800] text-white text-xs font-black transition cursor-pointer"
+              >
+                {user ? 'اربطي هاتف طفلكِ الآن' : 'ابدئي مجاناً'}
+              </button>
+            </div>
+          )}
+
           {/* Children Quick Switcher + Subscription Quota */}
           <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-white/10 rounded-2xl">
             <div className="flex items-center gap-2.5 flex-wrap">
               <span className="text-xs text-neutral-500 dark:text-neutral-400 font-bold">
-                الأطفال المربوطين ({isCloudMode && !isUsingDemoChildren ? `${cloudChildren.length} / ${maxAllowedDevices}` : 'معاينة حية'}):
+                الأطفال المربوطين ({isCloudMode && !isUsingDemoChildren ? `${cloudChildren.length} / ${maxAllowedDevices}` : 'معاينة توضيحية ببيانات افتراضية'}):
               </span>
               {children.map((child) => (
                 <button
@@ -1345,85 +1349,30 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
             </div>
           </div>
 
-          {/* Pro Upgrade Banner if quota reached (Hidden during free launch promo) */}
+          {/* Quota Notice (Honest — no fake payment methods) */}
           {quotaReached && appConfig.proPlanEnabled && !isFreePromo && (
-            <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800/50 space-y-3">
+            <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800/50 space-y-2.5">
               <div className="flex items-start gap-3">
                 <Crown className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                <div className="space-y-0.5">
-                  <div className="text-xs font-black text-amber-900 dark:text-amber-200">
-                    وصلتِ للحد الأقصى للهواتف في باقتك ({maxAllowedDevices} هواتف)
+                <div className="space-y-1">
+                  <div className="text-xs sm:text-sm font-black text-amber-900 dark:text-amber-200">
+                    وصلتِ للحد الأقصى للهواتف المسجلة حالياً ({maxAllowedDevices} هواتف)
                   </div>
-                  <p className="text-xs text-amber-800 dark:text-amber-300">
-                    اشتركي في باقة ماميز Pro ({appConfig.proMonthlyPriceEgp} ج.م شهرياً) لربط حتى {appConfig.maxProDevices} هواتف للأطفال مع حماية متقدمة.
+                  <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
+                    يمكنكِ فك ارتباط هاتف غير مستخدم لإضافة هاتف آخر. النسخة الحالية مجانية للتجربة والتسويق ولا توجد بوابة دفع إلكترونية مفعّلة حالياً.
                   </p>
                 </div>
               </div>
-
-              {/* Instant Egyptian Wallet / InstaPay details */}
-              <div className="p-3.5 rounded-xl bg-white dark:bg-[#1B1917] border border-amber-200 dark:border-amber-900/60 text-xs space-y-2.5">
-                <div className="font-bold text-stone-900 dark:text-stone-100 flex items-center justify-between">
-                  <span>طرق الدفع والتفعيل الفوري (مصر):</span>
-                  <span className="text-[#0F766E] dark:text-teal-400 font-mono font-black">{appConfig.proMonthlyPriceEgp} ج.م / شهر</span>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-                  {appConfig.vodafoneCashNumber && (
-                    <div className="p-2.5 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27]">
-                      <span className="text-stone-500 dark:text-stone-400 block text-[10px]">فودافون كاش / المحافظ الإلكترونية:</span>
-                      <strong className="font-mono text-[#1D4ED8] dark:text-[#60A5FA] text-xs">{appConfig.vodafoneCashNumber}</strong>
-                    </div>
-                  )}
-                  {appConfig.instapayHandle && (
-                    <div className="p-2.5 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27]">
-                      <span className="text-stone-500 dark:text-stone-400 block text-[10px]">عنوان إنستاباي (InstaPay):</span>
-                      <strong className="font-mono text-[#0F766E] dark:text-teal-400 text-xs">{appConfig.instapayHandle}</strong>
-                    </div>
-                  )}
-                </div>
-                {appConfig.paymentInstructions && (
-                  <p className="text-[11px] text-stone-600 dark:text-stone-400 leading-relaxed">
-                    {appConfig.paymentInstructions}
-                  </p>
-                )}
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  {(() => {
-                    const rawDigits = (appConfig.customerServiceWhatsapp || '201220711637').replace(/[^0-9]/g, '');
-                    const waNum = rawDigits.startsWith('01') && rawDigits.length === 11 ? `2${rawDigits}` : rawDigits || '201220711637';
-                    return (
-                      <a
-                        href={`https://wa.me/${waNum}?text=${encodeURIComponent(
-                          `السلام عليكم، أريد تفعيل باقة Pro في تطبيق ماميز لحسابي (${user?.email || ''})`
-                        )}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="min-h-[38px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-xs"
-                      >
-                        <span>إرسال إيصال التحويل عبر واتساب</span>
-                      </a>
-                    );
-                  })()}
-                  {onOpenStore && (
-                    <button
-                      type="button"
-                      onClick={onOpenStore}
-                      className="min-h-[38px] px-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-xs"
-                    >
-                      <Crown className="w-3.5 h-3.5" />
-                      <span>فتح صفحة الباقات والدفع</span>
-                    </button>
-                  )}
-                  {appConfig.customStoreUrl && (
-                    <a
-                      href={appConfig.customStoreUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="min-h-[38px] px-3.5 rounded-xl bg-[#1D4ED8] hover:bg-blue-800 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
-                    >
-                      <span>الدفع الإلكتروني (فيزا / ماستركارد)</span>
-                    </a>
-                  )}
-                </div>
-              </div>
+              {onOpenStore && (
+                <button
+                  type="button"
+                  onClick={onOpenStore}
+                  className="min-h-[44px] px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-xs"
+                >
+                  <Crown className="w-3.5 h-3.5" />
+                  <span>عرض تفاصيل الباقات المخطط لها</span>
+                </button>
+              )}
             </div>
           )}
 
@@ -1459,12 +1408,12 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
           {isCloudMode && cloudChildren.length === 0 && showSignedInDemo && parentTab !== 'pair' && (
             <div className="p-3.5 rounded-2xl bg-[#FFF4EB] dark:bg-[#FF7900]/12 border border-[#FF7900]/45 flex flex-wrap items-center justify-between gap-3 text-xs">
               <div className="font-bold text-[#111114] dark:text-white">
-                <strong className="text-[#FF7900]">عرض تفاعلي توضيحي:</strong> جرّبي الآن قفل الشاشة، حظر التطبيقات، وتحديد الموقع — وعند الجاهزية اربطي هاتف طفلكِ الحقيقي.
+                <strong className="text-[#FF7900]">معاينة توضيحية ببيانات افتراضية، وليست موقع هاتف حقيقي:</strong> جرّبي شكل التحكم وقفل الشاشة هنا، وعند الجاهزية اربطي هاتف طفلكِ الفعلي.
               </div>
               <button
                 type="button"
                 onClick={() => setParentTab('pair')}
-                className="min-h-[36px] px-4 rounded-xl bg-[#FF7900] text-white font-black cursor-pointer transition hover:opacity-95"
+                className="min-h-[40px] px-4 rounded-xl bg-[#FF7900] text-white font-black cursor-pointer transition hover:opacity-95"
               >
                 ربط هاتف طفلي الآن
               </button>
@@ -1481,15 +1430,15 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                 <h3 className="text-base font-black text-[#111114] dark:text-white">
                   لم يتم ربط هاتف طفل بحسابكِ بعد
                 </h3>
-                <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                  أنشئي كود الربط الآن من تبويب «كود الربط والـ QR» ليكون جاهزاً لربط هاتف طفلكِ مجاناً، أو شاهدي العرض التفاعلي الحي أولاً.
+                <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                  افتحي تبويب «كود الربط والـ QR» لظهور كود الأسرة وربط هاتف طفلكِ مجاناً، أو شاهدي المعاينة التوضيحية ببيانات افتراضية.
                 </p>
               </div>
               <div className="flex flex-wrap items-center justify-center gap-2.5">
                 <button
                   type="button"
                   onClick={() => setParentTab('pair')}
-                  className="min-h-[44px] px-5 rounded-2xl bg-[#FF7900] hover:bg-[#E06800] text-white text-xs font-black transition inline-flex items-center gap-2 cursor-pointer shadow-sm"
+                  className="min-h-[44px] px-5 rounded-2xl bg-[#FF7900] hover:bg-[#E06800] text-white text-xs sm:text-sm font-black transition inline-flex items-center gap-2 cursor-pointer shadow-sm"
                 >
                   <QrCode className="w-4 h-4" />
                   <span>الذهاب لكود الربط والـ QR</span>
@@ -1497,10 +1446,10 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowSignedInDemo(true)}
-                  className="min-h-[44px] px-5 rounded-2xl bg-[#111114] dark:bg-white/10 hover:bg-[#1E1E24] text-white text-xs font-black transition inline-flex items-center gap-2 cursor-pointer"
+                  className="min-h-[44px] px-5 rounded-2xl bg-[#111114] dark:bg-white/10 hover:bg-[#1E1E24] text-white text-xs sm:text-sm font-black transition inline-flex items-center gap-2 cursor-pointer"
                 >
                   <Eye className="w-4 h-4 text-[#FF7900]" />
-                  <span>تجربة العرض التفاعلي الحي أولاً</span>
+                  <span>معاينة توضيحية ببيانات افتراضية</span>
                 </button>
               </div>
             </div>
@@ -1520,8 +1469,8 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                       <div className="text-[11px] text-stone-500 dark:text-stone-400">{activeChild.deviceName}</div>
                     </div>
                   </div>
-                  <span className="text-[11px] font-bold text-teal-700 dark:text-teal-400">
-                    {activeChild.isOnline ? 'متصل الآن' : 'غير متصل'}
+                  <span className={`text-[11px] font-bold ${isUsingDemoChildren ? 'text-amber-700 dark:text-amber-400' : 'text-teal-700 dark:text-teal-400'}`}>
+                    {isUsingDemoChildren ? 'بيانات افتراضية' : activeChild.isOnline ? 'متصل الآن' : 'غير متصل'}
                   </span>
                 </div>
 
@@ -1586,86 +1535,115 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                 </div>
               </div>
 
-              {/* Live Map Card */}
-              <div className="md:col-span-2 p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] flex flex-col justify-between space-y-5 shadow-lg">
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                    <div className="flex items-center gap-2 text-sm font-black text-stone-900 dark:text-stone-100">
-                      <span className="relative flex h-3 w-3">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
-                      </span>
-                      <MapPin className="w-4 h-4 text-[#1D4ED8] dark:text-[#60A5FA]" />
-                      <span>رادار الموقع الجغرافي الحي والمباشر</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-[10px] font-black border border-emerald-200 dark:border-emerald-800 flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                        <span>متابعة أمان متصلة</span>
-                      </span>
-                      <span className="text-[11px] text-stone-500 dark:text-stone-400 font-mono">تحديث: {activeChild.lastUpdated}</span>
-                    </div>
-                  </div>
+              {/* Map Card (Labeled clearly when demo or missing GPS permission) */}
+              {(() => {
+                const isLiveRealGps =
+                  !isUsingDemoChildren &&
+                  Boolean(activeChild.locationName?.includes('GPS مباشر')) &&
+                  activeChild.lat !== undefined &&
+                  activeChild.lng !== undefined;
 
-                  <div className="relative w-full h-56 sm:h-64 rounded-2xl bg-linear-to-b from-blue-950/90 via-slate-900 to-stone-950 border border-stone-800 overflow-hidden flex items-center justify-center shadow-inner">
-                    {/* Radar Grid Lines & Simulated Map Roads */}
-                    <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#60a5fa_1px,transparent_1px)] [background-size:16px_16px]" />
-                    <div className="absolute inset-0 border border-blue-500/20 rounded-2xl pointer-events-none" />
-                    
-                    {/* Animated Pulsing Radar Waves */}
-                    <div className="absolute w-56 h-56 rounded-full border border-blue-400/20 animate-ping pointer-events-none" style={{ animationDuration: '3s' }} />
-                    <div className="absolute w-36 h-36 rounded-full border border-teal-400/30 animate-pulse pointer-events-none" />
-                    <div className="absolute w-20 h-20 rounded-full border border-blue-500/40 pointer-events-none" />
-
-                    {/* Mom Location Center Pin */}
-                    <div className="absolute bottom-8 left-1/4 flex flex-col items-center z-10">
-                      <div className="w-9 h-9 rounded-full bg-[#1D4ED8] text-white flex items-center justify-center text-xs font-black shadow-lg ring-4 ring-blue-500/30">
-                        أم
-                      </div>
-                      <span className="text-[10px] text-blue-300 font-bold mt-1 bg-black/60 px-2 py-0.5 rounded-md">موقعك (الوالدة)</span>
-                    </div>
-
-                    {/* Child Live GPS Marker */}
-                    <div className="absolute top-12 right-1/3 flex flex-col items-center z-20 animate-bounce" style={{ animationDuration: '4s' }}>
-                      <div className="relative">
-                        <span className="absolute -inset-2 rounded-full bg-teal-400 opacity-50 animate-ping" />
-                        <div className="w-10 h-10 rounded-full bg-teal-600 text-white flex items-center justify-center text-sm font-black shadow-xl ring-4 ring-teal-400/40">
-                          {activeChild.name[0]}
+                return (
+                  <div className="md:col-span-2 p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] flex flex-col justify-between space-y-5 shadow-lg">
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+                        <div className="flex items-center gap-2 text-sm font-black text-stone-900 dark:text-stone-100">
+                          {isLiveRealGps ? (
+                            <span className="relative flex h-3 w-3">
+                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                              <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                            </span>
+                          ) : (
+                            <MapPin className="w-4 h-4 text-[#FF7900]" />
+                          )}
+                          <span>
+                            {isLiveRealGps ? 'موقع الهاتف المربوط (GPS)' : 'معاينة توضيحية ببيانات افتراضية، وليست موقع هاتف حقيقي'}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`px-2.5 py-1 rounded-full text-[10px] font-black border flex items-center gap-1 ${
+                              isLiveRealGps
+                                ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                                : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700'
+                            }`}
+                          >
+                            <span>{isLiveRealGps ? 'متابعة GPS متصلة' : 'معاينة توضيحية'}</span>
+                          </span>
+                          <span className="text-[11px] text-stone-500 dark:text-stone-400 font-mono">
+                            {isUsingDemoChildren ? 'بيانات مثال' : `تحديث: ${activeChild.lastUpdated}`}
+                          </span>
                         </div>
                       </div>
-                      <span className="text-[11px] text-teal-200 font-extrabold mt-1 bg-black/70 px-2.5 py-0.5 rounded-lg border border-teal-500/40 shadow">
-                        {activeChild.name} 📍
-                      </span>
+
+                      <div className="relative w-full h-56 sm:h-64 rounded-2xl bg-linear-to-b from-blue-950/90 via-slate-900 to-stone-950 border border-stone-800 overflow-hidden flex items-center justify-center shadow-inner">
+                        <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#60a5fa_1px,transparent_1px)] [background-size:16px_16px]" />
+                        <div className="absolute inset-0 border border-blue-500/20 rounded-2xl pointer-events-none" />
+
+                        <div className="absolute w-36 h-36 rounded-full border border-teal-400/25 pointer-events-none" />
+                        <div className="absolute w-20 h-20 rounded-full border border-blue-500/35 pointer-events-none" />
+
+                        {/* Mom Location Center Pin */}
+                        <div className="absolute bottom-8 left-1/4 flex flex-col items-center z-10">
+                          <div className="w-9 h-9 rounded-full bg-[#1D4ED8] text-white flex items-center justify-center text-xs font-black shadow-lg ring-4 ring-blue-500/30">
+                            أم
+                          </div>
+                          <span className="text-[10px] text-blue-200 font-bold mt-1 bg-black/60 px-2 py-0.5 rounded-md">
+                            {isLiveRealGps ? 'هاتف الأم' : 'هاتف الأم (معاينة)'}
+                          </span>
+                        </div>
+
+                        {/* Child Pin */}
+                        <div className="absolute top-12 right-1/3 flex flex-col items-center z-20">
+                          <div className="w-10 h-10 rounded-full bg-[#FF7900] text-white flex items-center justify-center text-sm font-black shadow-xl ring-4 ring-[#FF7900]/30">
+                            {activeChild.name[0]}
+                          </div>
+                          <span className="text-[11px] text-amber-100 font-extrabold mt-1 bg-black/70 px-2.5 py-0.5 rounded-lg border border-amber-400/40 shadow">
+                            {isLiveRealGps ? `${activeChild.name}` : `${activeChild.name} (افتراضي)`}
+                          </span>
+                        </div>
+
+                        {/* Top Status Bar overlay */}
+                        <div className="absolute top-3 left-3 right-3 sm:right-auto bg-black/80 backdrop-blur-md px-3 py-1.5 rounded-lg border border-white/15 text-[10px] text-amber-300 font-bold flex items-center gap-1.5">
+                          <span>
+                            {isLiveRealGps
+                              ? 'تم استلام إحداثيات GPS من هاتف الطفل'
+                              : isUsingDemoChildren
+                              ? 'معاينة توضيحية ببيانات افتراضية، وليست موقع هاتف حقيقي'
+                              : 'يلزم تفعيل إذن الموقع (GPS) على هاتف الطفل'}
+                          </span>
+                        </div>
+
+                        {/* Coordinates Badge (only shown for real GPS location) */}
+                        <div className="absolute bottom-3 right-3 bg-black/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/15 text-[11px] text-stone-200 font-mono flex items-center gap-2 shadow">
+                          <span className="text-[#FF7900] font-bold">GPS:</span>
+                          <span>
+                            {isLiveRealGps
+                              ? `${activeChild.lat!.toFixed(4)}° N, ${activeChild.lng!.toFixed(4)}° E`
+                              : 'بيانات افتراضية للمعاينة فقط'}
+                          </span>
+                        </div>
+                      </div>
                     </div>
 
-                    {/* Live Satellite Status Bar overlay */}
-                    <div className="absolute top-3 left-3 bg-black/70 backdrop-blur-md px-3 py-1 rounded-lg border border-white/10 text-[10px] text-teal-300 font-mono flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-teal-400 animate-pulse" />
-                      <span>اتصال GPS مشفر · دقة عالية</span>
-                    </div>
-
-                    {/* Coordinates Badge */}
-                    <div className="absolute bottom-3 right-3 bg-black/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/15 text-[11px] text-stone-200 font-mono flex items-center gap-2 shadow">
-                      <span className="text-blue-400 font-bold">GPS:</span>
-                      <span>
-                        {activeChild.lat !== undefined && activeChild.lng !== undefined
-                          ? `${activeChild.lat.toFixed(4)}° N, ${activeChild.lng.toFixed(4)}° E`
-                          : '30.0444° N, 31.2357° E'}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-stone-200 dark:border-[#2E2A27] text-xs">
-                  <div>
-                    <div className="font-extrabold text-stone-900 dark:text-stone-100 flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                      <span>{activeChild.locationName}</span>
-                    </div>
-                    <div className="text-[11px] text-teal-700 dark:text-teal-400 font-bold mt-0.5">
-                      {safeZone.labelAr} (يبعد عنك {activeChild.distanceMeters} متراً تقريباً)
-                    </div>
-                  </div>
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-stone-200 dark:border-[#2E2A27] text-xs">
+                      <div>
+                        <div className="font-extrabold text-stone-900 dark:text-stone-100 flex items-center gap-1.5">
+                          <span className={`w-2 h-2 rounded-full ${isLiveRealGps ? 'bg-emerald-500' : 'bg-[#FF7900]'}`} />
+                          <span>
+                            {isUsingDemoChildren
+                              ? 'معاينة توضيحية ببيانات افتراضية، وليست موقع هاتف حقيقي'
+                              : activeChild.locationName}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-stone-600 dark:text-stone-400 font-bold mt-0.5">
+                          {isUsingDemoChildren
+                            ? 'عند ربط هاتف طفلكِ الفعلي وتفعيل GPS ستظهر المسافة التقريبية هنا.'
+                            : isLiveRealGps
+                            ? `${safeZone.labelAr} (يبعد عنك ${activeChild.distanceMeters} متراً تقريباً)`
+                            : 'بانتظار قراءة GPS من هاتف الطفل.'}
+                        </div>
+                      </div>
 
                   <div className="flex items-center gap-2">
                     <button
@@ -1703,6 +1681,8 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                   </div>
                 </div>
               </div>
+                );
+              })()}
             </div>
           )}
 
@@ -2038,7 +2018,9 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
               <span className="text-stone-700 dark:text-stone-200">
                 {pairedChildState ? `هاتف ${pairedChildState.name} · متصل بماما` : 'هاتف الطفل · جاهز للربط'}
               </span>
-              <span className="font-mono text-teal-700 dark:text-teal-400">GPS نشط</span>
+              <span className="font-mono text-teal-700 dark:text-teal-400">
+                {pairedChildState ? 'GPS جاهز بعد الإذن' : 'جاهز عند منح إذن GPS'}
+              </span>
             </div>
 
             {pairedChildState?.isLocked && (

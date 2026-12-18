@@ -118,30 +118,30 @@ export const DisclaimerModal: React.FC<DisclaimerModalProps> = ({
                 <ShieldCheck className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
                 <p className="text-xs font-medium">
                   {isAr
-                    ? 'نحن نلتزم بحماية خصوصية بياناتك وبيانات أسرتك وأطفالك بأعلى معايير الأمان والتشفير.'
-                    : 'We are committed to protecting the privacy of your family and children with the highest standards of security and encryption.'}
+                    ? 'نلتزم بالشفافية الكاملة في توضيح البيانات التي نجمعها وكيفية حفظها وحذفها بناءً على طلبكِ.'
+                    : 'We are committed to full transparency about what data we collect, how it is stored, and how to delete it.'}
                 </p>
               </div>
 
               <div className="space-y-2">
                 <h4 className="font-bold text-stone-900 dark:text-stone-100">
-                  {isAr ? '1. جمع البيانات واستخدامها:' : '1. Data Collection & Use:'}
+                  {isAr ? '1. البيانات التي يجمعها التطبيق:' : '1. Data We Collect:'}
                 </h4>
                 <p>
                   {isAr
-                    ? 'نقوم بجمع الحد الأدنى اللازم من البيانات (مثل اسم الوالدين، البريد الإلكتروني، إعدادات الأبناء، وسجلات الاستشارات) لتقديم الخدمات بكفاءة. لا يتم بيع أو مشاركة بياناتك مع أي طرف ثالث.'
-                    : 'We collect the minimum necessary data to provide services efficiently. Your data is never sold or shared with any third party.'}
+                    ? 'نجمع بيانات الحساب عند التسجيل (الاسم والبريد الإلكتروني ورقم الواتساب الاختياري)، وبيانات ربط هاتف الطفل عند التفعيل بموافقة الأسرة (كود الأسرة، حالة الهاتف، والموقع فقط عند تفعيل إذن GPS)، وما تكتبينه اختيارياً في أجندة الأسرة أو سجل الرضيع.'
+                    : 'We collect registration info (name, email, optional WhatsApp), child device link info with family consent, and optional notes you enter in Family Agenda or Baby Tracker.'}
                 </p>
               </div>
 
               <div className="space-y-2">
                 <h4 className="font-bold text-stone-900 dark:text-stone-100">
-                  {isAr ? '2. أمان وتشفير البيانات:' : '2. Data Security & Encryption:'}
+                  {isAr ? '2. كيفية حفظ البيانات:' : '2. Data Storage:'}
                 </h4>
                 <p>
                   {isAr
-                    ? 'جميع بيانات الحسابات والمراسلات مشفرة ومحمولة عبر بروتوكولات آمنة (HTTPS) وتخزين سحابي محمي بقواعد أمان صارمة (Firebase Security Rules).'
-                    : 'All account data and messages are encrypted and transmitted via secure protocols (HTTPS) and protected cloud storage.'}
+                    ? 'تُحفظ البيانات السحابية عبر خدمات Google Firebase (Authentication وCloud Firestore) عبر اتصال HTTPS وقواعد صلاحيات تفصل حساب كل مستخدم، ولا يتم بيع بياناتكِ أو مشاركتها مع أطراف إعلانية.'
+                    : 'Cloud data is stored in Google Firebase over HTTPS with per-user access rules and is never sold to advertisers.'}
                 </p>
               </div>
 
@@ -151,19 +151,19 @@ export const DisclaimerModal: React.FC<DisclaimerModalProps> = ({
                 </h4>
                 <p>
                   {isAr
-                    ? 'معلومات وأنشطة الأبناء المرتبطة بلوحة المراقبة يتم الوصول إليها والتحكم بها حصرياً من قبل الوالدين الحساب المرتبط ولا يتم استخدامها لأي أغراض إعلانية.'
-                    : 'Children activities linked to the monitoring dashboard are accessed and controlled exclusively by the linked parent account.'}
+                    ? 'بيانات هاتف الطفل المرتبط تظهر لحساب ولي الأمر المرتبط بالكود فقط ولا تُستخدم لأي أغراض إعلانية.'
+                    : 'Linked child phone data is accessible only to the paired parent account and never used for advertising.'}
                 </p>
               </div>
 
               <div className="space-y-2">
                 <h4 className="font-bold text-stone-900 dark:text-stone-100">
-                  {isAr ? '4. حقوق المستخدم:' : '4. User Rights:'}
+                  {isAr ? '4. حذف الحساب والبيانات:' : '4. Account & Data Deletion:'}
                 </h4>
                 <p>
                   {isAr
-                    ? 'يحق لكل مستخدم طلب حذف حسابه وكافة بياناته المرتبطة بالكامل في أي وقت من خلال التواصل مع دعم التطبيق أو إعدادات الحساب.'
-                    : 'Every user has the right to request deletion of their account and all associated data at any time.'}
+                    ? 'يمكنكِ طلب حذف حسابكِ وكافة البيانات المرتبطة به في أي وقت عبر مراسلتنا على support@mammies.app أو shariifsay@gmail.com أو عبر الواتساب والاتصال على 01220711637.'
+                    : 'You can request deletion of your account and data anytime by contacting support@mammies.app, shariifsay@gmail.com, or 01220711637.'}
                 </p>
               </div>
             </>

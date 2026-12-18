@@ -404,17 +404,17 @@ function AppContent() {
             <AlertCircle className="w-4 h-4 text-[#FF7900] shrink-0 mt-0.5 sm:mt-0" />
             <span className="font-bold leading-relaxed">
               {isAr
-                ? 'لتفعيل اشتراككِ المجاني الآن بدون مغادرة فيسبوك أو تيك توك، سجلي بالبريد الإلكتروني في 10 ثوانٍ أو افتحي في Chrome.'
-                : 'Activate your free account right inside Facebook or TikTok with Email & Password in 10 seconds.'}
+                ? 'لتفعيل حسابكِ المجاني الآن بدون مغادرة فيسبوك أو تيك توك، سجلي بالبريد الإلكتروني وكلمة المرور أو افتحي في Chrome.'
+                : 'Activate your free account inside Facebook or TikTok using Email & Password or open in Chrome.'}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={openAuthModal}
-              className="min-h-[36px] px-3.5 rounded-lg bg-[#FF7900] hover:bg-[#E06800] text-white font-black text-xs inline-flex items-center gap-1.5 transition cursor-pointer shadow-xs"
+              className="min-h-[38px] px-3.5 rounded-lg bg-[#FF7900] hover:bg-[#E06800] text-white font-black text-xs inline-flex items-center gap-1.5 transition cursor-pointer shadow-xs"
             >
-              <span>{isAr ? 'تفعيل حساب مجاني الآن' : 'Activate Free Now'}</span>
+              <span>{isAr ? 'ابدئي مجاناً' : 'Start Free'}</span>
             </button>
             {isAndroid && (
               <a

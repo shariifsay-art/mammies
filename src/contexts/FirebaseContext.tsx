@@ -81,7 +81,7 @@ export interface AppConfig {
 
 export const DEFAULT_APP_CONFIG: AppConfig = {
   announcementTitle: 'أهلاً بكِ في تطبيق ماميز',
-  announcementBody: 'يمكنكِ الآن ربط هاتف أطفالك ومتابعة تطور الرضيع والمصحف المعلم بأمان تام.',
+  announcementBody: 'النسخة الحالية مجانية للتجربة والتسويق — يمكنكِ ربط هاتف أطفالك ومتابعة تطور الرضيع وأجندة الأسرة.',
   announcementActive: false,
   maxFreeDevices: 2,
   maxProDevices: 10,
@@ -97,7 +97,7 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   vodafoneCashNumber: '01100460241',
   instapayHandle: '01100460241',
   fawryServiceCode: '78890',
-  paymentInstructions: 'تحويل المحفظة الإلكترونية على رقم 01100460241 وتأكيد الدفع عبر زر الواتساب.',
+  paymentInstructions: 'النسخة الحالية مجانية للتجربة والتسويق ولا توجد بوابة دفع مفعّلة حالياً.',
   customStoreUrl: '',
   androidApkUrl: '',
   customerServiceWhatsapp: '201220711637',
@@ -187,7 +187,10 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             plan2DevicesPriceEgp: Number(data.plan2DevicesPriceEgp ?? DEFAULT_APP_CONFIG.plan2DevicesPriceEgp),
             plan3DevicesPriceEgp: Number(data.plan3DevicesPriceEgp ?? DEFAULT_APP_CONFIG.plan3DevicesPriceEgp),
             proMonthlyPriceEgp: Number(data.proMonthlyPriceEgp ?? DEFAULT_APP_CONFIG.proMonthlyPriceEgp),
-            freeLaunchPromoEnabled: data.freeLaunchPromoEnabled !== false,
+            freeLaunchPromoEnabled:
+              data.freeLaunchPromoEnabled === undefined
+                ? DEFAULT_APP_CONFIG.freeLaunchPromoEnabled
+                : Boolean(data.freeLaunchPromoEnabled),
             proPlanEnabled: data.proPlanEnabled !== false,
             maintenanceMode: Boolean(data.maintenanceMode),
             supportContact: String(data.supportContact ?? DEFAULT_APP_CONFIG.supportContact),
@@ -208,7 +211,7 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             fawryServiceCode: String(data.fawryServiceCode ?? DEFAULT_APP_CONFIG.fawryServiceCode),
             paymentInstructions: (() => {
               const raw = String(data.paymentInstructions ?? '').trim();
-              if (!raw || raw.includes('01000000000') || raw.includes('01012345678') || raw.includes('49 ج.م')) {
+              if (!raw || raw.includes('01000000000') || raw.includes('01012345678')) {
                 return DEFAULT_APP_CONFIG.paymentInstructions;
               }
               return raw;
@@ -524,7 +527,7 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const signInWithGoogle = async (): Promise<User | null> => {
     if (isInAppBrowser) {
       setAuthError(
-        'متصفح فيسبوك أو تيك توك يمنع نافذة Google — سجلي فوراً بالبريد وكلمة المرور هنا في ثوانٍ بدون مغادرة التطبيق!'
+        'متصفح فيسبوك أو تيك توك يمنع نافذة Google — سجلي الآن بالبريد وكلمة المرور هنا بدون مغادرة التطبيق أو افتحي في Chrome.'
       );
       setIsAuthModalOpen(true);
       return null;
@@ -555,20 +558,20 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
 
       if (msg.includes('popup-closed-by-user')) {
-        setAuthError('تم إغلاق نافذة Google قبل الإتمام — يمكنكِ التسجيل بالبريد الإلكتروني بالأسفل فوراً.');
+        setAuthError('تم إغلاق نافذة Google قبل الإتمام — يمكنكِ التسجيل بالبريد الإلكتروني بالأسفل.');
       } else if (msg.includes('disallowed_useragent')) {
         setAuthError(
-          'هذا المتصفح يمنع نافذة Google — سجلي بالبريد وكلمة المرور هنا في ثوانٍ أو افتحي في Chrome.'
+          'هذا المتصفح يمنع نافذة Google — سجلي بالبريد وكلمة المرور بالأسفل أو افتحي الموقع في Chrome.'
         );
         setIsAuthModalOpen(true);
       } else if (msg.includes('popup-blocked')) {
-        setAuthError('تم حظر النافذة المنبثقة — يمكنكِ التسجيل بالبريد وكلمة المرور بالأسفل فوراً.');
+        setAuthError('تم حظر النافذة المنبثقة — يمكنكِ التسجيل بالبريد وكلمة المرور بالأسفل.');
         setIsAuthModalOpen(true);
       } else if (msg.includes('unauthorized-domain')) {
-        setAuthError('نطاق هذا الموقع غير مضاف في Authorized domains بـ Firebase — استخدمي التسجيل بالبريد الإلكتروني هنا فوراً.');
+        setAuthError('نطاق هذا الموقع غير مضاف في Authorized domains بـ Firebase — استخدمي التسجيل بالبريد الإلكتروني هنا.');
         setIsAuthModalOpen(true);
       } else {
-        setAuthError('تعذر تسجيل الدخول بـ Google حالياً، يمكنكِ التسجيل بالبريد وكلمة المرور فوراً.');
+        setAuthError('تعذر تسجيل الدخول بـ Google حالياً، يمكنكِ التسجيل بالبريد وكلمة المرور بالأسفل.');
       }
       return null;
     } finally {

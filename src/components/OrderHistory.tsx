@@ -108,8 +108,8 @@ export const OrderHistory: React.FC<OrderHistoryProps> = ({
               email: String(data.email || ''),
               phone: String(data.phone || ''),
               plan: String(data.plan || 'monthly'),
-              planTitle: String(data.planTitle || 'باقة ماميز Pro'),
-              amountEgp: Number(data.amountEgp || 49),
+              planTitle: String(data.planTitle || 'طلب اشتراك'),
+              amountEgp: Number(data.amountEgp || 99),
               transferRefNumber: String(data.transferRefNumber || 'تحويل مباشر'),
               status: (data.status === 'approved'
                 ? 'approved'
@@ -253,8 +253,8 @@ export const OrderHistory: React.FC<OrderHistoryProps> = ({
           </h3>
           <p className="text-xs text-stone-500 dark:text-stone-400">
             {isAr
-              ? 'متابعة حالة تحويلات فودافون كاش وإنستاباي والتحقق من تفعيل باقة Pro لحسابكِ.'
-              : 'Track status of your Vodafone Cash and InstaPay subscription transfers.'}
+              ? 'متابعة سجل الطلبات المسجلة سابقاً على الحساب (النسخة الحالية مجانية للتجربة بدون دفع إلكتروني).'
+              : 'View previously recorded orders on your account.'}
           </p>
         </div>
 
@@ -466,8 +466,8 @@ export const OrderHistory: React.FC<OrderHistoryProps> = ({
                   ) : (
                     <div className="text-[11px] text-stone-500 dark:text-stone-400">
                       {order.status === 'approved'
-                        ? '✅ اشتراككِ نشط حالياً، ويمكنكِ ربط حتى 10 أجهزة للأبناء.'
-                        : '⏳ يجري فحص الإيصال من الإدارة، وسيتم تفعيل حسابكِ في دقائق.'}
+                        ? 'تم تفعيل الطلب المسجل على الحساب.'
+                        : 'الطلب قيد المراجعة من الإدارة.'}
                     </div>
                   )}
 

@@ -325,8 +325,8 @@ export const HeroDownloadBanner: React.FC<HeroDownloadBannerProps> = ({
             </h2>
             <p className="text-xs leading-relaxed text-stone-600 dark:text-stone-400">
               {isAr
-                ? 'لا حاجة لانتظار متاجر التطبيقات أو إنشاء حسابات معقدة؛ يثبت على شاشتك الرئيسية في ثوانٍ.'
-                : 'No app store wait or account creation required; installs cleanly to your home screen in seconds.'}
+                ? 'لا حاجة لانتظار متاجر التطبيقات أو إنشاء حسابات معقدة؛ يثبت على شاشتك الرئيسية مباشرة من المتصفح.'
+                : 'No app store wait needed; installs directly to your home screen from the browser.'}
             </p>
           </div>
 
