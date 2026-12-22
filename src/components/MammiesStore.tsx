@@ -322,9 +322,9 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[44px] px-5 rounded-xl bg-[#111114] dark:bg-white/10 hover:bg-[#FF7900] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition shrink-0"
+              className="group min-h-[44px] px-5 rounded-xl bg-[#111114] dark:bg-white/10 hover:bg-[#FF7900] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition shrink-0"
             >
-              <MessageCircle className="w-4 h-4 text-[#FF7900]" />
+              <MessageCircle className="w-4 h-4 text-[#FF7900] group-hover:text-white transition-colors" />
               <span>{isAr ? 'واتساب خدمة العملاء' : 'WhatsApp Support'}</span>
             </a>
           </div>

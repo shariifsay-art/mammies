@@ -839,8 +839,8 @@ function AppContent() {
       {/* Instant Free Account Registration / Sign-In Modal */}
       <AuthModal language={language} appUrl={appUrl} />
 
-      {/* Live Customer Support Dialog Box (Configurable from Owner Portal) */}
-      {!isAdminView && (
+      {/* Live Customer Support Dialog Box (Hidden on Admin & Clinic chat so it never overlaps chat input on mobile) */}
+      {!isAdminView && activeTab !== 'clinic' && (
         <CustomerSupportWidget
           language={language}
           theme={theme}

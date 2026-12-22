@@ -319,7 +319,7 @@ export const OrderHistory: React.FC<OrderHistoryProps> = ({
       {/* Orders List */}
       {loading ? (
         <div className="p-8 text-center space-y-2">
-          <RefreshCw className="w-6 h-6 mx-auto animate-spin text-[#1D4ED8]" />
+          <RefreshCw className="w-6 h-6 mx-auto animate-spin text-[#FF7900]" />
           <p className="text-xs text-stone-500">{isAr ? 'جارٍ تحميل السجل...' : 'Loading orders...'}</p>
         </div>
       ) : filteredOrders.length === 0 ? (
@@ -336,7 +336,7 @@ export const OrderHistory: React.FC<OrderHistoryProps> = ({
             <button
               type="button"
               onClick={onOpenStore}
-              className="inline-flex min-h-[38px] px-4 rounded-xl bg-[#1D4ED8] hover:bg-blue-800 text-white font-bold text-xs transition items-center gap-1.5 cursor-pointer shadow-xs"
+              className="inline-flex min-h-[40px] px-4 rounded-xl bg-[#FF7900] hover:bg-[#e66d00] text-white font-bold text-xs transition items-center gap-1.5 cursor-pointer shadow-xs"
             >
               <Crown className="w-3.5 h-3.5" />
               <span>{isAr ? 'الذهاب لمتجر ماميز والاشتراك الآن' : 'Go to Store'}</span>
@@ -349,7 +349,7 @@ export const OrderHistory: React.FC<OrderHistoryProps> = ({
             return (
               <div
                 key={order.id}
-                className="p-4 sm:p-5 rounded-2xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] space-y-3 transition hover:border-[#1D4ED8]/40"
+                className="p-4 sm:p-5 rounded-2xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] space-y-3 transition hover:border-[#FF7900]/40"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
@@ -390,7 +390,7 @@ export const OrderHistory: React.FC<OrderHistoryProps> = ({
                       <button
                         type="button"
                         onClick={() => copyRef(order.transferRefNumber, order.id)}
-                        className="text-stone-500 hover:text-[#1D4ED8] p-1 cursor-pointer"
+                        className="text-stone-500 hover:text-[#FF7900] p-1 cursor-pointer"
                         title="نسخ"
                       >
                         {copiedId === order.id ? (

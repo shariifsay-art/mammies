@@ -158,7 +158,7 @@ export const AppLoadingScreen: React.FC<AppLoadingScreenProps> = ({ onComplete, 
         <img
           src={appIconMark}
           alt="تطبيق ماميز"
-          className="w-20 h-20 rounded-2xl object-cover shadow-lg shadow-[#1D4ED8]/25"
+          className="w-20 h-20 rounded-2xl object-cover shadow-lg shadow-[#FF7900]/25"
           referrerPolicy="no-referrer"
         />
 
@@ -173,7 +173,7 @@ export const AppLoadingScreen: React.FC<AppLoadingScreenProps> = ({ onComplete, 
 
         <div className="w-full p-5 rounded-2xl border border-stone-200 dark:border-[#2E2A27] bg-white dark:bg-[#1B1917] shadow-sm">
           <div className="flex items-center justify-between text-xs mb-3 font-bold">
-            <span className="flex items-center gap-2 text-[#1D4ED8] dark:text-[#60A5FA] truncate max-w-[230px]">
+            <span className="flex items-center gap-2 text-[#FF7900] truncate max-w-[230px]">
               <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
               <span className="truncate">{statusMessage}</span>
             </span>
@@ -184,7 +184,7 @@ export const AppLoadingScreen: React.FC<AppLoadingScreenProps> = ({ onComplete, 
 
           <div className="relative w-full h-2.5 rounded-full bg-stone-200 dark:bg-[#24211F] overflow-hidden">
             <div
-              className="h-full rounded-full bg-[#1D4ED8] dark:bg-[#2563EB] transition-all duration-300 ease-out"
+              className="h-full rounded-full bg-[#FF7900] transition-all duration-300 ease-out"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -197,7 +197,7 @@ export const AppLoadingScreen: React.FC<AppLoadingScreenProps> = ({ onComplete, 
                   stage.status === 'completed'
                     ? 'text-teal-700 dark:text-teal-400 bg-teal-50 dark:bg-teal-950/30 font-semibold'
                     : stage.status === 'loading'
-                    ? 'text-[#1D4ED8] dark:text-[#60A5FA] bg-blue-50 dark:bg-blue-950/30 font-bold'
+                    ? 'text-[#FF7900] bg-[#FFF4EB] dark:bg-[#FF7900]/15 font-bold'
                     : 'text-stone-500 dark:text-stone-400 bg-stone-100/70 dark:bg-[#24211F]'
                 }`}
               >
@@ -217,7 +217,7 @@ export const AppLoadingScreen: React.FC<AppLoadingScreenProps> = ({ onComplete, 
         <button
           type="button"
           onClick={onComplete}
-          className="min-h-[40px] px-4 rounded-xl text-xs text-stone-500 dark:text-stone-400 hover:text-[#1D4ED8] dark:hover:text-[#60A5FA] transition cursor-pointer font-bold"
+          className="min-h-[40px] px-4 rounded-xl text-xs text-stone-500 dark:text-stone-400 hover:text-[#FF7900] transition cursor-pointer font-bold"
         >
           تخطي والبدء فوراً
         </button>
@@ -229,7 +229,7 @@ export const AppLoadingScreen: React.FC<AppLoadingScreenProps> = ({ onComplete, 
           </span>
           <span aria-hidden="true">·</span>
           <span className="flex items-center gap-1">
-            <Wifi className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-[#60A5FA]" />
+            <Wifi className="w-3.5 h-3.5 text-[#FF7900]" />
             يعمل بدون إنترنت
           </span>
         </div>

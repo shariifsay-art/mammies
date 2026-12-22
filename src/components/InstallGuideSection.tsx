@@ -59,7 +59,7 @@ export const InstallGuideSection: React.FC = () => {
     >
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
         <div className="space-y-2 max-w-xl">
-          <div className="text-xs font-bold tracking-wide text-[#1D4ED8] dark:text-[#60A5FA]">
+          <div className="text-xs font-bold tracking-wide text-[#FF7900]">
             إرشادات التثبيت لجميع الأجهزة
           </div>
           <h2 className="text-2xl sm:text-3xl font-black text-stone-900 dark:text-stone-50">
@@ -73,7 +73,7 @@ export const InstallGuideSection: React.FC = () => {
             onClick={() => setActiveTab('android')}
             className={`min-h-[40px] px-4 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'android'
-                ? 'bg-[#1D4ED8] text-white'
+                ? 'bg-[#FF7900] text-white'
                 : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
             }`}
           >
@@ -86,7 +86,7 @@ export const InstallGuideSection: React.FC = () => {
             onClick={() => setActiveTab('ios')}
             className={`min-h-[40px] px-4 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'ios'
-                ? 'bg-[#1D4ED8] text-white'
+                ? 'bg-[#FF7900] text-white'
                 : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
             }`}
           >
@@ -99,7 +99,7 @@ export const InstallGuideSection: React.FC = () => {
             onClick={() => setActiveTab('desktop')}
             className={`min-h-[40px] px-4 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'desktop'
-                ? 'bg-[#1D4ED8] text-white'
+                ? 'bg-[#FF7900] text-white'
                 : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
             }`}
           >
@@ -115,7 +115,7 @@ export const InstallGuideSection: React.FC = () => {
             key={step.n}
             className="p-5 rounded-2xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] space-y-2"
           >
-            <div className="font-mono text-xs font-bold text-[#1D4ED8] dark:text-[#60A5FA] tabular-nums">
+            <div className="font-mono text-xs font-bold text-[#FF7900] tabular-nums">
               {step.n}
             </div>
             <h3 className="text-sm font-black text-stone-900 dark:text-stone-50">{step.title}</h3>
@@ -127,7 +127,7 @@ export const InstallGuideSection: React.FC = () => {
       {/* FAQ */}
       <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] space-y-4">
         <div className="flex items-center gap-2 font-black text-base sm:text-lg text-stone-900 dark:text-stone-50">
-          <HelpCircle className="w-5 h-5 text-[#1D4ED8] dark:text-[#60A5FA]" />
+          <HelpCircle className="w-5 h-5 text-[#FF7900]" />
           <span>الأسئلة الشائعة حول التثبيت</span>
         </div>
 
@@ -137,12 +137,12 @@ export const InstallGuideSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => toggleFaq(idx)}
-                className="w-full py-3.5 text-right flex items-center justify-between gap-4 text-xs sm:text-sm font-bold text-stone-800 dark:text-stone-100 hover:text-[#1D4ED8] dark:hover:text-[#60A5FA] transition cursor-pointer"
+                className="w-full min-h-[44px] py-3.5 text-right flex items-center justify-between gap-4 text-xs sm:text-sm font-bold text-stone-800 dark:text-stone-100 hover:text-[#FF7900] transition cursor-pointer"
               >
                 <span>{faq.q}</span>
                 <ChevronDown
                   className={`w-4 h-4 text-stone-400 transition-transform duration-200 shrink-0 ${
-                    openFaq === idx ? 'rotate-180 text-[#1D4ED8]' : ''
+                    openFaq === idx ? 'rotate-180 text-[#FF7900]' : ''
                   }`}
                 />
               </button>

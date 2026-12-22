@@ -78,6 +78,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
   const [audienceGender, setAudienceGender] = useState<AudienceGender>(() => getSavedAudienceGender());
   const [roleSavedFeedback, setRoleSavedFeedback] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const [quickTopicId, setQuickTopicId] = useState<'stubborn' | 'screentime' | 'baby' | 'agenda'>('stubborn');
 
   const openRadarAt = (subTab: RadarSubTab) => {
     if (onOpenRadarFeature) {
@@ -412,7 +413,147 @@ export const HomeHub: React.FC<HomeHubProps> = ({
         </div>
       </div>
 
-      {/* 2. Honest 3-Step Onboarding Explanation */}
+      {/* 2. Interactive Instant Value Preview (Try BEFORE Signing Up) */}
+      {(() => {
+        const topics: Array<{
+          id: 'stubborn' | 'screentime' | 'baby' | 'agenda';
+          labelAr: string;
+          labelEn: string;
+          titleAr: string;
+          titleEn: string;
+          tipAr: string;
+          tipEn: string;
+          ctaAr: string;
+          ctaEn: string;
+          icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+          open: () => void;
+        }> = [
+          {
+            id: 'stubborn',
+            labelAr: 'عناد الطفل',
+            labelEn: 'Stubbornness',
+            titleAr: 'خطوة سريعة وقت نوبة العناد',
+            titleEn: 'Quick Step During Tantrums',
+            tipAr: 'بدل الأمر المباشر، اديله اختيارين مقبولين («تحب تلبس البيجامة الزرقا ولا الحمرا؟»)، وكرري الاتفاق بهدوء بدون صراخ.',
+            tipEn: 'Offer two acceptable choices instead of a direct command, and keep your voice calm.',
+            ctaAr: 'افتحي خطط التربية كاملة',
+            ctaEn: 'Open Full Behavior Guide',
+            icon: BookOpen,
+            open: () => onSelectTab('kids'),
+          },
+          {
+            id: 'screentime',
+            labelAr: 'وقت الشاشة',
+            labelEn: 'Screen Time',
+            titleAr: 'إزاي تنهي وقت الموبايل بدون خناق؟',
+            titleEn: 'End Screen Time Without Fighting',
+            tipAr: 'نبّهي ابنك قبل الانتهاء بـ 5 دقائق، وخلي صوت المنبه هو اللي ينهي الوقت مع بديل ممتع جاهز (تلوين أو لعبة حركة).',
+            tipEn: 'Give a 5-minute warning, let a timer end the session, and keep an offline activity ready.',
+            ctaAr: 'افتحي رادار الأسرة (معاينة)',
+            ctaEn: 'Open Family Radar Preview',
+            icon: Clock,
+            open: () => openRadarAt('screentime'),
+          },
+          {
+            id: 'baby',
+            labelAr: 'رضاعة وتطعيمات',
+            labelEn: 'Baby & Vaccines',
+            titleAr: 'تابعي يوم رضيعكِ في مكان واحد',
+            titleEn: 'Track Your Baby Day Simply',
+            tipAr: 'سجّلي ميعاد كل رضعة ووجبة ونوم عشان متتلخبطيش بالليل، وراجعي جدول التطعيمات الأساسية وموعد الجرعة الجاية.',
+            tipEn: 'Log feeds, meals, and naps cleanly so you never lose track, alongside core vaccine dates.',
+            ctaAr: 'افتحي يوميات الرضيع الآن',
+            ctaEn: 'Open Baby Tracker Now',
+            icon: Baby,
+            open: () => onSelectTab('baby'),
+          },
+          {
+            id: 'agenda',
+            labelAr: 'أجندة الأسرة',
+            labelEn: 'Family Agenda',
+            titleAr: 'صندوق خاص لكل فرد في الأسرة',
+            titleEn: 'One Box Per Family Member',
+            tipAr: 'اكتبي المواقف اليومية والكلام الحلو والملاحظات التربوية لكل طفل في صندوقه المنفصل عشان تفضل ذكرى ومرجع ليكي.',
+            tipEn: 'Keep parenting notes, milestones, and sweet quotes organized in a dedicated box for each child.',
+            ctaAr: 'جرّبي أجندة الأسرة الآن',
+            ctaEn: 'Open Family Agenda Now',
+            icon: NotebookPen,
+            open: () => onSelectTab('agenda'),
+          },
+        ];
+        const activeTopic = topics.find((t) => t.id === quickTopicId) || topics[0];
+
+        return (
+          <div className="rounded-3xl orange-surface-card p-5 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-lg sm:text-xl font-black text-[#111114] dark:text-white">
+                  {isAr ? 'جرّبي بنفسك الآن (بدون تسجيل)' : 'Try Right Now (No Signup Needed)'}
+                </h2>
+                <p className="text-xs sm:text-sm font-semibold text-neutral-600 dark:text-neutral-300 mt-0.5">
+                  {isAr
+                    ? 'اختاري أكتر حاجة شغلاكِ النهاردة وشوفي نصيحة عملية فورية:'
+                    : 'Pick what matters most today for an instant practical tip:'}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              {topics.map((topic) => {
+                const TopicIcon = topic.icon;
+                const isSelected = topic.id === activeTopic.id;
+                return (
+                  <button
+                    key={topic.id}
+                    type="button"
+                    onClick={() => setQuickTopicId(topic.id)}
+                    className={`min-h-[48px] px-3 py-2.5 rounded-2xl border text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#FF7900] border-[#FF7900] text-white shadow-sm'
+                        : 'bg-[#F5F5F7] dark:bg-[#111114] border-neutral-200 dark:border-white/10 text-[#111114] dark:text-neutral-200 hover:border-[#FF7900]/60'
+                    }`}
+                  >
+                    <TopicIcon className={`w-4 h-4 shrink-0 ${isSelected ? 'text-white' : 'text-[#FF7900]'}`} />
+                    <span className="truncate">{isAr ? topic.labelAr : topic.labelEn}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-[#FF7900]/30 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="space-y-1.5 max-w-2xl">
+                <div className="text-sm sm:text-base font-black text-[#FF7900]">
+                  {isAr ? activeTopic.titleAr : activeTopic.titleEn}
+                </div>
+                <p className="text-xs sm:text-sm font-semibold text-[#111114] dark:text-neutral-200 leading-relaxed">
+                  {isAr ? activeTopic.tipAr : activeTopic.tipEn}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={activeTopic.open}
+                  className="min-h-[44px] px-4 rounded-xl bg-[#111114] dark:bg-white text-white dark:text-[#111114] hover:opacity-95 text-xs sm:text-sm font-black transition flex items-center gap-1.5 cursor-pointer"
+                >
+                  <span>{isAr ? activeTopic.ctaAr : activeTopic.ctaEn}</span>
+                  <ArrowIcon className="w-4 h-4" />
+                </button>
+                {!user && (
+                  <button
+                    type="button"
+                    onClick={() => openAuthModal()}
+                    className="min-h-[44px] px-4 rounded-xl border border-[#FF7900]/55 text-[#FF7900] hover:bg-[#FF7900]/10 text-xs sm:text-sm font-black transition cursor-pointer"
+                  >
+                    {isAr ? 'احفظي بحساب مجاني' : 'Save Free Account'}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* 3. Honest 3-Step Onboarding Explanation */}
       <div className="rounded-3xl orange-surface-card p-5 sm:p-6 space-y-4">
         <div className="space-y-1">
           <h2 className="text-lg sm:text-xl font-black text-[#111114] dark:text-white">
@@ -464,18 +605,22 @@ export const HomeHub: React.FC<HomeHubProps> = ({
         </div>
       </div>
 
-      {/* 3. Balanced Feature Grid Cards */}
-      <div className="space-y-3">
+      {/* 4. Compact Family Radar Shortcuts (Single Calm Surface) */}
+      <div className="rounded-3xl orange-surface-card p-5 sm:p-6 space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg sm:text-xl font-black text-[#111114] dark:text-white">
+          <h2 className="text-base sm:text-lg font-black text-[#111114] dark:text-white">
             {isAr ? 'مزايا رادار الأسرة وإدارة هاتف الطفل' : 'Child Phone Management Features'}
           </h2>
-          <span className="text-xs sm:text-sm font-black text-[#FF7900]">
-            {isAr ? 'معاينة وأدوات واضحة' : 'Clear & Organized Tools'}
-          </span>
+          <button
+            type="button"
+            onClick={() => openRadarAt('monitor')}
+            className="text-xs sm:text-sm font-black text-[#FF7900] hover:underline cursor-pointer"
+          >
+            {isAr ? 'فتح المعاينة ←' : 'Open Preview →'}
+          </button>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           {radarCapabilityTiles.map((tile) => {
             const Icon = tile.icon;
             return (
@@ -483,22 +628,22 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                 key={tile.id}
                 type="button"
                 onClick={tile.action}
-                className="orange-surface-card hover:border-[#FF7900] rounded-2xl p-4 sm:p-5 flex flex-col items-center text-center gap-3 transition cursor-pointer group min-h-[132px]"
+                className="rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200/80 dark:border-white/10 hover:border-[#FF7900] p-3 flex items-center gap-2.5 text-start transition cursor-pointer group min-h-[60px]"
               >
                 <span
-                  className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-105 ${
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-105 ${
                     tile.highlight
-                      ? 'orange-luxury-accent text-white shadow-sm'
-                      : 'bg-[#111114] dark:bg-white/10 text-[#FF7900]'
+                      ? 'orange-luxury-accent text-white shadow-xs'
+                      : 'bg-white dark:bg-white/10 text-[#FF7900]'
                   }`}
                 >
-                  <Icon className="w-6 h-6" strokeWidth={2.25} />
+                  <Icon className="w-4 h-4" strokeWidth={2.25} />
                 </span>
-                <div className="min-w-0 space-y-1">
-                  <div className="text-sm sm:text-base font-black text-[#111114] dark:text-white leading-snug">
+                <div className="min-w-0">
+                  <div className="text-xs sm:text-sm font-black text-[#111114] dark:text-white leading-snug truncate">
                     {isAr ? tile.titleAr : tile.titleEn}
                   </div>
-                  <div className="text-xs font-semibold text-neutral-600 dark:text-neutral-300 leading-snug">
+                  <div className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 truncate">
                     {isAr ? tile.subAr : tile.subEn}
                   </div>
                 </div>

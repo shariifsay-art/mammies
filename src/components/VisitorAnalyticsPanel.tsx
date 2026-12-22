@@ -316,9 +316,18 @@ export const VisitorAnalyticsPanel: React.FC<VisitorAnalyticsPanelProps> = ({
       ).length,
     [visitors]
   );
+  const internationalBotSuspectCount = useMemo(
+    () => visitors.filter((v) => (v.country || '').includes('دولية')).length,
+    [visitors]
+  );
+  const realOpenVisits = useMemo(
+    () => visitors.filter((v) => (!v.eventType || v.eventType === 'app_open') && !(v.country || '').includes('دولية')).length,
+    [visitors]
+  );
   const todayVisits = useMemo(() => {
     const now = new Date();
     return visitors.filter((v) => {
+      if (v.eventType && v.eventType !== 'app_open') return false;
       const d = toDateObj(v.timestamp);
       return (
         d &&
@@ -328,6 +337,37 @@ export const VisitorAnalyticsPanel: React.FC<VisitorAnalyticsPanelProps> = ({
       );
     }).length;
   }, [visitors]);
+
+  const topReferrers = useMemo(() => {
+    const counts = new Map<string, number>();
+    visitors
+      .filter((v) => !v.eventType || v.eventType === 'app_open')
+      .forEach((v) => {
+        const ref = (v.referrer || 'زيارة مباشرة (Direct)').trim();
+        let label = ref;
+        if (ref.toLowerCase().includes('facebook') || ref.toLowerCase().includes('fb')) label = 'فيسبوك';
+        else if (ref.toLowerCase().includes('tiktok')) label = 'تيك توك';
+        else if (ref.toLowerCase().includes('instagram')) label = 'إنستغرام';
+        else if (ref.toLowerCase().includes('whatsapp')) label = 'واتساب';
+        else if (ref.includes('Direct') || ref.includes('مباشرة')) label = 'زيارة مباشرة';
+        else if (ref.startsWith('http')) {
+          try {
+            label = new URL(ref).hostname;
+          } catch {
+            label = ref.slice(0, 28);
+          }
+        }
+        counts.set(label, (counts.get(label) || 0) + 1);
+      });
+    return Array.from(counts.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+  }, [visitors]);
+
+  const openBaseForRates = funnelStats.appOpen > 0 ? funnelStats.appOpen : realOpenVisits;
+  const featureClickRate = openBaseForRates > 0 ? ((funnelStats.firstFeatureClick / openBaseForRates) * 100).toFixed(1) : '0.0';
+  const signInRate = openBaseForRates > 0 ? ((funnelStats.signIn / openBaseForRates) * 100).toFixed(2) : '0.00';
 
   const baseShareUrl = useMemo(() => {
     const raw =
@@ -454,18 +494,18 @@ export const VisitorAnalyticsPanel: React.FC<VisitorAnalyticsPanelProps> = ({
           </div>
         </div>
 
-        {/* 4 Summary KPIs */}
+        {/* 4 Summary KPIs (Clean separation of real visits vs bot/international traffic) */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
           <div className="p-4 rounded-2xl orange-luxury-subcard space-y-1.5">
             <div className="flex items-center justify-between text-xs sm:text-sm font-bold text-orange-100">
-              <span>إجمالي الزوار</span>
+              <span>زيارات عربية (أقرب للبشر)</span>
               <Users className="w-4 h-4 text-[#FF9E44]" strokeWidth={2.3} />
             </div>
             <div className="text-2xl sm:text-3xl font-black text-white font-mono tabular-nums">
-              {visitors.length}
+              {realOpenVisits}
             </div>
             <div className="text-xs text-emerald-300 font-bold tabular-nums">
-              اليوم: {todayVisits} زيارة
+              اليوم: {todayVisits} فتح تطبيق
             </div>
           </div>
 
@@ -478,42 +518,44 @@ export const VisitorAnalyticsPanel: React.FC<VisitorAnalyticsPanelProps> = ({
               {egyptCount}
             </div>
             <div className="text-xs text-orange-200 font-semibold tabular-nums">
-              {visitors.length > 0 ? `${Math.round((egyptCount / visitors.length) * 100)}% من الإجمالي` : '0% من الإجمالي'}
+              {visitors.length > 0 ? `${Math.round((egyptCount / visitors.length) * 100)}% من السجل` : '0%'}
             </div>
           </div>
 
           <div className="p-4 rounded-2xl orange-luxury-subcard space-y-1.5">
             <div className="flex items-center justify-between text-xs sm:text-sm font-bold text-orange-100">
-              <span>السعودية 🇸🇦</span>
+              <span>السعودية والخليج</span>
               <MapPin className="w-4 h-4 text-amber-300" strokeWidth={2.3} />
             </div>
             <div className="text-2xl sm:text-3xl font-black text-white font-mono tabular-nums">
-              {saudiCount}
+              {saudiCount + gulfOtherCount}
             </div>
             <div className="text-xs text-orange-200 font-semibold tabular-nums">
-              {visitors.length > 0 ? `${Math.round((saudiCount / visitors.length) * 100)}% من الإجمالي` : '0% من الإجمالي'}
+              السعودية: {saudiCount} · غيرها: {gulfOtherCount}
             </div>
           </div>
 
           <div className="p-4 rounded-2xl orange-luxury-subcard space-y-1.5">
             <div className="flex items-center justify-between text-xs sm:text-sm font-bold text-orange-100">
-              <span>الإمارات ودول أخرى</span>
-              <Globe className="w-4 h-4 text-emerald-300" strokeWidth={2.3} />
+              <span>دولية / بوتات محتملة</span>
+              <Globe className="w-4 h-4 text-amber-200" strokeWidth={2.3} />
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-white font-mono tabular-nums">
-              {Math.max(0, visitors.length - egyptCount - saudiCount)}
+            <div className="text-2xl sm:text-3xl font-black text-amber-200 font-mono tabular-nums">
+              {internationalBotSuspectCount}
             </div>
-            <div className="text-xs text-orange-200 font-semibold tabular-nums">
-              منهم {gulfOtherCount} بالخليج العربي
+            <div className="text-xs text-orange-200/80 font-semibold tabular-nums">
+              إجمالي السجلات: {visitors.length}
             </div>
           </div>
         </div>
 
-        {/* 5-Step Funnel Analytics Row */}
+        {/* 5-Step Funnel Analytics Row + Conversion Rates */}
         <div className="p-4 rounded-2xl bg-black/25 border border-white/15 space-y-3">
-          <div className="flex items-center justify-between text-xs sm:text-sm font-black text-white">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-black text-white">
             <span>تحليلات التفاعل والتحويل (Funnel Events)</span>
-            <span className="text-[11px] font-bold text-orange-200">مباشر من التطبيق</span>
+            <span className="text-[11px] font-bold text-emerald-300 tabular-nums">
+              تفاعل: {featureClickRate}% · تسجيل: {signInRate}%
+            </span>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
             {[
@@ -531,6 +573,20 @@ export const VisitorAnalyticsPanel: React.FC<VisitorAnalyticsPanelProps> = ({
               </div>
             ))}
           </div>
+
+          {topReferrers.length > 0 && (
+            <div className="pt-2 border-t border-white/10 flex flex-wrap items-center gap-2 text-xs">
+              <span className="font-bold text-orange-200">أهم مصادر الزيارات:</span>
+              {topReferrers.map((r) => (
+                <span
+                  key={r.name}
+                  className="px-2.5 py-1 rounded-lg bg-white/10 text-white font-bold tabular-nums"
+                >
+                  {r.name}: {r.count}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Audience Gender (Women vs Men), Devices & Top Interests Row */}

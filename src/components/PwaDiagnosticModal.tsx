@@ -125,7 +125,7 @@ export const PwaDiagnosticModal: React.FC<PwaDiagnosticModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-blue-100 dark:bg-blue-950/60 text-[#1D4ED8] dark:text-[#60A5FA] flex items-center justify-center font-bold text-lg">
+            <div className="w-10 h-10 rounded-2xl bg-[#FF7900]/15 text-[#FF7900] flex items-center justify-center font-bold text-lg">
               🛡️
             </div>
             <div>
@@ -143,7 +143,7 @@ export const PwaDiagnosticModal: React.FC<PwaDiagnosticModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition cursor-pointer"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition cursor-pointer"
             aria-label="إغلاق النافذة"
           >
             <X className="w-5 h-5" />
@@ -217,7 +217,7 @@ export const PwaDiagnosticModal: React.FC<PwaDiagnosticModalProps> = ({
             type="button"
             onClick={handleClearCache}
             disabled={isCleaning}
-            className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-[#1D4ED8] to-[#1E40AF] text-white font-bold text-sm shadow-md hover:opacity-95 transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            className="w-full min-h-[44px] py-3 px-4 rounded-2xl bg-[#FF7900] hover:bg-[#e66d00] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
           >
             <Trash2 className="w-4 h-4" />
             <span>

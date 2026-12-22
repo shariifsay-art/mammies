@@ -153,13 +153,13 @@ const DEMO_CHILDREN: ChildDevice[] = [
 async function readDeviceTelemetry(): Promise<{
   battery: number;
   isCharging: boolean;
-  lat: number;
-  lng: number;
+  lat?: number;
+  lng?: number;
   distanceMeters: number;
   locationName: string;
   deviceName: string;
 }> {
-  let battery = 85;
+  let battery = 0;
   let isCharging = false;
 
   try {
@@ -172,12 +172,12 @@ async function readDeviceTelemetry(): Promise<{
       isCharging = Boolean(bat.charging);
     }
   } catch {
-    // Fallback gracefully
+    // Keep 0 sentinel when browser blocks Battery Status API
   }
 
-  let lat = 30.0444;
-  let lng = 31.2357;
-  let locationName = 'موقع متزامن عبر الشبكة';
+  let lat: number | undefined;
+  let lng: number | undefined;
+  let locationName = 'متصل بالإنترنت (إذن الموقع GPS غير متاح أو مرفوض)';
 
   try {
     if (typeof navigator !== 'undefined' && navigator.geolocation) {
@@ -205,9 +205,8 @@ async function readDeviceTelemetry(): Promise<{
   return {
     battery,
     isCharging,
-    lat,
-    lng,
-    distanceMeters: 25,
+    ...(lat !== undefined && lng !== undefined ? { lat, lng } : {}),
+    distanceMeters: 0,
     locationName: locationName.slice(0, 180),
     deviceName: deviceName.slice(0, 100),
   };
@@ -504,8 +503,9 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                 battery: telemetry.battery,
                 isCharging: telemetry.isCharging,
                 isOnline: true,
-                lat: telemetry.lat,
-                lng: telemetry.lng,
+                ...(telemetry.lat !== undefined && telemetry.lng !== undefined
+                  ? { lat: telemetry.lat, lng: telemetry.lng }
+                  : {}),
                 locationName: telemetry.locationName,
                 updatedAt: serverTimestamp(),
               }).catch(() => {});
@@ -865,8 +865,9 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
           battery: telemetry.battery,
           isCharging: telemetry.isCharging,
           isOnline: true,
-          lat: telemetry.lat,
-          lng: telemetry.lng,
+          ...(telemetry.lat !== undefined && telemetry.lng !== undefined
+            ? { lat: telemetry.lat, lng: telemetry.lng }
+            : {}),
           distanceMeters: telemetry.distanceMeters,
           locationName: telemetry.locationName,
           updatedAt: serverTimestamp(),
@@ -881,8 +882,9 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
           battery: telemetry.battery,
           isCharging: telemetry.isCharging,
           isOnline: true,
-          lat: telemetry.lat,
-          lng: telemetry.lng,
+          ...(telemetry.lat !== undefined && telemetry.lng !== undefined
+            ? { lat: telemetry.lat, lng: telemetry.lng }
+            : {}),
           distanceMeters: telemetry.distanceMeters,
           locationName: telemetry.locationName,
           allowedMinutes: 120,
@@ -924,8 +926,9 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
           battery: telemetry.battery,
           isCharging: telemetry.isCharging,
           isOnline: true,
-          lat: telemetry.lat,
-          lng: telemetry.lng,
+          ...(telemetry.lat !== undefined && telemetry.lng !== undefined
+            ? { lat: telemetry.lat, lng: telemetry.lng }
+            : {}),
           distanceMeters: telemetry.distanceMeters,
           locationName: telemetry.locationName,
           sosActive: true,
@@ -957,8 +960,9 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
           battery: telemetry.battery,
           isCharging: telemetry.isCharging,
           isOnline: true,
-          lat: telemetry.lat,
-          lng: telemetry.lng,
+          ...(telemetry.lat !== undefined && telemetry.lng !== undefined
+            ? { lat: telemetry.lat, lng: telemetry.lng }
+            : {}),
           locationName: telemetry.locationName,
           sosActive: false,
           safeCheckInTime: timeLabel,
@@ -1461,7 +1465,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
               <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 rounded-xl bg-[#1D4ED8]/10 text-[#1D4ED8] dark:text-[#60A5FA] flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-xl bg-[#FF7900]/10 text-[#FF7900] flex items-center justify-center">
                       <Smartphone className="w-5 h-5" />
                     </div>
                     <div>
@@ -1477,17 +1481,19 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                 <div className="space-y-3 pt-1 text-xs">
                   <div className="flex items-center justify-between p-3 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27]">
                     <span className="text-stone-600 dark:text-stone-300 flex items-center gap-1.5">
-                      <Battery className={`w-4 h-4 ${activeChild.battery < 25 ? 'text-rose-600' : 'text-teal-700 dark:text-teal-400'}`} />
+                      <Battery className={`w-4 h-4 ${!isUsingDemoChildren && activeChild.battery === 0 && !activeChild.isCharging ? 'text-stone-400' : activeChild.battery < 25 ? 'text-rose-600' : 'text-teal-700 dark:text-teal-400'}`} />
                       مستوى البطارية:
                     </span>
-                    <span className={`font-mono font-bold tabular-nums ${activeChild.battery < 25 ? 'text-rose-600 dark:text-rose-400' : 'text-teal-700 dark:text-teal-400'}`}>
-                      {activeChild.battery}% {activeChild.isCharging && '(يشحن)'}
+                    <span className={`font-bold tabular-nums ${!isUsingDemoChildren && activeChild.battery === 0 && !activeChild.isCharging ? 'text-stone-500 dark:text-stone-400 text-[11px]' : activeChild.battery < 25 ? 'font-mono text-rose-600 dark:text-rose-400' : 'font-mono text-teal-700 dark:text-teal-400'}`}>
+                      {!isUsingDemoChildren && activeChild.battery === 0 && !activeChild.isCharging
+                        ? 'غير متاحة من المتصفح'
+                        : `${activeChild.battery}% ${activeChild.isCharging ? '(يشحن)' : ''}`}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between p-3 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27]">
                     <span className="text-stone-600 dark:text-stone-300 flex items-center gap-1.5">
-                      <Lock className="w-4 h-4 text-[#1D4ED8] dark:text-[#60A5FA]" />
+                      <Lock className="w-4 h-4 text-[#FF7900]" />
                       قفل الشاشة عن بُعد:
                     </span>
                     <button
@@ -1576,19 +1582,19 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                         </div>
                       </div>
 
-                      <div className="relative w-full h-56 sm:h-64 rounded-2xl bg-linear-to-b from-blue-950/90 via-slate-900 to-stone-950 border border-stone-800 overflow-hidden flex items-center justify-center shadow-inner">
-                        <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#60a5fa_1px,transparent_1px)] [background-size:16px_16px]" />
-                        <div className="absolute inset-0 border border-blue-500/20 rounded-2xl pointer-events-none" />
+                      <div className="relative w-full h-56 sm:h-64 rounded-2xl bg-linear-to-b from-[#18181B] via-[#111114] to-black border border-white/10 overflow-hidden flex items-center justify-center shadow-inner">
+                        <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#FF7900_1px,transparent_1px)] [background-size:16px_16px]" />
+                        <div className="absolute inset-0 border border-[#FF7900]/20 rounded-2xl pointer-events-none" />
 
                         <div className="absolute w-36 h-36 rounded-full border border-teal-400/25 pointer-events-none" />
-                        <div className="absolute w-20 h-20 rounded-full border border-blue-500/35 pointer-events-none" />
+                        <div className="absolute w-20 h-20 rounded-full border border-[#FF7900]/35 pointer-events-none" />
 
                         {/* Mom Location Center Pin */}
                         <div className="absolute bottom-8 left-1/4 flex flex-col items-center z-10">
-                          <div className="w-9 h-9 rounded-full bg-[#1D4ED8] text-white flex items-center justify-center text-xs font-black shadow-lg ring-4 ring-blue-500/30">
+                          <div className="w-9 h-9 rounded-full bg-white text-[#111114] flex items-center justify-center text-xs font-black shadow-lg ring-4 ring-white/25">
                             أم
                           </div>
-                          <span className="text-[10px] text-blue-200 font-bold mt-1 bg-black/60 px-2 py-0.5 rounded-md">
+                          <span className="text-[10px] text-zinc-200 font-bold mt-1 bg-black/60 px-2 py-0.5 rounded-md">
                             {isLiveRealGps ? 'هاتف الأم' : 'هاتف الأم (معاينة)'}
                           </span>
                         </div>
@@ -1667,7 +1673,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                           handleFirestoreError(err, OperationType.WRITE, `children/${activeChild.id}/commands`);
                         }
                       }}
-                      className="min-h-[36px] px-3.5 rounded-xl bg-[#1D4ED8] hover:bg-blue-700 text-white font-bold text-xs transition flex items-center gap-1.5 cursor-pointer shadow-sm"
+                      className="min-h-[40px] px-3.5 rounded-xl bg-[#FF7900] hover:bg-[#e66d00] text-white font-bold text-xs transition flex items-center gap-1.5 cursor-pointer shadow-sm"
                     >
                       <RefreshCw className="w-3.5 h-3.5 animate-spin" style={{ animationDuration: '6s' }} />
                       <span>تحديث الموقع الآن (Ping)</span>
@@ -1714,14 +1720,14 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
               <div className="p-4 rounded-2xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold">
                   <span>الاستخدام اليومي حتى الآن:</span>
-                  <span className="text-[#1D4ED8] dark:text-[#60A5FA] font-mono tabular-nums">
+                  <span className="text-[#FF7900] font-mono tabular-nums">
                     {activeChild.usedMinutes} / {activeChild.allowedMinutes} دقيقة
                   </span>
                 </div>
                 <div className="w-full h-2.5 rounded-full bg-stone-200 dark:bg-[#24211F] overflow-hidden">
                   <div
                     className={`h-full transition-all duration-300 ${
-                      screenTime.percentUsed >= 90 ? 'bg-rose-600' : 'bg-[#1D4ED8]'
+                      screenTime.percentUsed >= 90 ? 'bg-rose-600' : 'bg-[#FF7900]'
                     }`}
                     style={{ width: `${screenTime.percentUsed}%` }}
                   />
@@ -1740,7 +1746,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                     onClick={() => handleSetScreenTime(activeChild.id, mins)}
                     className={`min-h-[44px] p-3 rounded-xl border transition cursor-pointer ${
                       activeChild.allowedMinutes === mins
-                        ? 'bg-[#1D4ED8] border-[#1D4ED8] text-white'
+                        ? 'bg-[#FF7900] border-[#FF7900] text-white'
                         : 'bg-[#FAF8F5] dark:bg-[#12100F] border-stone-200 dark:border-[#2E2A27] text-stone-700 dark:text-stone-300 hover:border-stone-400'
                     }`}
                   >
@@ -1751,14 +1757,18 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
 
               {/* Remote App Blocking Policy (Synced for Companion Android APK) */}
               <div className="pt-4 border-t border-stone-200 dark:border-[#2E2A27] space-y-3">
+                <div className="p-3 rounded-2xl bg-[#FFF4EB] dark:bg-[#FF7900]/10 border border-[#FF7900]/30 text-[11px] text-stone-800 dark:text-stone-200 leading-relaxed">
+                  <strong>تنويه صريح (وضع الويب مقابل تطبيق الأندرويد):</strong> الربط بالكود والموقع (عند منح الإذن) والتنبيه الصوتي وقفل شاشة التطبيق يعمل مباشرة من المتصفح طالما التطبيق مفتوح. أما التتبع في الخلفية وحظر تطبيقات أخرى مثل يوتيوب أو تيك توك على مستوى الجهاز فيتطلب تثبيت تطبيق الأندرويد المرافق (APK).
+                </div>
+
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h4 className="text-sm font-black text-stone-900 dark:text-stone-100 flex items-center gap-1.5">
-                      <ShieldOff className="w-4 h-4 text-[#1D4ED8] dark:text-[#60A5FA]" />
+                      <ShieldOff className="w-4 h-4 text-[#FF7900]" />
                       <span>قائمة التطبيقات المحظورة (سياسة التحكم الأبوي)</span>
                     </h4>
                     <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">
-                      تُرسل الأوامر فوراً إلى هاتف الطفل لحظر التطبيقات والألعاب المحددة تلقائياً.
+                      تُحفظ السياسة وتُزامن فوراً مع حساب الطفل ليُنفّذها تطبيق الأندرويد المرافق (APK).
                     </p>
                   </div>
                   <span className="text-[11px] font-bold text-teal-700 dark:text-teal-400">
@@ -1770,7 +1780,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                 <div className="flex items-center justify-between p-3.5 rounded-2xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27]">
                   <div className="space-y-0.5">
                     <div className="text-xs font-black text-stone-900 dark:text-stone-100 flex items-center gap-1.5">
-                      <Lock className="w-4 h-4 text-[#1D4ED8]" />
+                      <Lock className="w-4 h-4 text-[#FF7900]" />
                       <span>حالة قفل التطبيقات والألعاب (App Lock Status)</span>
                     </div>
                     <p className="text-[11px] text-stone-500 dark:text-stone-400">
@@ -1956,10 +1966,10 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowApiSpecs((s) => !s)}
-                    className="w-full min-h-[42px] px-4 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] hover:border-[#1D4ED8] flex items-center justify-between text-xs font-bold text-stone-800 dark:text-stone-200 cursor-pointer transition"
+                    className="w-full min-h-[42px] px-4 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] hover:border-[#FF7900] flex items-center justify-between text-xs font-bold text-stone-800 dark:text-stone-200 cursor-pointer transition"
                   >
                     <span className="flex items-center gap-2">
-                      <Terminal className="w-4 h-4 text-[#1D4ED8] dark:text-[#60A5FA]" />
+                      <Terminal className="w-4 h-4 text-[#FF7900]" />
                       <span>الواجهة البرمجية (API) وتكامل الإشعارات الفورية (للمالك)</span>
                     </span>
                     <span className="text-[11px] text-teal-700 dark:text-teal-400">
@@ -1984,7 +1994,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                                 showToast('تأكدي من تسجيل الدخول أولاً.', 'error');
                               }
                             }}
-                            className="text-[11px] font-bold text-[#1D4ED8] hover:underline cursor-pointer"
+                            className="text-[11px] font-bold text-[#FF7900] hover:underline cursor-pointer"
                           >
                             توليد ملف الربط البرمجي (JSON)
                           </button>
@@ -2064,7 +2074,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                   value={childNickname}
                   onChange={(e) => setChildNickname(e.target.value)}
                   placeholder="اسم الابن (مثال: جهاز الدراسة)"
-                  className="w-full min-h-[42px] bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] rounded-xl px-4 text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:border-[#1D4ED8]"
+                  className="w-full min-h-[42px] bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] rounded-xl px-4 text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:border-[#FF7900]"
                 />
                 <div className="flex gap-2">
                   <input
@@ -2093,7 +2103,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                     <span>مرتبط سحابياً الآن بالكود {pairedChildState.pairingCode}</span>
                   </div>
                   <div className="text-[11px] font-normal">
-                    الوقت المسموح يومياً: {pairedChildState.allowedMinutes} دقيقة · البطارية المرسلة: {pairedChildState.battery}%
+                    الوقت المسموح يومياً: {pairedChildState.allowedMinutes} دقيقة · البطارية المرسلة: {pairedChildState.battery === 0 && !pairedChildState.isCharging ? 'غير متاحة من المتصفح' : `${pairedChildState.battery}%`}
                   </div>
                 </div>
 
@@ -2101,9 +2111,9 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                   type="button"
                   onClick={handleEnableChildFcm}
                   disabled={fcmBusy}
-                  className="w-full min-h-[42px] rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] hover:border-[#1D4ED8] text-stone-800 dark:text-stone-100 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full min-h-[42px] rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] hover:border-[#FF7900] text-stone-800 dark:text-stone-100 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
-                  <BellRing className="w-4 h-4 text-[#1D4ED8] dark:text-[#60A5FA]" />
+                  <BellRing className="w-4 h-4 text-[#FF7900]" />
                   <span>
                     {fcmBusy
                       ? 'جارِ تفعيل قناة الاستقبال...'
@@ -2178,7 +2188,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white dark:bg-[#1B1917] p-6 rounded-3xl border border-stone-200 dark:border-[#2E2A27] max-w-sm w-full space-y-4 text-right shadow-2xl">
             <div className="flex items-center gap-2 text-stone-900 dark:text-stone-100 font-bold text-sm">
-              <Lock className="w-4 h-4 text-[#1D4ED8]" />
+              <Lock className="w-4 h-4 text-[#FF7900]" />
               <span>حماية هاتف الابن · رمز مرور الأم</span>
             </div>
             <div className="p-3 rounded-xl bg-teal-50 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800/40 text-xs text-teal-800 dark:text-teal-300 font-medium leading-relaxed">

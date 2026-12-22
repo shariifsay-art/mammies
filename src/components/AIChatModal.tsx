@@ -371,63 +371,65 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({
   const filteredStaticTips = STATIC_PREWRITTEN_TIPS.filter(
     (tip) => tip.consultant === activeConsultant
   );
+  const shareBaseUrl =
+    typeof window !== 'undefined' ? window.location.origin : 'https://mammies-4iq7.vercel.app';
   const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(
     isAr
-      ? 'جربت نصائح تطبيق ماميز (Mammies) للتربية الإيجابية ورعاية الأطفال واستفدت منها جداً 🌸 جربيه مجاناً من هنا: https://mammies-4iq7.vercel.app'
-      : 'I found helpful parenting & child care guidance on ماميز (Mammies) 🌸 Try it for free: https://mammies-4iq7.vercel.app'
+      ? `جربت نصائح تطبيق ماميز (Mammies) للتربية الإيجابية ورعاية الأطفال واستفدت منها جداً 🌸 جربيه مجاناً من هنا: ${shareBaseUrl}`
+      : `I found helpful parenting & child care guidance on Mammies 🌸 Try it for free: ${shareBaseUrl}`
   )}`;
 
   const containerInner = (
     <div
       className={`relative w-full overflow-hidden flex flex-col transition-all duration-300 border ${
         isDark
-          ? 'bg-[#1B1917] border-[#2E2A27] text-stone-100'
-          : 'bg-white border-stone-200 text-stone-900'
+          ? 'bg-[#18181B] border-white/10 text-neutral-100'
+          : 'bg-white border-neutral-200 text-[#111114]'
       } ${
         embedded
-          ? 'max-w-4xl mx-auto rounded-3xl h-[calc(100vh-14.5rem)] min-h-[540px] max-h-[820px]'
+          ? 'max-w-4xl mx-auto rounded-3xl h-[calc(100vh-11.5rem)] min-h-[520px] max-h-[820px]'
           : `max-w-2xl rounded-2xl shadow-2xl ${isMinimized ? 'h-20' : 'h-[88vh] max-h-[820px]'}`
       }`}
     >
       {/* Top Consultant Switcher Bar */}
       <div
-        className={`px-4 py-3 border-b flex items-center justify-between gap-2 transition-colors ${
-          isDark ? 'bg-[#12100F] border-[#2E2A27]' : 'bg-[#FAF8F5] border-stone-200'
+        className={`px-3 sm:px-4 py-2.5 border-b flex flex-wrap items-center justify-between gap-2 transition-colors ${
+          isDark ? 'bg-[#111114] border-white/10' : 'bg-[#F5F5F7] border-neutral-200'
         }`}
       >
         <div
-          className={`inline-flex items-center gap-1 p-1 rounded-xl border ${
-            isDark ? 'bg-[#1B1917] border-[#2E2A27]' : 'bg-[#F3EFE8] border-stone-200'
+          className={`flex-1 sm:flex-none grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 rounded-xl border ${
+            isDark ? 'bg-[#18181B] border-white/10' : 'bg-neutral-200/75 border-neutral-200'
           }`}
         >
           <button
             type="button"
             onClick={() => setActiveConsultant('mariam')}
-            className={`min-h-[40px] px-3 py-1.5 rounded-lg font-bold text-xs transition flex items-center gap-1.5 cursor-pointer ${
+            className={`min-h-[44px] px-2.5 sm:px-3 py-1.5 rounded-lg font-black text-xs transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
               !isSalma
-                ? 'bg-[#1D4ED8] text-white shadow-sm'
+                ? 'bg-[#FF7900] text-white shadow-sm'
                 : isDark
-                ? 'text-stone-400 hover:text-stone-100'
-                : 'text-stone-600 hover:text-stone-900'
+                ? 'text-neutral-300 hover:text-white'
+                : 'text-neutral-700 hover:text-[#111114]'
             }`}
           >
-            <Stethoscope className="w-3.5 h-3.5" />
-            <span>{isAr ? 'د. مريم (طبي وتربوي)' : 'Dr. Mariam (Pediatric)'}</span>
+            <Stethoscope className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">{isAr ? 'د. مريم (تربوي)' : 'Dr. Mariam'}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveConsultant('salma')}
-            className={`min-h-[40px] px-3 py-1.5 rounded-lg font-bold text-xs transition flex items-center gap-1.5 cursor-pointer ${
+            className={`min-h-[44px] px-2.5 sm:px-3 py-1.5 rounded-lg font-black text-xs transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap ${
               isSalma
                 ? 'bg-[#0F766E] text-white shadow-sm'
                 : isDark
-                ? 'text-stone-400 hover:text-stone-100'
-                : 'text-stone-600 hover:text-stone-900'
+                ? 'text-neutral-300 hover:text-white'
+                : 'text-neutral-700 hover:text-[#111114]'
             }`}
           >
-            <Users className="w-3.5 h-3.5" />
-            <span>{isAr ? 'أ. سلمى (اجتماعي وأسري)' : 'Ms. Salma (Social & Family)'}</span>
+            <Users className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">{isAr ? 'أ. سلمى (أسري)' : 'Ms. Salma'}</span>
           </button>
         </div>
 
@@ -463,20 +465,20 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({
 
       {/* Consultant Identity Header */}
       <div
-        className={`px-4 py-3.5 border-b flex items-center justify-between gap-3 transition-colors ${
-          isDark ? 'bg-[#1B1917] border-[#2E2A27]' : 'bg-white border-stone-200'
+        className={`px-3.5 sm:px-4 py-3 border-b flex items-center justify-between gap-2.5 transition-colors ${
+          isDark ? 'bg-[#18181B] border-white/10' : 'bg-white border-neutral-200'
         }`}
       >
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <div
-            className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border ${
+            className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 border ${
               isSalma
                 ? isDark
                   ? 'bg-teal-950/60 border-teal-800/70 text-teal-400'
                   : 'bg-teal-50 border-teal-200 text-[#0F766E]'
                 : isDark
-                ? 'bg-[#1D4ED8]/15 border-[#1D4ED8]/40 text-[#60A5FA]'
-                : 'bg-[#1D4ED8]/10 border-[#1D4ED8]/25 text-[#1D4ED8]'
+                ? 'bg-[#FF7900]/15 border-[#FF7900]/40 text-[#FF7900]'
+                : 'bg-[#FFF4EB] border-[#FF7900]/30 text-[#FF7900]'
             }`}
           >
             {isSalma ? <Users className="w-5 h-5" /> : <Stethoscope className="w-5 h-5" />}
@@ -485,43 +487,43 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({
           <div className="min-w-0">
             <div className="flex items-center flex-wrap gap-2">
               <h3
-                className={`text-sm sm:text-base font-extrabold truncate ${
-                  isDark ? 'text-stone-100' : 'text-stone-900'
+                className={`text-sm sm:text-base font-black truncate ${
+                  isDark ? 'text-white' : 'text-[#111114]'
                 }`}
               >
                 {isSalma
                   ? isAr
-                    ? 'أ. سلمى | مستشارة ماميز (Mammies)'
-                    : 'Ms. Salma | ماميز (Mammies) Guide'
+                    ? 'أ. سلمى | إرشاد أسري'
+                    : 'Ms. Salma | Family Guide'
                   : isAr
-                  ? 'د. مريم | مستشارة ماميز (Mammies)'
-                  : 'Dr. Mariam | ماميز (Mammies) Smart AI'}
+                  ? 'د. مريم | إرشاد تربوي وصحي'
+                  : 'Dr. Mariam | Parenting Guide'}
               </h3>
               <span
-                className={`text-[11px] font-semibold flex items-center gap-1 ${
-                  isSalma ? 'text-teal-700 dark:text-teal-400' : 'text-[#1D4ED8] dark:text-[#60A5FA]'
+                className={`text-[11px] font-bold flex items-center gap-1 ${
+                  isSalma ? 'text-teal-700 dark:text-teal-400' : 'text-[#FF7900]'
                 }`}
               >
                 <Sparkles className="w-3 h-3" />
                 <span>
                   {isSalma
                     ? isAr
-                      ? 'إرشاد أسري'
-                      : 'Family Guidance'
+                      ? 'عام وتوعوي'
+                      : 'Educational'
                     : isAr
-                    ? 'طبي وتربوي'
-                    : 'Pediatric AI'}
+                    ? 'بدون تسجيل'
+                    : 'No login'}
                 </span>
               </span>
             </div>
-            <p className={`text-xs mt-0.5 truncate ${isDark ? 'text-stone-400' : 'text-stone-600'}`}>
+            <p className={`text-xs mt-0.5 truncate ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`}>
               {isSalma
                 ? isAr
-                  ? 'دعم العلاقات الأسرية • منع التفرقة • علاج التنمر • حماية الأم من الضغوط'
-                  : 'Family harmony, anti-bullying, sibling fairness & mom burnout'
+                  ? 'التعامل مع التنمر • الخلافات الأسرية • دعم الأم'
+                  : 'Bullying support, family calm & mom care'
                 : isAr
-                ? 'حل مشكلات الأطفال والعناد وشجار الإخوة • بدون تسجيل دخول'
-                : 'Child defiance, tantrums & sibling rivalry • No login required'}
+                ? 'معلومات عامة ولا تغني عن زيارة الطبيب'
+                : 'General guidance — does not replace a doctor'}
             </p>
           </div>
         </div>
@@ -529,16 +531,16 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({
         <button
           type="button"
           onClick={() => setShowPrewrittenTips((v) => !v)}
-          className={`min-h-[38px] px-3 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 shrink-0 cursor-pointer transition ${
+          className={`min-h-[44px] px-3 rounded-xl border text-xs font-black flex items-center gap-1.5 shrink-0 cursor-pointer transition whitespace-nowrap ${
             showPrewrittenTips
-              ? 'bg-amber-600 border-amber-500 text-white'
+              ? 'bg-[#FF7900] border-[#FF7900] text-white'
               : isDark
-              ? 'bg-[#24211F] border-[#2E2A27] text-amber-300 hover:bg-[#2E2A27]'
-              : 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100'
+              ? 'bg-[#111114] border-white/15 text-[#FF7900] hover:border-[#FF7900]/60'
+              : 'bg-[#FFF4EB] border-[#FF7900]/35 text-[#111114] hover:border-[#FF7900]'
           }`}
         >
-          <BookOpen className="w-3.5 h-3.5" />
-          <span>{isAr ? 'النصائح المكتوبة' : 'Pre-written Tips'}</span>
+          <BookOpen className="w-3.5 h-3.5 text-current shrink-0" />
+          <span>{isAr ? 'دليل سريع' : 'Quick Tips'}</span>
           {showPrewrittenTips ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
         </button>
       </div>
@@ -606,8 +608,8 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({
 
           {/* Messages Area */}
           <div
-            className={`flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 ${
-              isDark ? 'bg-[#12100F]' : 'bg-[#FAF8F5]'
+            className={`flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-4 ${
+              isDark ? 'bg-[#111114]' : 'bg-[#F5F5F7]'
             }`}
           >
             {messages.map((m) => {
@@ -627,7 +629,7 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({
                           ? 'bg-rose-600'
                           : modelIsSalma
                           ? 'bg-[#0F766E]'
-                          : 'bg-[#1D4ED8]'
+                          : 'bg-[#FF7900]'
                       }`}
                     >
                       {m.isError ? (
@@ -641,14 +643,14 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({
                   )}
 
                   <div
-                    className={`max-w-[85%] sm:max-w-[80%] rounded-2xl p-3.5 sm:p-4 text-xs sm:text-sm leading-relaxed ${
+                    className={`max-w-[86%] sm:max-w-[80%] rounded-2xl p-3.5 sm:p-4 text-xs sm:text-sm leading-relaxed ${
                       m.isError
                         ? 'bg-rose-50 dark:bg-rose-950/35 border border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200'
                         : isModel
                         ? isDark
-                          ? 'bg-[#1B1917] text-stone-100 border border-[#2E2A27]'
-                          : 'bg-white text-stone-800 border border-stone-200 shadow-xs'
-                        : 'bg-[#1D4ED8] text-white rounded-be-none'
+                          ? 'bg-[#18181B] text-neutral-100 border border-white/10'
+                          : 'bg-white text-[#111114] border border-neutral-200 shadow-xs'
+                        : 'bg-[#FF7900] text-white rounded-be-none'
                     }`}
                   >
                     <div className="whitespace-pre-line break-words font-sans">
@@ -694,7 +696,7 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({
                         <button
                           type="button"
                           onClick={() => handleCopy(m.text, m.id)}
-                          className="hover:text-[#1D4ED8] dark:hover:text-[#60A5FA] flex items-center gap-1 transition cursor-pointer font-medium"
+                          className="hover:text-[#FF7900] flex items-center gap-1 transition cursor-pointer font-bold"
                         >
                           {copiedId === m.id ? (
                             <>
@@ -729,49 +731,49 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({
 
             {isLoading && (
               <div className="flex items-start gap-3">
-                <div
-                  className={`w-8 h-8 rounded-xl flex items-center justify-center text-white shrink-0 ${
-                    isSalma ? 'bg-[#0F766E]' : 'bg-[#1D4ED8]'
-                  }`}
-                >
-                  {isSalma ? <Users className="w-4 h-4" /> : <Stethoscope className="w-4 h-4" />}
-                </div>
-                <div
-                  className={`p-3.5 rounded-2xl border text-xs flex items-center gap-2 ${
-                    isDark
-                      ? 'bg-[#1B1917] border-[#2E2A27] text-stone-300'
-                      : 'bg-white border-stone-200 text-stone-700'
-                  }`}
-                >
                   <div
-                    className={`w-2 h-2 rounded-full animate-bounce ${
-                      isSalma ? 'bg-[#0F766E]' : 'bg-[#1D4ED8]'
-                    }`}
-                  />
-                  <div
-                    className={`w-2 h-2 rounded-full animate-bounce [animation-delay:0.2s] ${
-                      isSalma ? 'bg-[#0F766E]' : 'bg-[#1D4ED8]'
-                    }`}
-                  />
-                  <div
-                    className={`w-2 h-2 rounded-full animate-bounce [animation-delay:0.4s] ${
-                      isSalma ? 'bg-[#0F766E]' : 'bg-[#1D4ED8]'
-                    }`}
-                  />
-                  <span
-                    className={`font-semibold mx-1 ${
-                      isSalma ? 'text-teal-700 dark:text-teal-400' : 'text-[#1D4ED8] dark:text-[#60A5FA]'
+                    className={`w-8 h-8 rounded-xl flex items-center justify-center text-white shrink-0 ${
+                      isSalma ? 'bg-[#0F766E]' : 'bg-[#FF7900]'
                     }`}
                   >
-                    {isSalma
-                      ? isAr
-                        ? 'أ. سلمى تكتب التوجيه الأسري والاجتماعي...'
-                        : 'Ms. Salma is preparing family guidance...'
-                      : isAr
-                      ? 'د. مريم تكتب الرد الطبي والتربوي...'
-                      : 'Dr. Mariam is formulating guidance...'}
-                  </span>
-                </div>
+                    {isSalma ? <Users className="w-4 h-4" /> : <Stethoscope className="w-4 h-4" />}
+                  </div>
+                  <div
+                    className={`p-3.5 rounded-2xl border text-xs flex items-center gap-2 ${
+                      isDark
+                        ? 'bg-[#18181B] border-white/10 text-neutral-300'
+                        : 'bg-white border-neutral-200 text-neutral-700'
+                    }`}
+                  >
+                    <div
+                      className={`w-2 h-2 rounded-full animate-bounce ${
+                        isSalma ? 'bg-[#0F766E]' : 'bg-[#FF7900]'
+                      }`}
+                    />
+                    <div
+                      className={`w-2 h-2 rounded-full animate-bounce [animation-delay:0.2s] ${
+                        isSalma ? 'bg-[#0F766E]' : 'bg-[#FF7900]'
+                      }`}
+                    />
+                    <div
+                      className={`w-2 h-2 rounded-full animate-bounce [animation-delay:0.4s] ${
+                        isSalma ? 'bg-[#0F766E]' : 'bg-[#FF7900]'
+                      }`}
+                    />
+                    <span
+                      className={`font-bold mx-1 ${
+                        isSalma ? 'text-teal-700 dark:text-teal-400' : 'text-[#FF7900]'
+                      }`}
+                    >
+                      {isSalma
+                        ? isAr
+                          ? 'أ. سلمى تكتب الإرشاد الأسري...'
+                          : 'Ms. Salma is preparing family guidance...'
+                        : isAr
+                        ? 'د. مريم تكتب الرد...'
+                        : 'Dr. Mariam is replying...'}
+                    </span>
+                  </div>
               </div>
             )}
 
@@ -807,23 +809,17 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({
 
           {/* Quick Suggestions */}
           <div
-            className={`px-4 py-2.5 border-t overflow-x-auto scrollbar-none transition-colors ${
-              isDark ? 'border-[#2E2A27] bg-[#1B1917]' : 'border-stone-200 bg-[#FAF8F5]'
+            className={`px-3.5 sm:px-4 py-2.5 border-t overflow-x-auto scrollbar-none transition-colors ${
+              isDark ? 'border-white/10 bg-[#18181B]' : 'border-neutral-200 bg-[#F5F5F7]'
             }`}
           >
             <div className="flex items-center gap-2 min-w-max">
               <span
-                className={`text-[11px] font-bold shrink-0 mx-1 ${
-                  isDark ? 'text-stone-400' : 'text-stone-600'
+                className={`text-[11px] font-black shrink-0 mx-1 ${
+                  isDark ? 'text-neutral-400' : 'text-neutral-600'
                 }`}
               >
-                {isSalma
-                  ? isAr
-                    ? 'اسألي الذكاء الاصطناعي:'
-                    : 'Ask AI:'
-                  : isAr
-                  ? 'أسئلة للذكاء الاصطناعي:'
-                  : 'Ask AI:'}
+                {isAr ? 'جرّبي السؤال:' : 'Try asking:'}
               </span>
               {currentQuickPrompts.map((p, idx) => (
                 <button
@@ -831,10 +827,10 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({
                   type="button"
                   onClick={() => handleSend(p.label)}
                   disabled={isLoading}
-                  className={`min-h-[36px] px-3 py-1.5 rounded-xl border text-xs font-medium transition shrink-0 flex items-center gap-1.5 cursor-pointer disabled:opacity-50 ${
+                  className={`min-h-[40px] px-3 py-1.5 rounded-xl border text-xs font-bold transition shrink-0 flex items-center gap-1.5 cursor-pointer disabled:opacity-50 ${
                     isDark
-                      ? 'bg-[#24211F] hover:bg-[#2E2A27] text-stone-200 border-[#2E2A27]'
-                      : 'bg-white hover:bg-[#F3EFE8] text-stone-700 hover:text-stone-900 border-stone-200'
+                      ? 'bg-[#111114] hover:border-[#FF7900]/60 text-neutral-200 border-white/10'
+                      : 'bg-white hover:border-[#FF7900] text-[#111114] border-neutral-200'
                   }`}
                 >
                   <span>{p.emoji}</span>
@@ -847,7 +843,7 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({
           {/* Input Bar */}
           <div
             className={`p-3 sm:p-4 border-t transition-colors ${
-              isDark ? 'border-[#2E2A27] bg-[#1B1917]' : 'border-stone-200 bg-white'
+              isDark ? 'border-white/10 bg-[#18181B]' : 'border-neutral-200 bg-white'
             }`}
           >
             <form
@@ -864,25 +860,25 @@ export const AIChatModal: React.FC<AIChatModalProps> = ({
                 placeholder={
                   isSalma
                     ? isAr
-                      ? 'اسألي أ. سلمى (تنمر، خلافات أسرية، تفرقة بين الأبناء، إرهاق الأم)...'
-                      : 'Ask Ms. Salma (bullying, family tension, sibling fairness, mom burnout)...'
+                      ? 'اكتبي سؤالكِ لأ. سلمى (تنمر، خلافات أسرية، إرهاق)...'
+                      : 'Ask Ms. Salma (bullying, family tension, mom care)...'
                     : isAr
-                    ? 'اسألي د. مريم (عناد، شجار، مذاكرة، حرارة، نوم)...'
-                    : 'Ask Dr. Mariam (stubbornness, fights, homework, fever)...'
+                    ? 'اكتبي سؤالكِ لد. مريم (عناد، شجار، مذاكرة، نوم)...'
+                    : 'Ask Dr. Mariam (stubbornness, fights, homework, sleep)...'
                 }
                 disabled={isLoading}
-                className={`flex-1 min-h-[44px] py-2.5 px-4 rounded-xl border text-xs sm:text-sm focus:outline-none transition ${
+                className={`flex-1 min-h-[46px] py-2.5 px-4 rounded-xl border text-xs sm:text-sm focus:outline-none transition ${
                   isDark
-                    ? 'bg-[#12100F] border-[#2E2A27] text-stone-100 placeholder-stone-500 focus:border-[#1D4ED8]'
-                    : 'bg-[#FAF8F5] border-stone-300 text-stone-900 placeholder-stone-400 focus:bg-white focus:border-[#1D4ED8]'
+                    ? 'bg-[#111114] border-white/15 text-white placeholder-neutral-500 focus:border-[#FF7900]'
+                    : 'bg-[#F5F5F7] border-neutral-300 text-[#111114] placeholder-neutral-400 focus:bg-white focus:border-[#FF7900]'
                 }`}
               />
 
               <button
                 type="submit"
                 disabled={!input.trim() || isLoading}
-                className={`min-h-[44px] px-4 sm:px-5 rounded-xl text-white font-bold text-xs transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shrink-0 ${
-                  isSalma ? 'bg-[#0F766E] hover:bg-teal-800' : 'bg-[#1D4ED8] hover:bg-[#1E40AF]'
+                className={`min-h-[46px] px-4 sm:px-5 rounded-xl text-white font-black text-xs transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shrink-0 ${
+                  isSalma ? 'bg-[#0F766E] hover:bg-teal-800' : 'bg-[#FF7900] hover:bg-[#E56800]'
                 }`}
               >
                 <Send className={`w-4 h-4 ${isAr ? 'rotate-180' : ''}`} />

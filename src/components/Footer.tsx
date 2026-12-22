@@ -140,7 +140,7 @@ export const Footer: React.FC<FooterProps> = ({
         <div className="lg:col-span-6 space-y-1.5 text-center sm:text-right text-neutral-300">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 font-bold">
             <MapPin className="w-3.5 h-3.5 text-[#FF7900] shrink-0" />
-            <span>جمهورية مصر العربية — القاهرة، مدينة نصر، الحي العاشر، شارع مصطفى النحاس</span>
+            <span>جمهورية مصر العربية — القاهرة، المقطم</span>
           </div>
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-neutral-300">
             <a href={`mailto:${supportEmail}`} className="inline-flex items-center gap-1.5 hover:text-[#FF7900] transition" dir="ltr">
@@ -159,38 +159,38 @@ export const Footer: React.FC<FooterProps> = ({
           <a
             href="/pricing"
             onClick={(e) => handleComplianceLink(e, 'pricing')}
-            className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#FF7900] text-white font-bold transition inline-flex items-center gap-1.5"
+            className="group min-h-[40px] px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#FF7900] text-white font-bold transition inline-flex items-center gap-1.5"
           >
-            <Tag className="w-3.5 h-3.5 text-[#FF7900]" />
-            <span>الباقات والأسعار (النسخة الحالية مجانية)</span>
+            <Tag className="w-3.5 h-3.5 text-[#FF7900] group-hover:text-white transition-colors" />
+            <span>الباقات والأسعار</span>
           </a>
           <a
             href="/refund"
             onClick={(e) => handleComplianceLink(e, 'refund')}
-            className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#FF7900] text-white font-bold transition inline-flex items-center gap-1.5"
+            className="group min-h-[40px] px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#FF7900] text-white font-bold transition inline-flex items-center gap-1.5"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-[#FF7900]" />
+            <RefreshCw className="w-3.5 h-3.5 text-[#FF7900] group-hover:text-white transition-colors" />
             <span>سياسة الاستبدال والاسترجاع</span>
           </a>
           <a
             href="/terms"
             onClick={(e) => handleComplianceLink(e, 'terms')}
-            className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#FF7900] text-white font-bold transition inline-flex items-center gap-1.5"
+            className="group min-h-[40px] px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#FF7900] text-white font-bold transition inline-flex items-center gap-1.5"
           >
-            <FileText className="w-3.5 h-3.5 text-[#FF7900]" />
+            <FileText className="w-3.5 h-3.5 text-[#FF7900] group-hover:text-white transition-colors" />
             <span>الشروط والأحكام</span>
           </a>
           <a
             href="/privacy"
             onClick={(e) => handleComplianceLink(e, 'privacy')}
-            className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#FF7900] text-white font-bold transition"
+            className="min-h-[40px] px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#FF7900] text-white font-bold transition inline-flex items-center"
           >
             <span>سياسة الخصوصية</span>
           </a>
           <a
             href="/contact"
             onClick={(e) => handleComplianceLink(e, 'contact')}
-            className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#FF7900] text-white font-bold transition"
+            className="min-h-[40px] px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#FF7900] text-white font-bold transition inline-flex items-center"
           >
             <span>تواصل معنا</span>
           </a>

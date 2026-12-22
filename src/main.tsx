@@ -60,14 +60,14 @@ class AppErrorBoundary extends React.Component<
       return (
         <div
           dir="rtl"
-          className="min-h-screen bg-stone-900 text-stone-100 flex flex-col items-center justify-center p-4 sm:p-6 text-center font-sans"
+          className="min-h-screen bg-[#111114] text-white flex flex-col items-center justify-center p-4 sm:p-6 text-center font-sans"
         >
-          <div className="max-w-md w-full p-6 sm:p-8 rounded-3xl bg-stone-800 border border-blue-500/30 shadow-2xl space-y-4">
-            <div className="w-16 h-16 rounded-2xl bg-blue-500/20 text-blue-400 text-3xl flex items-center justify-center mx-auto">
+          <div className="max-w-md w-full p-6 sm:p-8 rounded-3xl bg-[#18181B] border border-[#FF7900]/30 shadow-2xl space-y-4">
+            <div className="w-16 h-16 rounded-2xl bg-[#FF7900]/15 text-[#FF7900] text-3xl flex items-center justify-center mx-auto">
               🛡️
             </div>
             <h2 className="text-xl font-bold text-white">حدث عطل مؤقت في تشغيل التطبيق</h2>
-            <p className="text-xs sm:text-sm text-stone-300 leading-relaxed">
+            <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
               لا تقلقي، كافة بياناتك وإعداداتك محفوظة. يمكنكِ استخدام خيارات الإصلاح الفوري أدناه:
             </p>
 
@@ -75,7 +75,7 @@ class AppErrorBoundary extends React.Component<
               <button
                 type="button"
                 onClick={this.handleCleanAndReload}
-                className="w-full py-3 px-5 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#1E40AF] text-white text-sm font-bold shadow-lg hover:opacity-90 transition cursor-pointer"
+                className="w-full min-h-[44px] py-3 px-5 rounded-xl bg-[#FF7900] hover:bg-[#e66d00] text-white text-sm font-bold shadow-lg transition cursor-pointer"
               >
                 🧹 تنظيف الكاش والذاكرة وإعادة التشغيل (موصى به)
               </button>
@@ -83,7 +83,7 @@ class AppErrorBoundary extends React.Component<
               <button
                 type="button"
                 onClick={this.handleSafeMode}
-                className="w-full py-2.5 px-4 rounded-xl bg-stone-700 hover:bg-stone-600 text-stone-200 text-xs font-semibold transition cursor-pointer"
+                className="w-full min-h-[42px] py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-zinc-100 text-xs font-semibold transition cursor-pointer"
               >
                 🛡️ تشغيل الوضع المباشر بدون كاش
               </button>
@@ -91,7 +91,7 @@ class AppErrorBoundary extends React.Component<
               <button
                 type="button"
                 onClick={this.handleCopyReport}
-                className="w-full py-2 px-3 rounded-lg border border-stone-600 text-stone-400 hover:text-stone-200 text-xs transition cursor-pointer flex items-center justify-center gap-1.5"
+                className="w-full min-h-[40px] py-2 px-3 rounded-lg border border-white/15 text-zinc-400 hover:text-white text-xs transition cursor-pointer flex items-center justify-center gap-1.5"
               >
                 📋 {this.state.copied ? 'تم نسخ تقرير التشخيص بنجاح!' : 'نسخ تقرير الخطأ للمطورين'}
               </button>
@@ -116,7 +116,7 @@ if (rootEl) {
   }
 }
 
-const APP_CACHE_VERSION = '2026-12-05-v5';
+const APP_CACHE_VERSION = '2026-12-22-v9';
 
 declare global {
   interface Window {

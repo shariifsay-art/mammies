@@ -3,17 +3,17 @@ import {
   X,
   Mail,
   Lock,
-  User as UserIcon,
   ShieldCheck,
   Sparkles,
   LogIn,
   ExternalLink,
   AlertCircle,
-  Phone,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { useFirebase, buildChromeIntentUrl } from '../contexts/FirebaseContext';
 import { Language } from '../utils/translations';
-import { parseVisitorLeadContact, submitVisitorLead } from '../utils/visitorTracking';
+import { submitVisitorLead } from '../utils/visitorTracking';
 
 interface AuthModalProps {
   language: Language;
@@ -35,11 +35,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ language, appUrl }) => {
   } = useFirebase();
 
   const [mode, setMode] = useState<'signup' | 'login'>('signup');
-  const [name, setName] = useState('');
-  const [whatsapp, setWhatsapp] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [savedLeadForContact, setSavedLeadForContact] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   if (!isAuthModalOpen) return null;
 
@@ -47,32 +45,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({ language, appUrl }) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const cleanEmail = email.trim();
     if (mode === 'signup') {
-      const trimmedWa = whatsapp.trim();
-      const parsedWa = trimmedWa ? parseVisitorLeadContact(trimmedWa) : null;
-      if (parsedWa && savedLeadForContact !== parsedWa.contact) {
-        setSavedLeadForContact(parsedWa.contact);
+      const derivedName = cleanEmail.split('@')[0] || '';
+      const createdUser = await signUpWithEmail(derivedName, cleanEmail, password);
+      if (createdUser && cleanEmail) {
         void submitVisitorLead({
-          contactInput: trimmedWa,
-          name: name.trim() || undefined,
+          contactInput: cleanEmail,
+          name: createdUser.displayName || derivedName || undefined,
           source: 'auth_signup',
         }).catch(() => {});
       }
-
-      const createdUser = await signUpWithEmail(name, email, password);
-      if (createdUser) {
-        if (!parsedWa && email.trim() && savedLeadForContact !== email.trim().toLowerCase()) {
-          setSavedLeadForContact(email.trim().toLowerCase());
-          void submitVisitorLead({
-            contactInput: email.trim(),
-            name: name.trim() || createdUser.displayName || undefined,
-            source: 'auth_signup',
-          }).catch(() => {});
-        }
-        setWhatsapp('');
-      }
     } else {
-      await signInWithEmail(email, password);
+      await signInWithEmail(cleanEmail, password);
     }
   };
 
@@ -80,6 +65,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ language, appUrl }) => {
     <div
       className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
       dir={isAr ? 'rtl' : 'ltr'}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="auth-modal-title"
     >
       <div className="w-full max-w-md rounded-3xl bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-white/15 shadow-2xl overflow-hidden my-auto">
         {/* Header */}
@@ -90,13 +78,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ language, appUrl }) => {
             </span>
             <div className="min-w-0">
               <div className="text-xs font-black text-[#FF7900]">
-                {isAr ? 'النسخة الحالية مجانية للتجربة' : 'Free Trial Version'}
+                {isAr ? 'النسخة الحالية مجانية بالكامل' : 'Currently Free Trial'}
               </div>
-              <h3 className="text-sm sm:text-base font-black text-white truncate">
+              <h3 id="auth-modal-title" className="text-sm sm:text-base font-black text-white truncate">
                 {mode === 'signup'
                   ? isAr
-                    ? 'أنشئي حساب ولي الأمر مجاناً'
-                    : 'Create Parent Account'
+                    ? 'افتحي حسابكِ المجاني (خطوة واحدة)'
+                    : 'Create Your Free Account'
                   : isAr
                   ? 'تسجيل الدخول إلى حسابكِ'
                   : 'Sign In to Mammies'}
@@ -118,26 +106,49 @@ export const AuthModal: React.FC<AuthModalProps> = ({ language, appUrl }) => {
         </div>
 
         <div className="p-5 space-y-4">
-          {/* Honest Onboarding Note */}
-          <div className="p-3 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 text-xs leading-relaxed text-neutral-700 dark:text-neutral-300">
-            {isAr
-              ? 'التسجيل يكون بالبريد الإلكتروني وكلمة المرور أو بحساب Google. بعد الدخول مباشرة، افتحي «رادار الأسرة» للحصول على كود الأسرة وربط هاتف الطفل.'
-              : 'Sign up with Email & Password or Google. Once inside, open Family Radar to get your Family Code and link your child phone.'}
-          </div>
-
-          {/* In-App Browser Reassurance */}
-          {isInAppBrowser && (
-            <div className="p-3 rounded-2xl bg-[#FFF4EB] dark:bg-[#FF7900]/12 border border-[#FF7900]/40 text-xs leading-relaxed text-[#111114] dark:text-neutral-200">
-              <strong className="text-[#FF7900] block mb-0.5">
-                {isAr ? 'ملاحظة لمستخدمات فيسبوك وتيك توك:' : 'In-app browser notice:'}
-              </strong>
-              <span>
-                {isAr
-                  ? 'متصفح فيسبوك وتيك توك قد يمنع نافذة Google، لذا سجلي هنا بالبريد وكلمة المرور مباشرة بدون مغادرة التطبيق.'
-                  : 'In-app browsers may block Google popups; register directly here using Email & Password.'}
-              </span>
+          {/* Primary Fast Path: Google button first for normal browsers */}
+          {!isInAppBrowser ? (
+            <button
+              type="button"
+              onClick={() => signInWithGoogle()}
+              disabled={authLoading}
+              className="w-full min-h-[48px] rounded-2xl bg-[#111114] dark:bg-white hover:opacity-95 text-white dark:text-[#111114] text-sm font-black flex items-center justify-center gap-2.5 cursor-pointer transition shadow-sm disabled:opacity-60"
+            >
+              <LogIn className="w-4 h-4 text-[#FF7900]" />
+              <span>{isAr ? 'المتابعة بحساب Google (الأسهل)' : 'Continue with Google'}</span>
+            </button>
+          ) : (
+            <div className="p-3 rounded-2xl bg-[#FFF4EB] dark:bg-[#FF7900]/12 border border-[#FF7900]/40 text-xs leading-relaxed text-[#111114] dark:text-neutral-200 space-y-2">
+              <div>
+                <strong className="text-[#FF7900] block mb-0.5">
+                  {isAr ? 'داخلة من فيسبوك أو تيك توك؟' : 'In-app browser notice:'}
+                </strong>
+                <span>
+                  {isAr
+                    ? 'اكتبي إيميلك وباسورد تحت مباشرة بدون ما تخرجي من التطبيق، أو افتحي في Chrome لدخول Google.'
+                    : 'Use the quick Email & Password form below, or open in Chrome for Google Sign-In.'}
+                </span>
+              </div>
+              {isAndroid && (
+                <a
+                  href={buildChromeIntentUrl(appUrl)}
+                  className="w-full min-h-[40px] rounded-xl bg-[#111114] text-white text-xs font-black flex items-center justify-center gap-2 transition hover:opacity-95"
+                >
+                  <ExternalLink className="w-3.5 h-3.5 text-[#FF7900]" />
+                  <span>{isAr ? 'فتح في Chrome لدخول Google' : 'Open in Chrome'}</span>
+                </a>
+              )}
             </div>
           )}
+
+          {/* Subtle Divider */}
+          <div className="relative flex items-center">
+            <div className="flex-grow border-t border-neutral-200 dark:border-white/10" />
+            <span className="shrink mx-3 text-[11px] font-bold text-neutral-400">
+              {isAr ? 'أو بالبريد الإلكتروني (خانتين فقط)' : 'OR WITH EMAIL'}
+            </span>
+            <div className="flex-grow border-t border-neutral-200 dark:border-white/10" />
+          </div>
 
           {/* Mode Tabs */}
           <div className="grid grid-cols-2 p-1 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 gap-1 text-xs font-black">
@@ -167,7 +178,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ language, appUrl }) => {
                   : 'text-neutral-600 dark:text-neutral-300'
               }`}
             >
-              {isAr ? 'لديّ حساب بالفعل' : 'Sign In'}
+              {isAr ? 'لديّ حساب' : 'Sign In'}
             </button>
           </div>
 
@@ -178,60 +189,45 @@ export const AuthModal: React.FC<AuthModalProps> = ({ language, appUrl }) => {
             </div>
           )}
 
-          {/* Email & Password Form */}
+          {/* Minimal 2-Field Form (Email + Password) */}
           <form onSubmit={handleSubmit} className="space-y-3">
-            {mode === 'signup' && (
-              <>
-                <div className="relative">
-                  <UserIcon className="w-4 h-4 text-neutral-400 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder={isAr ? 'الاسم (مثال: أم آدم)' : 'Your Name'}
-                    className="w-full min-h-[46px] ps-10 pe-3.5 rounded-xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 text-sm text-[#111114] dark:text-white focus:outline-none focus:border-[#FF7900]"
-                  />
-                </div>
-
-                <div className="relative">
-                  <Phone className="w-4 h-4 text-neutral-400 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="tel"
-                    dir="ltr"
-                    value={whatsapp}
-                    onChange={(e) => setWhatsapp(e.target.value)}
-                    placeholder={isAr ? 'رقم الواتساب للدعم والمتابعة (اختياري)' : 'WhatsApp for support (optional)'}
-                    className="w-full min-h-[46px] ps-10 pe-3.5 rounded-xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 text-sm text-[#111114] dark:text-white focus:outline-none focus:border-[#FF7900]"
-                  />
-                </div>
-              </>
-            )}
-
             <div className="relative">
               <Mail className="w-4 h-4 text-neutral-400 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="email"
                 required
+                autoComplete="email"
                 dir="ltr"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@example.com"
-                className="w-full min-h-[46px] ps-10 pe-3.5 rounded-xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 text-sm text-[#111114] dark:text-white focus:outline-none focus:border-[#FF7900]"
+                aria-label={isAr ? 'البريد الإلكتروني' : 'Email'}
+                className="w-full min-h-[48px] ps-10 pe-3.5 rounded-xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 text-sm text-[#111114] dark:text-white focus:outline-none focus:border-[#FF7900]"
               />
             </div>
 
             <div className="relative">
               <Lock className="w-4 h-4 text-neutral-400 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 required
                 minLength={6}
+                autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                 dir="ltr"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder={isAr ? 'كلمة المرور (6 أحرف فأكثر)' : 'Password (min 6 chars)'}
-                className="w-full min-h-[46px] ps-10 pe-3.5 rounded-xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 text-sm text-[#111114] dark:text-white focus:outline-none focus:border-[#FF7900]"
+                placeholder={isAr ? 'كلمة مرور (6 أحرف أو أكثر)' : 'Password (min 6 chars)'}
+                aria-label={isAr ? 'كلمة المرور' : 'Password'}
+                className="w-full min-h-[48px] ps-10 pe-12 rounded-xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 text-sm text-[#111114] dark:text-white focus:outline-none focus:border-[#FF7900]"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((s) => !s)}
+                aria-label={showPassword ? (isAr ? 'إخفاء كلمة المرور' : 'Hide password') : isAr ? 'إظهار كلمة المرور' : 'Show password'}
+                className="w-10 h-10 flex items-center justify-center text-neutral-500 hover:text-[#111114] dark:hover:text-white absolute end-1 top-1/2 -translate-y-1/2 cursor-pointer"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
 
             <button
@@ -243,7 +239,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ language, appUrl }) => {
               <span>
                 {authLoading
                   ? isAr
-                    ? 'جارٍ التسجيل...'
+                    ? 'جارٍ الدخول...'
                     : 'Please wait...'
                   : mode === 'signup'
                   ? isAr
@@ -254,44 +250,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ language, appUrl }) => {
                   : 'Sign In'}
               </span>
             </button>
-
-            {mode === 'signup' && (
-              <p className="text-[11px] font-bold text-center text-neutral-500 dark:text-neutral-400">
-                {isAr
-                  ? 'النسخة الحالية مجانية للتجربة والتسويق · بدون بطاقة بنكية'
-                  : 'Free trial version · No card required'}
-              </p>
-            )}
           </form>
 
-          {/* Divider + Optional Google Sign-In or Chrome Open */}
-          <div className="relative flex items-center py-1">
-            <div className="flex-grow border-t border-neutral-200 dark:border-white/10" />
-            <span className="shrink mx-3 text-[11px] font-bold text-neutral-400">
-              {isAr ? 'أو' : 'OR'}
-            </span>
-            <div className="flex-grow border-t border-neutral-200 dark:border-white/10" />
-          </div>
-
-          {isInAppBrowser && isAndroid ? (
-            <a
-              href={buildChromeIntentUrl(appUrl)}
-              className="w-full min-h-[44px] rounded-xl bg-[#111114] dark:bg-white/10 hover:bg-[#1E1E24] text-white text-xs font-black flex items-center justify-center gap-2 transition"
-            >
-              <ExternalLink className="w-4 h-4 text-[#FF7900]" />
-              <span>{isAr ? 'فتح التطبيق في متصفح Chrome لدخول Google' : 'Open in Chrome for Google Sign-In'}</span>
-            </a>
-          ) : (
-            <button
-              type="button"
-              onClick={() => signInWithGoogle()}
-              disabled={authLoading}
-              className="w-full min-h-[44px] rounded-xl bg-[#F5F5F7] dark:bg-[#111114] hover:border-[#FF7900] border border-neutral-200 dark:border-white/10 text-[#111114] dark:text-white text-xs font-black flex items-center justify-center gap-2 cursor-pointer transition disabled:opacity-60"
-            >
-              <LogIn className="w-4 h-4 text-[#FF7900]" />
-              <span>{isAr ? 'الدخول بحساب Google' : 'Continue with Google'}</span>
-            </button>
-          )}
+          <p className="text-[11px] font-bold text-center text-neutral-500 dark:text-neutral-400 leading-relaxed">
+            {isAr
+              ? 'بدون كارت بنكي · بعد الدخول افتحي «رادار الأسرة» للحصول على كود الأسرة وربط هاتف طفلكِ.'
+              : 'No card needed · After signing in, open Family Radar to get your Family Code.'}
+          </p>
         </div>
       </div>
     </div>

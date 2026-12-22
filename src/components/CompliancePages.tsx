@@ -28,8 +28,8 @@ interface CompliancePagesProps {
 export const EGYPT_BUSINESS_INFO = {
   brandNameAr: 'تطبيق ومنصة ماميز (Mammies) للخدمات الرقمية ورعاية الأسرة',
   brandNameEn: 'Mammies Digital Family Care & Parental Management Platform',
-  addressAr: 'جمهورية مصر العربية — القاهرة، مدينة نصر، الحي العاشر، شارع مصطفى النحاس',
-  addressEn: 'Mustafa El-Nahas St., 10th District, Nasr City, Cairo, Egypt',
+  addressAr: 'جمهورية مصر العربية — القاهرة، المقطم',
+  addressEn: 'El Mokattam, Cairo, Egypt',
   emailPrimary: 'support@mammies.app',
   emailSecondary: 'shariifsay@gmail.com',
   phoneDisplay: '01220711637 (+20 122 071 1637)',
@@ -370,7 +370,7 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
 
           <div className="pt-4 border-t border-neutral-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="font-bold text-neutral-600 dark:text-neutral-300">
-              {isAr ? 'مقر النشاط: القاهرة، مدينة نصر — مصر' : EGYPT_BUSINESS_INFO.addressEn} · {supportEmail}
+              {isAr ? 'مقر النشاط: القاهرة، المقطم — مصر' : EGYPT_BUSINESS_INFO.addressEn} · {supportEmail}
             </div>
             <div className="flex flex-wrap gap-2">
               <a

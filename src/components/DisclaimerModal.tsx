@@ -23,7 +23,7 @@ export const DisclaimerModal: React.FC<DisclaimerModalProps> = ({
       <div className="bg-white dark:bg-[#1B1917] max-w-xl w-full rounded-3xl border border-stone-200 dark:border-[#2E2A27] p-6 sm:p-8 shadow-2xl space-y-6 text-right" dir={isAr ? 'rtl' : 'ltr'}>
         <div className="flex items-center justify-between border-b border-stone-200 dark:border-[#2E2A27] pb-4">
           <div className="flex items-center gap-2.5">
-            <span className="w-10 h-10 rounded-xl bg-blue-500/10 text-[#1D4ED8] dark:text-[#60A5FA] flex items-center justify-center font-bold">
+            <span className="w-10 h-10 rounded-xl bg-[#FF7900]/15 text-[#FF7900] flex items-center justify-center font-bold">
               <ShieldCheck className="w-5 h-5" />
             </span>
             <h3 className="text-lg font-black text-stone-900 dark:text-stone-50">
@@ -33,7 +33,7 @@ export const DisclaimerModal: React.FC<DisclaimerModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-xl bg-stone-100 dark:bg-[#24211F] text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 flex items-center justify-center transition cursor-pointer"
+            className="min-w-[44px] min-h-[44px] rounded-xl bg-stone-100 dark:bg-[#24211F] text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 flex items-center justify-center transition cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -46,7 +46,7 @@ export const DisclaimerModal: React.FC<DisclaimerModalProps> = ({
             onClick={() => setActiveTab('disclaimer')}
             className={`flex-1 py-2 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer ${
               activeTab === 'disclaimer'
-                ? 'bg-white dark:bg-[#1B1917] text-[#1D4ED8] dark:text-[#60A5FA] shadow-xs'
+                ? 'bg-white dark:bg-[#1B1917] text-[#FF7900] shadow-xs'
                 : 'text-stone-600 dark:text-stone-400 hover:text-stone-900'
             }`}
           >
@@ -58,7 +58,7 @@ export const DisclaimerModal: React.FC<DisclaimerModalProps> = ({
             onClick={() => setActiveTab('privacy')}
             className={`flex-1 py-2 text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5 cursor-pointer ${
               activeTab === 'privacy'
-                ? 'bg-white dark:bg-[#1B1917] text-[#1D4ED8] dark:text-[#60A5FA] shadow-xs'
+                ? 'bg-white dark:bg-[#1B1917] text-[#FF7900] shadow-xs'
                 : 'text-stone-600 dark:text-stone-400 hover:text-stone-900'
             }`}
           >
@@ -114,8 +114,8 @@ export const DisclaimerModal: React.FC<DisclaimerModalProps> = ({
             </>
           ) : (
             <>
-              <div className="p-3.5 rounded-2xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/40 text-blue-900 dark:text-blue-200 flex items-start gap-2.5">
-                <ShieldCheck className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
+              <div className="p-3.5 rounded-2xl bg-[#FFF4EB] dark:bg-[#FF7900]/10 border border-[#FF7900]/30 text-stone-900 dark:text-stone-100 flex items-start gap-2.5">
+                <ShieldCheck className="w-5 h-5 text-[#FF7900] shrink-0 mt-0.5" />
                 <p className="text-xs font-medium">
                   {isAr
                     ? 'نلتزم بالشفافية الكاملة في توضيح البيانات التي نجمعها وكيفية حفظها وحذفها بناءً على طلبكِ.'
@@ -174,7 +174,7 @@ export const DisclaimerModal: React.FC<DisclaimerModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-full py-3 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-bold transition cursor-pointer"
+            className="w-full min-h-[44px] py-3 rounded-xl bg-[#FF7900] hover:bg-[#e66d00] text-white text-xs font-bold transition cursor-pointer"
           >
             {isAr ? 'فهمت وموافق' : 'Got it & Agree'}
           </button>

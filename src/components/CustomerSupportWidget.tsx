@@ -57,12 +57,12 @@ export const CustomerSupportWidget: React.FC<CustomerSupportWidgetProps> = ({
     <>
       {/* Floating Support Trigger Button */}
       {!isOpen && (
-        <div className="fixed bottom-20 left-4 sm:bottom-24 sm:left-6 z-40">
+        <div className="fixed bottom-20 start-4 sm:bottom-24 sm:start-6 z-40">
           <button
             type="button"
             onClick={() => setIsOpen(true)}
             aria-label={isAr ? 'صندوق حوار خدمة العملاء' : 'Customer Service'}
-            className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#111114] hover:bg-[#1E1E24] text-white shadow-xl transition duration-200 cursor-pointer border border-[#FF7900]/45 group"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center gap-2 px-3 sm:px-3.5 py-2.5 rounded-2xl bg-[#111114] hover:bg-[#1E1E24] text-white shadow-xl transition duration-200 cursor-pointer border border-[#FF7900]/45 group"
           >
             <Headphones className="w-4 h-4 text-[#FF7900] shrink-0 transition-transform group-hover:scale-110" />
             <span className="text-xs font-black hidden sm:inline">
@@ -74,7 +74,7 @@ export const CustomerSupportWidget: React.FC<CustomerSupportWidgetProps> = ({
 
       {/* Customer Service Dialog Box */}
       {isOpen && (
-        <div className="fixed inset-0 sm:inset-auto sm:bottom-20 sm:left-6 z-50 flex items-end sm:items-auto justify-center sm:justify-start p-3 sm:p-0">
+        <div className="fixed inset-0 sm:inset-auto sm:bottom-20 sm:start-6 z-50 flex items-end sm:items-auto justify-center sm:justify-start p-3 sm:p-0">
           <div
             className={`w-full max-w-sm rounded-3xl shadow-2xl border flex flex-col overflow-hidden transition-all animate-in fade-in zoom-in-95 duration-200 ${
               isDark
@@ -95,7 +95,7 @@ export const CustomerSupportWidget: React.FC<CustomerSupportWidgetProps> = ({
                   </h3>
                   <div className="flex items-center gap-1.5 text-[10px] text-[#FF7900] font-bold">
                     <span>
-                      {isAr ? 'خدمة العملاء متاحة الآن' : 'Customer Care Online'}
+                      {isAr ? 'دعم عبر واتساب والهاتف' : 'WhatsApp & Phone Support'}
                     </span>
                   </div>
                 </div>
@@ -104,7 +104,7 @@ export const CustomerSupportWidget: React.FC<CustomerSupportWidgetProps> = ({
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer transition text-white"
+                className="w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer transition text-white shrink-0"
                 aria-label="إغلاق"
               >
                 <X className="w-4 h-4" />
@@ -122,7 +122,7 @@ export const CustomerSupportWidget: React.FC<CustomerSupportWidgetProps> = ({
                 }`}
               >
                 {appConfig.customerServiceWelcomeMsg ||
-                  'أهلاً بكِ في خدمة عملاء ماميز! كيف يمكننا مساعدتك اليوم؟ يسعدنا الإجابة على استفساراتكِ ومساعدتكِ في الاشتراك أو ربط الهواتف.'}
+                  'أهلاً بكِ في خدمة عملاء ماميز! كيف يمكننا مساعدتكِ اليوم؟ يسعدنا الإجابة على استفساراتكِ ومساعدتكِ في استخدام التطبيق أو ربط الهواتف.'}
               </div>
 
               {/* Quick Communication Actions */}
@@ -166,18 +166,18 @@ export const CustomerSupportWidget: React.FC<CustomerSupportWidgetProps> = ({
                         {isAr ? 'اسألي الطبيبة الذكية د. مريم' : 'Ask Dr. Mariam Smart AI'}
                       </div>
                       <div className="text-[10px] text-neutral-500 dark:text-neutral-400">
-                        {isAr ? 'استشارات طبية وتربوية فورية 24 ساعة' : 'Instant 24/7 pediatric answers'}
+                        {isAr ? 'إرشادات عامة للتربية والرعاية (لا تغني عن الطبيب)' : 'General parenting & care guidance'}
                       </div>
                     </div>
                   </div>
-                  <span className="text-[#FF7900] font-bold text-xs">←</span>
+                  <span className="text-[#FF7900] font-bold text-xs">{isAr ? '←' : '→'}</span>
                 </button>
               )}
 
               {/* Inquiry Input Box */}
               <div className="space-y-1.5 pt-1 border-t border-neutral-200 dark:border-white/10">
                 <label className="text-[11px] font-bold text-neutral-600 dark:text-neutral-300 block">
-                  {isAr ? 'أو اكتبي استفساركِ وسنرد فوراً:' : 'Or type your question:'}
+                  {isAr ? 'أو اكتبي استفساركِ لإرساله عبر واتساب:' : 'Or type your question for WhatsApp:'}
                 </label>
                 <div className="flex gap-1.5">
                   <input
@@ -197,7 +197,7 @@ export const CustomerSupportWidget: React.FC<CustomerSupportWidgetProps> = ({
                   <button
                     type="button"
                     onClick={() => handleSendToWhatsApp()}
-                    className="min-h-[38px] px-3.5 rounded-xl bg-[#FF7900] hover:bg-[#E56800] text-white font-bold flex items-center justify-center cursor-pointer transition shrink-0"
+                    className="min-w-[44px] min-h-[44px] px-3.5 rounded-xl bg-[#FF7900] hover:bg-[#E56800] text-white font-bold flex items-center justify-center cursor-pointer transition shrink-0"
                     title={isAr ? 'إرسال إلى واتساب الإدارة' : 'Send'}
                   >
                     <Send className="w-3.5 h-3.5" />

@@ -58,6 +58,14 @@ export function detectDeviceCategory(uaInput?: string): DeviceCategory {
   return 'desktop';
 }
 
+export function isLikelyBotUserAgent(uaInput?: string): boolean {
+  const ua = (uaInput ?? (typeof navigator !== 'undefined' ? navigator.userAgent : '')).toLowerCase();
+  if (!ua) return true;
+  return /(bot|crawler|spider|preview|facebookexternalhit|facebot|twitterbot|whatsapp|telegrambot|slackbot|discordbot|headlesschrome|lighthouse|pingdom|uptime|vercel|curl|wget|python-requests|go-http-client|meta-externalagent|bytespider|tiktokspider|bingpreview|google-inspectiontool)/i.test(
+    ua
+  );
+}
+
 export function detectCountryLabel(): string {
   try {
     const lang = (navigator.language || 'ar').toLowerCase();
@@ -189,6 +197,7 @@ export async function logVisitorHit(options?: {
   if (typeof window === 'undefined') return;
   try {
     const ua = String(navigator.userAgent || '').slice(0, 350);
+    if (isLikelyBotUserAgent(ua)) return;
     const referrer = String(detectReferrerLabel()).slice(0, 350);
     const country = String(detectCountryLabel()).slice(0, 60);
     const url = String(window.location.href || '').slice(0, 500);
@@ -351,6 +360,7 @@ export async function trackAppEvent(
   if (typeof window === 'undefined') return;
   try {
     const ua = String(navigator.userAgent || '').slice(0, 350);
+    if (isLikelyBotUserAgent(ua)) return;
     const referrer = String(detectReferrerLabel()).slice(0, 350);
     const country = String(detectCountryLabel()).slice(0, 60);
     const url = String(window.location.href || '').slice(0, 500);
