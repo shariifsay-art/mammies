@@ -12,13 +12,57 @@ android {
         applicationId = "com.mammies.kidssafety"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 4
+        versionName = "1.2.1"
+
+        // Flip to true only after adding the store SDK & merchant verification config
+        buildConfigField("boolean", "ENABLE_HUAWEI_IAP", "false")
+        buildConfigField("boolean", "ENABLE_SAMSUNG_IAP", "false")
+        buildConfigField("boolean", "XPAY_CHECKOUT_ENABLED", "false")
+    }
+
+    flavorDimensions += "edition"
+    productFlavors {
+        create("lite") {
+            dimension = "edition"
+            // Self-install edition: excludes BIND_ACCESSIBILITY_SERVICE to avoid Play Protect hard-blocks
+            buildConfigField("boolean", "ENABLE_ACCESSIBILITY_BLOCKER", "false")
+        }
+        create("full") {
+            dimension = "edition"
+            // Official store edition: includes full Accessibility app blocker
+            buildConfigField("boolean", "ENABLE_ACCESSIBILITY_BLOCKER", "true")
+        }
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    signingConfigs {
+        val keystorePath = System.getenv("KEYSTORE_PATH")
+        val keystorePassword = System.getenv("KEYSTORE_PASSWORD")
+        val keyAliasName = System.getenv("KEY_ALIAS")
+        val keyPasswordValue = System.getenv("KEY_PASSWORD")
+
+        if (!keystorePath.isNullOrBlank() &&
+            !keystorePassword.isNullOrBlank() &&
+            !keyAliasName.isNullOrBlank() &&
+            !keyPasswordValue.isNullOrBlank()
+        ) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = keystorePassword
+                keyAlias = keyAliasName
+                keyPassword = keyPasswordValue
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

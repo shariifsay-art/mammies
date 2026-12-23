@@ -36,29 +36,69 @@ jobs:
       - name: Accept Android SDK Licenses
         run: yes | "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
-      - name: Build Android APK
+      - name: Check release signing secrets
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > android-child-companion/app/release-keystore.jks
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Android APKs (Lite Self-Install + Full Store Edition)
         working-directory: android-child-companion
-        run: gradle assembleDebug --no-daemon
+        env:
+          KEYSTORE_PATH: release-keystore.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
+            gradle assembleLiteRelease assembleFullRelease --no-daemon
+          else
+            gradle assembleLiteDebug assembleFullDebug --no-daemon
+          fi
 
-      - name: Prepare Unified APK file
-        run: cp android-child-companion/app/build/outputs/apk/debug/app-debug.apk mammies-unified-v1.1.apk
+      - name: Prepare Unified APK files
+        run: |
+          if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
+            cp android-child-companion/app/build/outputs/apk/lite/release/app-lite-release.apk mammies-unified-v1.1.apk
+            cp android-child-companion/app/build/outputs/apk/full/release/app-full-release.apk mammies-full-store.apk
+          else
+            cp android-child-companion/app/build/outputs/apk/lite/debug/app-lite-debug.apk mammies-unified-v1.1.apk
+            cp android-child-companion/app/build/outputs/apk/full/debug/app-full-debug.apk mammies-full-store.apk
+          fi
 
-      - name: Upload APK Workflow Artifact
+      - name: Clean temporary keystore
+        if: always()
+        run: rm -f android-child-companion/app/release-keystore.jks
+
+      - name: Upload APK Workflow Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: mammies-unified-apk
-          path: mammies-unified-v1.1.apk
+          name: mammies-android-apks
+          path: |
+            mammies-unified-v1.1.apk
+            mammies-full-store.apk
 
       - name: Publish to GitHub Release (latest-apk)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest-apk
-          name: تطبيق ماميز الموحد للأندرويد (وضع الأم + وضع الطفل)
+          name: تطبيق ماميز للأندرويد v1.2.1 (نسخة النشر الذاتي + نسخة المتاجر)
           body: |
-            نسخة أندرويد الموحدة من ماميز (Mammies):
-            - وضع الأم: لوحة التحكم ومتابعة الأبناء الكاملة.
-            - وضع الطفل: التتبع في الخلفية، حساب وقت الشاشة، قفل الشاشة عن بُعد، وحظر التطبيقات.
-            انسخ الرابط المباشر للملف `mammies-unified-v1.1.apk` وضعه في لوحة تحكم المالك داخل التطبيق.
-          files: mammies-unified-v1.1.apk
+            تم تجهيز نسختين تلقائياً (وضع الأم + وضع الطفل):
+            1) `mammies-unified-v1.1.apk` — **نسخة النشر الذاتي (Lite)**: بدون صلاحية Accessibility لتفادي الحظر المشدد من Play Protect. تحتوي على رادار GPS، البطارية، وقت الشاشة، قفل الشاشة، وزر SOS.
+            2) `mammies-full-store.apk` — **نسخة المتاجر الكاملة (Full)**: مخصصة للرفع على متجر هواوي وسامسونج بعد التوقيع الرسمي، وتضيف ميزة حظر التطبيقات.
+            - حالة التوقيع: signed=${{ steps.signing.outputs.signed }}
+          files: |
+            mammies-unified-v1.1.apk
+            mammies-full-store.apk
           prerelease: false
           make_latest: true

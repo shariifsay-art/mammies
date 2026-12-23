@@ -304,9 +304,10 @@ class LocationForegroundService : Service() {
             val pairingCode = MammiesConstants.getPairingCode(context)
 
             val batteryStatus = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-            val level = batteryStatus?.getIntExtra(BatteryManager.EXTRA_LEVEL, 80) ?: 80
-            val scale = batteryStatus?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
-            val batteryPct = ((level * 100f) / scale).toInt().coerceIn(0, 100)
+            val rawLevel = batteryStatus?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+            val scale = batteryStatus?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
+            val hasBattery = rawLevel >= 0 && scale > 0
+            val batteryPct = if (hasBattery) ((rawLevel * 100f) / scale).toInt().coerceIn(0, 100) else 0
             val status = batteryStatus?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
             val isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
                 status == BatteryManager.BATTERY_STATUS_FULL
@@ -315,15 +316,18 @@ class LocationForegroundService : Service() {
             MammiesConstants.setUsedMinutes(context, usedMinutes)
 
             val updates = mutableMapOf<String, Any>(
-                "battery" to batteryPct,
                 "isCharging" to isCharging,
                 "isOnline" to true,
                 "usedMinutes" to usedMinutes,
                 "platform" to "android",
                 "updatedAt" to FieldValue.serverTimestamp()
             )
+            if (hasBattery) {
+                updates["battery"] = batteryPct
+            }
 
-            var telemetrySummary = "البطارية: $batteryPct% · استخدام اليوم: $usedMinutes دقيقة"
+            val batteryLabel = if (hasBattery) "$batteryPct%" else "غير متاحة"
+            var telemetrySummary = "البطارية: $batteryLabel · استخدام اليوم: $usedMinutes دقيقة"
 
             if (location != null) {
                 updates["lat"] = location.latitude
@@ -339,16 +343,18 @@ class LocationForegroundService : Service() {
             db.collection("children").document(childDocId).set(updates, SetOptions.merge())
 
             if (!pairingCode.isNullOrBlank() && location != null) {
-                val locPayload = hashMapOf(
+                val locPayload = hashMapOf<String, Any>(
                     "pairingCode" to pairingCode.take(20),
                     "latitude" to location.latitude,
                     "longitude" to location.longitude,
                     "accuracy" to location.accuracy.toDouble(),
-                    "batteryLevel" to batteryPct,
                     "isOnline" to true,
                     "status" to "نشط ومتصل بالشبكة",
                     "updatedAt" to FieldValue.serverTimestamp()
                 )
+                if (hasBattery) {
+                    locPayload["batteryLevel"] = batteryPct
+                }
                 db.collection("locations").document(pairingCode).set(locPayload, SetOptions.merge())
             }
         }

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Crown,
   Check,
@@ -10,10 +10,21 @@ import {
   ArrowLeft,
   Info,
   Smartphone,
+  Minus,
+  Plus,
+  Lock,
 } from 'lucide-react';
 import { useFirebase } from '../contexts/FirebaseContext';
 import { Language, Theme } from '../utils/translations';
+import { EXTRA_DEVICE_PRICE_EGP, SUBSCRIPTION_PLANS } from '../utils/subscriptionRules';
 import { OrderHistory } from './OrderHistory';
+
+interface BillingStatusResponse {
+  provider: 'xpay';
+  configured: boolean;
+  mode: 'unconfigured' | 'sandbox' | 'live';
+  autoActivationReady?: boolean;
+}
 
 interface MammiesStoreProps {
   language?: Language;
@@ -34,6 +45,43 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
   const BackIcon = isAr ? ArrowRight : ArrowLeft;
 
   const [activeView, setActiveView] = useState<'plans' | 'orders'>('plans');
+  const [deviceCount, setDeviceCount] = useState<number>(2);
+  const [billingStatus, setBillingStatus] = useState<BillingStatusResponse>({
+    provider: 'xpay',
+    configured: false,
+    mode: 'unconfigured',
+  });
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/billing/status')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data && typeof data.configured === 'boolean') {
+          setBillingStatus(data as BillingStatusResponse);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const calcPriceEgp =
+    deviceCount <= 1
+      ? SUBSCRIPTION_PLANS.pro_1.priceEgp
+      : deviceCount === 2
+      ? SUBSCRIPTION_PLANS.pro_2.priceEgp
+      : SUBSCRIPTION_PLANS.pro_3.priceEgp + (deviceCount - 3) * EXTRA_DEVICE_PRICE_EGP;
+
+  const calcPlanLabelAr =
+    deviceCount <= 1
+      ? 'باقة هاتف الأم + هاتف الابن'
+      : deviceCount === 2
+      ? 'باقة هاتف الأم + هاتفين للأبناء'
+      : deviceCount === 3
+      ? 'باقة هاتف الأم + 3 هواتف للأبناء'
+      : `باقة 3 هواتف + ${deviceCount - 3} ${deviceCount - 3 === 1 ? 'هاتف إضافي' : 'هواتف إضافية'}`;
 
   const rawWhatsapp = appConfig.customerServiceWhatsapp || '201220711637';
   const digitsWhatsapp = rawWhatsapp.replace(/[^0-9]/g, '');
@@ -284,20 +332,93 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
               ))}
             </div>
 
-            {/* Extra Device Pricing Note */}
-            <div className="p-4 sm:p-5 rounded-2xl orange-surface-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <span className="w-10 h-10 rounded-xl bg-[#FF7900]/12 text-[#FF7900] flex items-center justify-center shrink-0">
-                  <Smartphone className="w-5 h-5" />
-                </span>
-                <div className="text-xs sm:text-sm font-bold text-[#111114] dark:text-neutral-100">
-                  {isAr
-                    ? 'إضافة أي هاتف إضافي فوق 3 هواتف في الخطة المستقبلية: +50 ج.م شهرياً لكل هاتف.'
-                    : 'Each additional child phone beyond 3 devices in the future plan: +50 EGP/month.'}
+            {/* Interactive Family Device Pricing Calculator */}
+            <div className="p-5 sm:p-6 rounded-3xl orange-surface-card border border-[#FF7900]/35 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="text-xs font-black text-[#FF7900]">
+                    {isAr ? 'حاسبة باقة العائلة (للخطة المستقبلية)' : 'Family Device Plan Calculator (Planned)'}
+                  </div>
+                  <h3 className="text-base sm:text-lg font-black text-[#111114] dark:text-white">
+                    {isAr ? 'كم هاتف للأبناء تحتاجين ربطه؟' : 'How many child phones do you want to link?'}
+                  </h3>
+                  <p className="text-xs text-neutral-600 dark:text-neutral-300">
+                    {isAr
+                      ? `${calcPlanLabelAr} · (+${EXTRA_DEVICE_PRICE_EGP} ج.م لأي هاتف إضافي فوق 3 هواتف)`
+                      : `${deviceCount} child phone(s) · (+${EXTRA_DEVICE_PRICE_EGP} EGP per extra device above 3)`}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-3 shrink-0">
+                  <div className="inline-flex items-center gap-2 p-1.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10">
+                    <button
+                      type="button"
+                      onClick={() => setDeviceCount((n) => Math.max(1, n - 1))}
+                      aria-label={isAr ? 'تقليل عدد الهواتف' : 'Decrease devices'}
+                      className="min-w-[40px] min-h-[40px] rounded-xl bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-white/10 flex items-center justify-center hover:border-[#FF7900] cursor-pointer"
+                    >
+                      <Minus className="w-4 h-4" />
+                    </button>
+                    <span className="min-w-[36px] text-center font-mono font-black text-base tabular-nums">
+                      {deviceCount}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setDeviceCount((n) => Math.min(8, n + 1))}
+                      aria-label={isAr ? 'زيادة عدد الهواتف' : 'Increase devices'}
+                      className="min-w-[40px] min-h-[40px] rounded-xl bg-[#FF7900] text-white flex items-center justify-center hover:bg-[#e66d00] cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="text-start min-w-[96px]">
+                    <div className="text-2xl font-black font-mono text-[#FF7900] tabular-nums leading-none">
+                      {calcPriceEgp}
+                    </div>
+                    <div className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400 mt-1">
+                      {isAr ? 'ج.م / شهرياً (مخطط)' : 'EGP / mo (planned)'}
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div className="text-xs font-bold text-neutral-500 dark:text-neutral-400">
-                {isAr ? 'لا توجد بوابة دفع مفعّلة حالياً' : 'No active payment gateway yet'}
+
+              <div className="pt-3 border-t border-neutral-200 dark:border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <div className="p-3 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-0.5">
+                  <div className="font-black text-[#111114] dark:text-white flex items-center gap-1.5">
+                    <Lock className="w-3.5 h-3.5 text-[#FF7900]" />
+                    <span>{isAr ? 'الدفع التلقائي عبر XPay' : 'XPay Auto-Activation'}</span>
+                  </div>
+                  <div className="text-[11px] text-neutral-600 dark:text-neutral-400">
+                    {billingStatus.configured
+                      ? isAr
+                        ? `وضع الربط: ${billingStatus.mode === 'live' ? 'مباشر' : 'تجريبي (Sandbox)'}`
+                        : `Connected (${billingStatus.mode})`
+                      : isAr
+                      ? 'جاهز برمجياً — بانتظار مفاتيح التفعيل من منصة XPay'
+                      : 'Ready — awaiting XPay merchant credentials'}
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-0.5">
+                  <div className="font-black text-[#111114] dark:text-white flex items-center gap-1.5">
+                    <Smartphone className="w-3.5 h-3.5 text-[#FF7900]" />
+                    <span>{isAr ? 'متجر هواوي (AppGallery)' : 'Huawei AppGallery IAP'}</span>
+                  </div>
+                  <div className="text-[11px] text-neutral-600 dark:text-neutral-400">
+                    {isAr ? 'مُعرّفات الباقات جاهزة لنسخة الأندرويد الموقّعة' : 'Product SKUs prepared for signed APK'}
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-0.5">
+                  <div className="font-black text-[#111114] dark:text-white flex items-center gap-1.5">
+                    <Crown className="w-3.5 h-3.5 text-[#FF7900]" />
+                    <span>{isAr ? 'متجر سامسونج (Galaxy Store)' : 'Samsung Galaxy Store IAP'}</span>
+                  </div>
+                  <div className="text-[11px] text-neutral-600 dark:text-neutral-400">
+                    {isAr ? 'يتفعّل بعد ترقية الحساب لبائع تجاري ورفع الـ APK' : 'Activates after Commercial Seller approval'}
+                  </div>
+                </div>
               </div>
             </div>
           </div>

@@ -113,7 +113,12 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, "فعّلي صلاحية الوصول لبيانات الاستخدام لتطبيق ماميز", Toast.LENGTH_LONG).show()
         }
         findViewById<Button>(R.id.btnEnableAdmin).setOnClickListener { promptDeviceAdmin() }
-        findViewById<Button>(R.id.btnEnableAccessibility).setOnClickListener { promptAccessibility() }
+        val btnEnableAccessibility = findViewById<Button>(R.id.btnEnableAccessibility)
+        if (BuildConfig.ENABLE_ACCESSIBILITY_BLOCKER) {
+            btnEnableAccessibility.setOnClickListener { promptAccessibility() }
+        } else {
+            btnEnableAccessibility.visibility = View.GONE
+        }
         findViewById<Button>(R.id.btnBackToModePicker).setOnClickListener {
             MammiesConstants.saveAppMode(this, null)
             refreshUi()
@@ -155,7 +160,7 @@ class MainActivity : AppCompatActivity() {
                 layoutModeSelector.visibility = View.VISIBLE
                 layoutChildSetup.visibility = View.GONE
                 layoutChildActive.visibility = View.GONE
-                tvStatus.text = "رعاية الأم والأسرة · حماية ذكية للأطفال"
+                tvStatus.text = "رعاية الأم والأسرة · حماية ذكية للأطفال (v1.2.1)"
             }
             childDocId == null -> {
                 layoutModeSelector.visibility = View.GONE
@@ -396,8 +401,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showParentOptionsDialog() {
+        val permissionsLabel = if (BuildConfig.ENABLE_ACCESSIBILITY_BLOCKER) {
+            "تفعيل صلاحيات الحماية (الموقع / الوقت / القفل / الحظر)"
+        } else {
+            "تفعيل صلاحيات الحماية (الموقع / الوقت / القفل)"
+        }
         val options = arrayOf(
-            "تفعيل صلاحيات الحماية (الموقع / الوقت / القفل / الحظر)",
+            permissionsLabel,
             "التبديل إلى وضع الأم",
             "فك ربط هاتف الطفل وإعادة الإعداد"
         )

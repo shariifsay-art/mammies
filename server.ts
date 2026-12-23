@@ -8,6 +8,7 @@ import fs from 'fs';
 import { registerParentalRoutes } from './server/parentalRoutes.ts';
 import { registerSourceExportRoute } from './server/sourceExportRoute.ts';
 import { handleAiChatRequest, handleDevAssistantRequest } from './server/aiChatCore.ts';
+import { getBillingStatus, handleXpayWebhookRequest } from './server/billingCore.ts';
 
 dotenv.config();
 
@@ -21,7 +22,13 @@ async function startServer() {
   const distPath = path.resolve(__dirname, 'dist');
   const isProduction = process.env.NODE_ENV === 'production';
 
-  app.use(express.json());
+  app.use(
+    express.json({
+      verify: (req, _res, buf) => {
+        (req as express.Request & { rawBody?: string }).rawBody = buf.toString('utf8');
+      },
+    })
+  );
   app.use((req, res, next) => {
     if (
       req.path === '/manifest.json' ||
@@ -72,6 +79,23 @@ async function startServer() {
     const result = await handleDevAssistantRequest({
       headers: req.headers,
       body: req.body,
+    });
+    return res.status(result.status).json(result.body);
+  });
+
+  // Billing Readiness Status (non-sensitive metadata only)
+  app.get('/api/billing/status', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(200).json(getBillingStatus());
+  });
+
+  // Fail-closed XPay Webhook Verification Endpoint (server-side activation only)
+  app.post('/api/billing/xpay-webhook', async (req, res) => {
+    const rawBody = (req as express.Request & { rawBody?: string }).rawBody;
+    const result = await handleXpayWebhookRequest({
+      headers: req.headers,
+      body: req.body,
+      rawBody,
     });
     return res.status(result.status).json(result.body);
   });

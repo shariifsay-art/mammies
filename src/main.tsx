@@ -116,7 +116,7 @@ if (rootEl) {
   }
 }
 
-const APP_CACHE_VERSION = '2026-12-22-v9';
+const APP_CACHE_VERSION = '2026-12-22-v10';
 
 declare global {
   interface Window {

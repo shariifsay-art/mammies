@@ -45,7 +45,7 @@
                 android:id="@+id/tvStatus"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="رعاية الأم والأسرة · حماية ذكية للأطفال"
+                android:text="رعاية الأم والأسرة · حماية ذكية للأطفال (v1.2.1)"
                 android:textSize="13sp"
                 android:textColor="#FFEDD5"
                 android:gravity="center"
@@ -89,7 +89,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="افتحي تطبيق ماميز الكامل: د. مريم، يوميات الرضيع، المصحف المعلم، متابعة موقع طفلكِ، وقت الشاشة، وقفل الهاتف عن بُعد."
+                    android:text="رادار هواتف الأبناء، متابعة موقع طفلكِ، وقت الشاشة، وقفل الهاتف عن بُعد — مع د. مريم ويوميات الرضيع والمصحف المعلم."
                     android:textSize="13sp"
                     android:textColor="#52525B"
                     android:layout_marginTop="6dp"
@@ -230,7 +230,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="44dp"
                 android:text="1. صلاحية الموقع الدائم في الخلفية"
-                android:backgroundTint="#1D4ED8"
+                android:backgroundTint="#FF7900"
                 android:textColor="#FFFFFF"
                 android:layout_marginBottom="8dp" />
 

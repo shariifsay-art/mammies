@@ -350,44 +350,62 @@ export const HomeHub: React.FC<HomeHubProps> = ({
               </div>
             </div>
 
-            {/* Clear Headline & Short Definition */}
+            {/* Clear Headline & Short Definition — Radar Leads as #1 Hero Feature */}
             <div className="space-y-3">
+              <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-black text-[#FF7900]">
+                <Radar className="w-4 h-4 shrink-0" />
+                <span>{isAr ? 'الميزة الرئيسية: رادار هواتف الأبناء' : 'Flagship Feature: Child Phone Radar'}</span>
+              </div>
               <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white leading-[1.3] [text-wrap:balance]">
                 {isAr
-                  ? 'اطمئني على أولادكِ ونظّمي يوم الأسرة من مكان واحد'
-                  : 'Care for your kids and organize family life in one calm place'}
+                  ? 'رادار هواتف الأبناء — اطمئني على أولادكِ ونظّمي وقت الشاشة'
+                  : 'Child Phone Radar — Stay Connected & Guide Screen Time'}
               </h1>
               <p className="text-sm sm:text-base font-semibold leading-relaxed text-neutral-200 max-w-xl">
                 {isAr
-                  ? 'تطبيق ماميز بيساعدك تتابعي هاتف طفلكِ بعد ربطه، وتنظّمي وقت الشاشة، وتستفيدي من الطبيبة الذكية وأجندة الأسرة ويوميات الرضيع بكل سهولة.'
-                  : 'Mammies helps you link and manage your child phone, organize screen time, consult the smart parenting assistant, and track baby care.'}
+                  ? 'اربطي هاتف طفلكِ بالكود لمتابعة الموقع عند منح الإذن، تنظيم وقت الشاشة، تقييد التطبيقات، واستقبال تنبيه الطوارئ SOS — مع أجندة الأسرة والطبيبة الذكية ويوميات الرضيع في مكان واحد.'
+                  : 'Link your child phone by code for location check with permission, screen time rules, app controls, and SOS alerts — plus Family Agenda, Smart Assistant, and Baby Tracker.'}
               </p>
             </div>
 
-            {/* Single Primary CTA */}
+            {/* Lead CTA + Direct Radar Preview */}
             <div className="pt-1 flex flex-col sm:flex-row sm:items-center gap-3">
               <button
                 type="button"
                 onClick={handlePrimaryCta}
                 disabled={authLoading}
-                className="min-h-[52px] px-8 rounded-2xl orange-luxury-accent hover:opacity-95 text-white text-base sm:text-lg font-black transition flex items-center justify-center gap-2 cursor-pointer shadow-lg disabled:opacity-60 w-full sm:w-auto"
+                className="min-h-[52px] px-7 rounded-2xl orange-luxury-accent hover:opacity-95 text-white text-base font-black transition flex items-center justify-center gap-2 cursor-pointer shadow-lg disabled:opacity-60 w-full sm:w-auto"
               >
+                <Radar className="w-5 h-5 shrink-0" />
                 <span>
                   {authLoading
                     ? isAr
                       ? 'جارٍ التحميل...'
                       : 'Loading...'
+                    : user
+                    ? isAr
+                      ? 'افتحي رادار الأبناء الآن'
+                      : 'Open Child Radar'
                     : isAr
-                    ? 'ابدئي مجاناً'
-                    : 'Start Free'}
+                    ? 'ابدئي مجاناً — فعّلي الرادار'
+                    : 'Start Free — Open Radar'}
                 </span>
               </button>
 
-              <span className="text-xs sm:text-sm font-bold text-neutral-300">
-                {isAr
-                  ? 'بدون كارت بنكي · لا توجد بوابة دفع مفعّلة حالياً'
-                  : 'No card needed · No active online checkout'}
-              </span>
+              <button
+                type="button"
+                onClick={() => openRadarAt('monitor')}
+                className="min-h-[52px] px-5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-sm font-black transition flex items-center justify-center gap-2 cursor-pointer w-full sm:w-auto"
+              >
+                <span>{isAr ? 'معاينة الرادار الآن' : 'Preview Radar'}</span>
+                <ArrowIcon className="w-4 h-4 text-[#FF7900]" />
+              </button>
+            </div>
+
+            <div className="text-xs font-bold text-neutral-300">
+              {isAr
+                ? 'النسخة الحالية مجانية للتجربة · بدون بطاقة بنكية أو بوابة دفع مفعّلة حالياً'
+                : 'Currently free trial · No card or active online checkout'}
             </div>
           </div>
 
@@ -396,7 +414,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
             {!heroImgFailed ? (
               <img
                 src={familyRadarHeroImg}
-                alt={isAr ? 'تطبيق ماميز لرعاية الأسرة ومتابعة هواتف الأبناء' : 'Mammies family care overview'}
+                alt={isAr ? 'تطبيق ماميز — رادار هواتف الأبناء ورعاية الأسرة' : 'Mammies Child Phone Radar overview'}
                 onError={() => setHeroImgFailed(true)}
                 className="w-full h-full object-cover block"
                 referrerPolicy="no-referrer"
@@ -405,11 +423,67 @@ export const HomeHub: React.FC<HomeHubProps> = ({
               <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center gap-2">
                 <Radar className="w-10 h-10 text-[#FF7900]" />
                 <span className="text-sm font-bold text-neutral-200">
-                  {isAr ? 'رادار الأسرة وأدوات التربية' : 'Family Radar & Parenting Tools'}
+                  {isAr ? 'رادار هواتف الأبناء وأدوات التربية' : 'Child Phone Radar & Parenting Tools'}
                 </span>
               </div>
             )}
           </div>
+        </div>
+      </div>
+
+      {/* 2. Flagship Compact Child Phone Radar Shortcuts (Immediately under Hero) */}
+      <div className="rounded-3xl orange-surface-card border border-[#FF7900]/35 p-5 sm:p-6 space-y-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base sm:text-lg font-black text-[#111114] dark:text-white flex items-center gap-2">
+              <Radar className="w-5 h-5 text-[#FF7900] shrink-0" />
+              <span>{isAr ? 'أدوات رادار هواتف الأبناء' : 'Child Phone Radar Tools'}</span>
+            </h2>
+            <p className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 mt-0.5">
+              {isAr
+                ? 'الموقع ووقت الشاشة والتنبيه الفوري — والتحكم في الخلفية وحظر التطبيقات عبر تطبيق أندرويد المرافق (APK).'
+                : 'Location, screen time, and SOS alerts — background tracking and app blocking run via the Android companion APK.'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => openRadarAt('pair')}
+            className="min-h-[40px] px-4 rounded-xl bg-[#FF7900] hover:bg-[#e66d00] text-white text-xs sm:text-sm font-black transition cursor-pointer shrink-0"
+          >
+            {isAr ? 'ربط هاتف ابنكِ ←' : 'Pair Child Phone →'}
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {radarCapabilityTiles.map((tile) => {
+            const Icon = tile.icon;
+            return (
+              <button
+                key={tile.id}
+                type="button"
+                onClick={tile.action}
+                className="rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200/80 dark:border-white/10 hover:border-[#FF7900] p-3 flex items-center gap-2.5 text-start transition cursor-pointer group min-h-[60px]"
+              >
+                <span
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-105 ${
+                    tile.highlight
+                      ? 'orange-luxury-accent text-white shadow-xs'
+                      : 'bg-white dark:bg-white/10 text-[#FF7900]'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" strokeWidth={2.25} />
+                </span>
+                <div className="min-w-0">
+                  <div className="text-xs sm:text-sm font-black text-[#111114] dark:text-white leading-snug truncate">
+                    {isAr ? tile.titleAr : tile.titleEn}
+                  </div>
+                  <div className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 truncate">
+                    {isAr ? tile.subAr : tile.subEn}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -605,53 +679,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
         </div>
       </div>
 
-      {/* 4. Compact Family Radar Shortcuts (Single Calm Surface) */}
-      <div className="rounded-3xl orange-surface-card p-5 sm:p-6 space-y-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base sm:text-lg font-black text-[#111114] dark:text-white">
-            {isAr ? 'مزايا رادار الأسرة وإدارة هاتف الطفل' : 'Child Phone Management Features'}
-          </h2>
-          <button
-            type="button"
-            onClick={() => openRadarAt('monitor')}
-            className="text-xs sm:text-sm font-black text-[#FF7900] hover:underline cursor-pointer"
-          >
-            {isAr ? 'فتح المعاينة ←' : 'Open Preview →'}
-          </button>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          {radarCapabilityTiles.map((tile) => {
-            const Icon = tile.icon;
-            return (
-              <button
-                key={tile.id}
-                type="button"
-                onClick={tile.action}
-                className="rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200/80 dark:border-white/10 hover:border-[#FF7900] p-3 flex items-center gap-2.5 text-start transition cursor-pointer group min-h-[60px]"
-              >
-                <span
-                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-105 ${
-                    tile.highlight
-                      ? 'orange-luxury-accent text-white shadow-xs'
-                      : 'bg-white dark:bg-white/10 text-[#FF7900]'
-                  }`}
-                >
-                  <Icon className="w-4 h-4" strokeWidth={2.25} />
-                </span>
-                <div className="min-w-0">
-                  <div className="text-xs sm:text-sm font-black text-[#111114] dark:text-white leading-snug truncate">
-                    {isAr ? tile.titleAr : tile.titleEn}
-                  </div>
-                  <div className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 truncate">
-                    {isAr ? tile.subAr : tile.subEn}
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      {/* Supporting Tools Shortcut Note (Radar tiles elevated right under Hero) */}
 
       {/* 4. Honest Pricing Status & Quick Tools Bar */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
