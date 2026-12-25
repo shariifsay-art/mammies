@@ -246,7 +246,7 @@ export const OrderHistory: React.FC<OrderHistoryProps> = ({
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs font-bold text-emerald-600 dark:text-emerald-400">
             <Wallet className="w-4 h-4" />
-            <span>{isAr ? 'سجل المعاملات والتحويلات اليدوية' : 'Order History & Status'}</span>
+            <span>{isAr ? 'سجل طلبات الحساب' : 'Account Order History'}</span>
           </div>
           <h3 className="text-lg sm:text-xl font-black text-stone-900 dark:text-stone-50">
             {isAr ? 'متابعة حالة طلبات الاشتراك' : 'Subscription Orders'}
@@ -265,7 +265,7 @@ export const OrderHistory: React.FC<OrderHistoryProps> = ({
             className="min-h-[40px] px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-900 font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer shadow-xs shrink-0"
           >
             <Crown className="w-4 h-4" />
-            <span>{isAr ? 'الترقية أو اشتراك جديد' : 'New Subscription'}</span>
+            <span>{isAr ? 'عرض الباقات' : 'View Plans'}</span>
           </button>
         )}
       </div>
@@ -339,7 +339,7 @@ export const OrderHistory: React.FC<OrderHistoryProps> = ({
               className="inline-flex min-h-[40px] px-4 rounded-xl bg-[#FF7900] hover:bg-[#e66d00] text-white font-bold text-xs transition items-center gap-1.5 cursor-pointer shadow-xs"
             >
               <Crown className="w-3.5 h-3.5" />
-              <span>{isAr ? 'الذهاب لمتجر ماميز والاشتراك الآن' : 'Go to Store'}</span>
+              <span>{isAr ? 'العودة إلى صفحة الباقات' : 'Back to Plans'}</span>
             </button>
           )}
         </div>
@@ -410,7 +410,7 @@ export const OrderHistory: React.FC<OrderHistoryProps> = ({
                   </div>
 
                   <div className="p-2.5 rounded-xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27]">
-                    <span className="text-[10px] text-stone-500 block">رقم المحفظة / الهاتف:</span>
+                    <span className="text-[10px] text-stone-500 block">رقم التواصل المسجل:</span>
                     <strong className="font-mono text-stone-900 dark:text-stone-100 truncate block text-[11px] mt-0.5">
                       {order.phone || 'غير مسجل'}
                     </strong>

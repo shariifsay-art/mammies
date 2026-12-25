@@ -12,8 +12,8 @@ android {
         applicationId = "com.mammies.kidssafety"
         minSdk = 26
         targetSdk = 34
-        versionCode = 4
-        versionName = "1.2.1"
+        versionCode = 5
+        versionName = "1.2.2"
 
         // Flip to true only after adding the store SDK & merchant verification config
         buildConfigField("boolean", "ENABLE_HUAWEI_IAP", "false")

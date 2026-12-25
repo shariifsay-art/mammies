@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   Crown,
   Check,
@@ -9,22 +9,13 @@ import {
   ArrowRight,
   ArrowLeft,
   Info,
-  Smartphone,
   Minus,
   Plus,
-  Lock,
 } from 'lucide-react';
 import { useFirebase } from '../contexts/FirebaseContext';
 import { Language, Theme } from '../utils/translations';
 import { EXTRA_DEVICE_PRICE_EGP, SUBSCRIPTION_PLANS } from '../utils/subscriptionRules';
 import { OrderHistory } from './OrderHistory';
-
-interface BillingStatusResponse {
-  provider: 'xpay';
-  configured: boolean;
-  mode: 'unconfigured' | 'sandbox' | 'live';
-  autoActivationReady?: boolean;
-}
 
 interface MammiesStoreProps {
   language?: Language;
@@ -46,26 +37,6 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
 
   const [activeView, setActiveView] = useState<'plans' | 'orders'>('plans');
   const [deviceCount, setDeviceCount] = useState<number>(2);
-  const [billingStatus, setBillingStatus] = useState<BillingStatusResponse>({
-    provider: 'xpay',
-    configured: false,
-    mode: 'unconfigured',
-  });
-
-  useEffect(() => {
-    let active = true;
-    fetch('/api/billing/status')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (active && data && typeof data.configured === 'boolean') {
-          setBillingStatus(data as BillingStatusResponse);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const calcPriceEgp =
     deviceCount <= 1
@@ -386,37 +357,37 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
               <div className="pt-3 border-t border-neutral-200 dark:border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
                 <div className="p-3 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-0.5">
                   <div className="font-black text-[#111114] dark:text-white flex items-center gap-1.5">
-                    <Lock className="w-3.5 h-3.5 text-[#FF7900]" />
-                    <span>{isAr ? 'الدفع التلقائي عبر XPay' : 'XPay Auto-Activation'}</span>
+                    <Sparkles className="w-3.5 h-3.5 text-[#FF7900]" />
+                    <span>{isAr ? 'مجانية بالكامل حالياً' : 'Free Right Now'}</span>
                   </div>
                   <div className="text-[11px] text-neutral-600 dark:text-neutral-400">
-                    {billingStatus.configured
-                      ? isAr
-                        ? `وضع الربط: ${billingStatus.mode === 'live' ? 'مباشر' : 'تجريبي (Sandbox)'}`
-                        : `Connected (${billingStatus.mode})`
-                      : isAr
-                      ? 'جاهز برمجياً — بانتظار مفاتيح التفعيل من منصة XPay'
-                      : 'Ready — awaiting XPay merchant credentials'}
+                    {isAr
+                      ? 'لا يُطلب منكِ إدخال أي بطاقة بنكية أو دفع أي رسوم الآن'
+                      : 'No card or payment is required during the free period'}
                   </div>
                 </div>
 
                 <div className="p-3 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-0.5">
                   <div className="font-black text-[#111114] dark:text-white flex items-center gap-1.5">
-                    <Smartphone className="w-3.5 h-3.5 text-[#FF7900]" />
-                    <span>{isAr ? 'متجر هواوي (AppGallery)' : 'Huawei AppGallery IAP'}</span>
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#FF7900]" />
+                    <span>{isAr ? 'خصوصية وأمان الأسرة' : 'Family Privacy First'}</span>
                   </div>
                   <div className="text-[11px] text-neutral-600 dark:text-neutral-400">
-                    {isAr ? 'مُعرّفات الباقات جاهزة لنسخة الأندرويد الموقّعة' : 'Product SKUs prepared for signed APK'}
+                    {isAr
+                      ? 'بيانات عائلتكِ محمية ويمكنكِ طلب حذف حسابكِ في أي وقت'
+                      : 'Your family data is protected and deletable anytime'}
                   </div>
                 </div>
 
                 <div className="p-3 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-0.5">
                   <div className="font-black text-[#111114] dark:text-white flex items-center gap-1.5">
                     <Crown className="w-3.5 h-3.5 text-[#FF7900]" />
-                    <span>{isAr ? 'متجر سامسونج (Galaxy Store)' : 'Samsung Galaxy Store IAP'}</span>
+                    <span>{isAr ? 'وضوح تام عند الإطلاق' : 'Transparent Pricing'}</span>
                   </div>
                   <div className="text-[11px] text-neutral-600 dark:text-neutral-400">
-                    {isAr ? 'يتفعّل بعد ترقية الحساب لبائع تجاري ورفع الـ APK' : 'Activates after Commercial Seller approval'}
+                    {isAr
+                      ? 'لا يوجد أي تجديد تلقائي أو خصم خفي دون موافقتكِ'
+                      : 'No auto-charges or hidden fees without your consent'}
                   </div>
                 </div>
               </div>

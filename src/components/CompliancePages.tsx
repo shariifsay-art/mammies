@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   MapPin,
   Mail,
@@ -12,7 +12,9 @@ import {
   CheckCircle2,
   Clock,
   Info,
+  Trash2,
 } from 'lucide-react';
+import { deleteUser } from 'firebase/auth';
 import { Language } from '../utils/translations';
 import { useFirebase } from '../contexts/FirebaseContext';
 import type { CompliancePageId } from '../utils/complianceRoute';
@@ -44,9 +46,43 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
   onBackHome,
   onOpenStore,
 }) => {
-  const { appConfig } = useFirebase();
+  const { appConfig, user, openAuthModal } = useFirebase();
   const isAr = language === 'ar';
   const BackIcon = isAr ? ArrowRight : ArrowLeft;
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteFeedback, setDeleteFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  const handleDeleteAccount = async () => {
+    if (!user || isDeleting) return;
+    setIsDeleting(true);
+    setDeleteFeedback(null);
+    try {
+      await deleteUser(user);
+      setConfirmDelete(false);
+      setDeleteFeedback({
+        type: 'ok',
+        text: isAr
+          ? 'تم حذف حساب الدخول الخاص بكِ بنجاح. تُزال أي سجلات متبقية على الخادم خلال 15 يوم عمل بحد أقصى.'
+          : 'Your account sign-in has been deleted. Any remaining server records are removed within 15 working days.',
+      });
+    } catch (err: any) {
+      const code = String(err?.code || '');
+      setDeleteFeedback({
+        type: 'err',
+        text:
+          code === 'auth/requires-recent-login'
+            ? isAr
+              ? 'لأمان حسابكِ، يرجى تسجيل الخروج وإعادة الدخول ثم الضغط على حذف الحساب مجدداً.'
+              : 'For security, please sign out, sign back in, and retry account deletion.'
+            : isAr
+            ? 'تعذر حذف الحساب تلقائياً الآن. يمكنكِ أيضاً إرسال طلب عبر البريد الرسمي ليتم الحذف خلال 15 يوم عمل.'
+            : 'Could not delete automatically right now. You may email us to complete deletion within 15 working days.',
+      });
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   const supportEmail =
     appConfig.supportContact && appConfig.supportContact.includes('@')
@@ -461,20 +497,81 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
               </ul>
               <p className="pt-1">
                 {isAr
-                  ? 'يتم الاتصال والتخزين عبر Google Firebase (Authentication وCloud Firestore) وبروتوكول HTTPS وقواعد صلاحيات تفصل بيانات كل مستخدم، ولا نقوم ببيع أو مشاركة بياناتكِ أو بيانات أطفالكِ لأغراض إعلانية.'
-                  : 'Data is handled through Google Firebase over HTTPS with per-user access rules, and is never sold for advertising.'}
+                  ? 'الأذونات المستخدمة والغرض منها: (1) الموقع الجغرافي GPS وفي الخلفية (فقط على هاتف الطفل بعد موافقة صريحة لمتابعة الأمان الأسري)، (2) بيانات استخدام التطبيقات (لحساب وقت الشاشة اليومي)، (3) مسؤول الجهاز Device Admin (لقفل الشاشة وقت النوم أو بأمر ولي الأمر)، (4) الإشعارات (لإرسال تنبيهات الطوارئ SOS وأوامر الحماية)، (5) المصادقة البيومترية أو رمز الأم (لحماية إعدادات الطفل). لا تُستخدم أذونات إمكانية الوصول (Accessibility) إلا في نسخة المتاجر الكاملة لحظر التطبيقات التي يختارها ولي الأمر فقط.'
+                  : 'Permissions & purpose: Location/background GPS (child safety tracking after explicit consent), Usage Stats (screen time), Device Admin (parental screen lock), Notifications (SOS & alerts), and Biometric/PIN (settings protection). Accessibility (when present in the store edition) is strictly limited to parent-selected app blocking.'}
+              </p>
+              <p className="pt-1">
+                {isAr
+                  ? 'حزم الطرف الثالث (Third-Party SDKs): نستخدم Google Firebase (Authentication وCloud Firestore وCloud Messaging)، وGoogle Sign-In، وخدمات تحديد الموقع في النظام عبر HTTPS وبقواعد صلاحيات تفصل بيانات كل مستخدم، ولا نبيع أو نشارك بياناتكِ أو بيانات أطفالكِ لأغراض إعلانية.'
+                  : 'Third-Party SDKs: Google Firebase (Authentication, Cloud Firestore, Cloud Messaging), Google Sign-In, and system Location Services over HTTPS with strict per-user rules. Data is never sold for advertising.'}
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#FFF4EB] dark:bg-[#FF7900]/10 border border-[#FF7900]/40 space-y-1.5">
-              <h2 className="font-black text-[#FF7900]">
-                {isAr ? '4. كيف تطلبين حذف حسابكِ وبياناتكِ؟' : '4. How to Delete Your Account & Data:'}
+            <div className="p-4 rounded-2xl bg-[#FFF4EB] dark:bg-[#FF7900]/10 border border-[#FF7900]/40 space-y-3">
+              <h2 className="font-black text-[#FF7900] flex items-center gap-2">
+                <Trash2 className="w-4 h-4 shrink-0" />
+                <span>{isAr ? '4. حذف الحساب والبيانات نهائياً (مباشرة داخل التطبيق):' : '4. Delete Your Account & Data (In-App):'}</span>
               </h2>
               <p>
                 {isAr
-                  ? `يمكنكِ في أي وقت طلب حذف حسابكِ وكافة البيانات المرتبطة به نهائياً بإرسال رسالة من بريدكِ المسجل إلى (${supportEmail}) أو (${EGYPT_BUSINESS_INFO.emailSecondary}) أو التواصل عبر الهاتف/الواتساب (${supportPhone}).`
-                  : `You may request full deletion of your account and data anytime by emailing ${supportEmail} or ${EGYPT_BUSINESS_INFO.emailSecondary}, or calling/messaging ${supportPhone}.`}
+                  ? `يمكنكِ حذف حسابكِ مباشرة من الزر أدناه دون الحاجة للاتصال بنا. وفي جميع الأحوال تُنفّذ طلبات حذف البيانات المرتبطة نهائياً خلال مدة لا تتجاوز 15 يوم عمل. يمكنكِ أيضاً مراسلتنا على (${supportEmail}) أو (${EGYPT_BUSINESS_INFO.emailSecondary}).`
+                  : `You can delete your account directly below. All associated data deletion requests are completed within 15 working days or less. You may also email ${supportEmail} or ${EGYPT_BUSINESS_INFO.emailSecondary}.`}
               </p>
+
+              {deleteFeedback && (
+                <div
+                  className={`p-3 rounded-xl text-xs font-bold border ${
+                    deleteFeedback.type === 'ok'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
+                      : 'bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200'
+                  }`}
+                >
+                  {deleteFeedback.text}
+                </div>
+              )}
+
+              {user ? (
+                confirmDelete ? (
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <span className="text-xs font-black text-rose-700 dark:text-rose-300 w-full sm:w-auto">
+                      {isAr ? 'تأكيد حذف الحساب نهائياً؟ لا يمكن التراجع.' : 'Confirm permanent deletion? Cannot be undone.'}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={isDeleting}
+                      onClick={handleDeleteAccount}
+                      className="min-h-[40px] px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black cursor-pointer disabled:opacity-60"
+                    >
+                      {isDeleting ? (isAr ? 'جارٍ الحذف...' : 'Deleting...') : isAr ? 'نعم، احذف حسابي' : 'Yes, delete'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isDeleting}
+                      onClick={() => setConfirmDelete(false)}
+                      className="min-h-[40px] px-4 rounded-xl bg-white dark:bg-[#18181B] border border-neutral-300 dark:border-white/20 text-[#111114] dark:text-white text-xs font-bold cursor-pointer"
+                    >
+                      {isAr ? 'إلغاء' : 'Cancel'}
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDelete(true)}
+                    className="min-h-[42px] px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black inline-flex items-center gap-2 cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    <span>{isAr ? 'حذف حسابي وبياناتي نهائياً' : 'Delete My Account'}</span>
+                  </button>
+                )
+              ) : (
+                <button
+                  type="button"
+                  onClick={openAuthModal}
+                  className="min-h-[40px] px-4 rounded-xl bg-[#111114] hover:bg-[#FF7900] text-white text-xs font-black cursor-pointer transition"
+                >
+                  {isAr ? 'سجّلي الدخول لحذف حسابكِ مباشرة' : 'Sign in to delete your account'}
+                </button>
+              )}
             </div>
 
             <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-1.5">

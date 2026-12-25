@@ -15,6 +15,8 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
 import android.media.RingtoneManager
 import android.os.BatteryManager
 import android.os.Build
@@ -38,7 +40,8 @@ class LocationForegroundService : Service() {
 
     private var docListener: ListenerRegistration? = null
     private var commandsListener: ListenerRegistration? = null
-    private lateinit var fusedLocationClient: FusedLocationProviderClient
+    private var fusedLocationClient: FusedLocationProviderClient? = null
+    private var fallbackLocationManager: LocationManager? = null
 
     private val locationCallback = object : LocationCallback() {
         override fun onLocationResult(result: LocationResult) {
@@ -47,9 +50,18 @@ class LocationForegroundService : Service() {
         }
     }
 
+    private val fallbackLocationListener = LocationListener { location ->
+        syncTelemetryAndLocation(applicationContext, location)
+    }
+
     override fun onCreate() {
         super.onCreate()
-        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
+        fusedLocationClient = try {
+            LocationServices.getFusedLocationProviderClient(this)
+        } catch (_: Exception) {
+            null
+        }
+        fallbackLocationManager = getSystemService(Context.LOCATION_SERVICE) as? LocationManager
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -94,7 +106,41 @@ class LocationForegroundService : Service() {
             setWaitForAccurateLocation(false)
         }.build()
 
-        fusedLocationClient.requestLocationUpdates(req, locationCallback, Looper.getMainLooper())
+        val client = fusedLocationClient
+        if (client != null) {
+            try {
+                client.requestLocationUpdates(req, locationCallback, Looper.getMainLooper())
+                    .addOnFailureListener { startFallbackLocationUpdates() }
+                return
+            } catch (_: Exception) {
+            }
+        }
+        startFallbackLocationUpdates()
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun startFallbackLocationUpdates() {
+        val lm = fallbackLocationManager ?: return
+        try {
+            if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                lm.requestLocationUpdates(
+                    LocationManager.GPS_PROVIDER,
+                    INTERVAL_15_MINUTES_MS,
+                    50f,
+                    fallbackLocationListener,
+                    Looper.getMainLooper()
+                )
+            } else if (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                lm.requestLocationUpdates(
+                    LocationManager.NETWORK_PROVIDER,
+                    INTERVAL_15_MINUTES_MS,
+                    50f,
+                    fallbackLocationListener,
+                    Looper.getMainLooper()
+                )
+            }
+        } catch (_: Exception) {
+        }
     }
 
     @SuppressLint("MissingPermission")
@@ -108,16 +154,42 @@ class LocationForegroundService : Service() {
             return
         }
 
-        fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
-            .addOnSuccessListener { loc ->
-                if (loc != null) {
-                    syncTelemetryAndLocation(applicationContext, loc)
-                } else {
-                    fusedLocationClient.lastLocation.addOnSuccessListener { lastLoc ->
-                        syncTelemetryAndLocation(applicationContext, lastLoc)
+        val client = fusedLocationClient
+        if (client != null) {
+            try {
+                client.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
+                    .addOnSuccessListener { loc ->
+                        if (loc != null) {
+                            syncTelemetryAndLocation(applicationContext, loc)
+                        } else {
+                            client.lastLocation
+                                .addOnSuccessListener { lastLoc ->
+                                    syncTelemetryAndLocation(applicationContext, lastLoc ?: readFallbackLastLocation())
+                                }
+                                .addOnFailureListener {
+                                    syncTelemetryAndLocation(applicationContext, readFallbackLastLocation())
+                                }
+                        }
                     }
-                }
+                    .addOnFailureListener {
+                        syncTelemetryAndLocation(applicationContext, readFallbackLastLocation())
+                    }
+                return
+            } catch (_: Exception) {
             }
+        }
+        syncTelemetryAndLocation(applicationContext, readFallbackLastLocation())
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun readFallbackLastLocation(): Location? {
+        val lm = fallbackLocationManager ?: return null
+        return try {
+            lm.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+                ?: lm.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
+        } catch (_: Exception) {
+            null
+        }
     }
 
     private fun startListeningToPolicyChanges() {
@@ -220,7 +292,11 @@ class LocationForegroundService : Service() {
 
     override fun onDestroy() {
         try {
-            fusedLocationClient.removeLocationUpdates(locationCallback)
+            fusedLocationClient?.removeLocationUpdates(locationCallback)
+        } catch (_: Exception) {
+        }
+        try {
+            fallbackLocationManager?.removeUpdates(fallbackLocationListener)
         } catch (_: Exception) {
         }
         docListener?.remove()

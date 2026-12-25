@@ -5,6 +5,7 @@ import android.app.AlertDialog
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -139,6 +140,19 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        findViewById<TextView>(R.id.tvPrivacyLink).setOnClickListener {
+            try {
+                startActivity(
+                    Intent(
+                        Intent.ACTION_VIEW,
+                        Uri.parse("${MammiesConstants.PRODUCTION_WEB_URL}/privacy")
+                    )
+                )
+            } catch (_: Exception) {
+                Toast.makeText(this, "${MammiesConstants.PRODUCTION_WEB_URL}/privacy", Toast.LENGTH_LONG).show()
+            }
+        }
+
         if (MammiesConstants.getAppMode(this) == "child" && MammiesConstants.getChildDocId(this) != null) {
             startProtectionService()
         }
@@ -160,7 +174,7 @@ class MainActivity : AppCompatActivity() {
                 layoutModeSelector.visibility = View.VISIBLE
                 layoutChildSetup.visibility = View.GONE
                 layoutChildActive.visibility = View.GONE
-                tvStatus.text = "رعاية الأم والأسرة · حماية ذكية للأطفال (v1.2.1)"
+                tvStatus.text = "رعاية الأم والأسرة · حماية ذكية للأطفال (v1.2.2)"
             }
             childDocId == null -> {
                 layoutModeSelector.visibility = View.GONE
@@ -201,12 +215,21 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun requestBackgroundLocation() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            permissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION))
-        } else {
-            requestCorePermissions()
-        }
-        Toast.makeText(this, "اختاري (السماح طوال الوقت) للموقع لضمان التتبع في الخلفية", Toast.LENGTH_LONG).show()
+        AlertDialog.Builder(this)
+            .setTitle("إفصاح مهم حول الموقع الجغرافي")
+            .setMessage(
+                "يجمع تطبيق ماميز موقع هاتف الطفل الجغرافي (GPS) حتى عندما يكون التطبيق مغلقاً أو يعمل في الخلفية، وذلك فقط لمشاركة الموقع مع ولي الأمر المربوط وحماية الطفل. لا نبيع أو نشارك الموقع مع أي جهة إعلانية."
+            )
+            .setPositiveButton("موافقة ومتابعة") { _, _ ->
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    permissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION))
+                } else {
+                    requestCorePermissions()
+                }
+                Toast.makeText(this, "اختاري (السماح طوال الوقت) للموقع لضمان التتبع في الخلفية", Toast.LENGTH_LONG).show()
+            }
+            .setNegativeButton("إلغاء", null)
+            .show()
     }
 
     private fun startGoogleSignIn() {
@@ -274,8 +297,7 @@ class MainActivity : AppCompatActivity() {
                 val childDocId = "${parentUid}_${childUid}"
                 val childRef = db.collection("children").document(childDocId)
 
-                FirebaseMessaging.getInstance().token.addOnCompleteListener { tokenTask ->
-                    val fcmToken = (if (tokenTask.isSuccessful) tokenTask.result else "").orEmpty().take(512)
+                val proceedWithPairing: (String) -> Unit = { fcmToken ->
                     val safeUsedMinutes = UsageStatsHelper.getTodayUsedMinutes(this).coerceIn(0, 1440)
                     val safeDeviceName = "${Build.MANUFACTURER} ${Build.MODEL}".take(100)
 
@@ -337,6 +359,16 @@ class MainActivity : AppCompatActivity() {
                     }.addOnFailureListener { e ->
                         Toast.makeText(this, "خطأ في التحقق من الجهاز: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
                     }
+                }
+
+                try {
+                    FirebaseMessaging.getInstance().token.addOnCompleteListener { tokenTask ->
+                        val fcmToken = (if (tokenTask.isSuccessful) tokenTask.result else "").orEmpty().take(512)
+                        proceedWithPairing(fcmToken)
+                    }
+                } catch (_: Exception) {
+                    // Huawei devices without GMS fall back cleanly to Firestore real-time commands
+                    proceedWithPairing("")
                 }
             }
             .addOnFailureListener { e ->

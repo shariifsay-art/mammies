@@ -45,7 +45,7 @@
                 android:id="@+id/tvStatus"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="رعاية الأم والأسرة · حماية ذكية للأطفال (v1.2.1)"
+                android:text="رعاية الأم والأسرة · حماية ذكية للأطفال (v1.2.2)"
                 android:textSize="13sp"
                 android:textColor="#FFEDD5"
                 android:gravity="center"
@@ -327,6 +327,19 @@
                 android:backgroundTint="#44403C"
                 android:textColor="#FFFFFF" />
         </LinearLayout>
+
+        <!-- Mandatory Visible Privacy Policy & Account Deletion Link (Huawei AppGallery Compliance) -->
+        <TextView
+            android:id="@+id/tvPrivacyLink"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="سياسة الخصوصية والشروط وحذف الحساب · mammies.app"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:textColor="#9A3412"
+            android:gravity="center"
+            android:paddingVertical="14dp"
+            android:layout_marginTop="12dp" />
 
     </LinearLayout>
 </ScrollView>
