@@ -5,6 +5,13 @@
       "includeFiles": "firebase-applet-config.json"
     }
   },
+  "redirects": [
+    {
+      "source": "/apk",
+      "destination": "https://github.com/shariifsay-art/mammies/releases/download/latest-apk/mammies-unified-v1.1.apk",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/((?!api/|assets/|robots\\.txt|sitemap\\.xml|google[a-z0-9]+\\.html).*)",

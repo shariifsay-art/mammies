@@ -62,6 +62,14 @@ async function startServer() {
     res.sendFile(fileToServe);
   });
 
+  // Short direct link for the signed self-install Android APK (matches vercel.json)
+  app.get('/apk', (_req, res) => {
+    return res.redirect(
+      302,
+      'https://github.com/shariifsay-art/mammies/releases/download/latest-apk/mammies-unified-v1.1.apk'
+    );
+  });
+
   registerParentalRoutes(app);
   registerSourceExportRoute(app);
 
