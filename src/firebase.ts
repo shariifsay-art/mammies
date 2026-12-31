@@ -1,14 +1,43 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
-import { getFirestore, doc, getDocFromServer } from 'firebase/firestore';
+import {
+  getFirestore,
+  initializeFirestore,
+  doc,
+  getDocFromServer,
+  type Firestore,
+} from 'firebase/firestore';
 import { getAnalytics, isSupported } from 'firebase/analytics';
 import firebaseConfig from '../firebase-applet-config.json';
 
 export const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+
+function createFirestoreInstance(): Firestore {
+  try {
+    return initializeFirestore(
+      app,
+      { experimentalAutoDetectLongPolling: true },
+      firebaseConfig.firestoreDatabaseId
+    );
+  } catch {
+    return getFirestore(app, firebaseConfig.firestoreDatabaseId);
+  }
+}
+
+export const db = createFirestoreInstance();
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+// Non-blocking connection check (handles offline/permission errors gracefully)
+if (typeof window !== 'undefined') {
+  getDocFromServer(doc(db, 'config', 'app')).catch((error: unknown) => {
+    const msg = error instanceof Error ? error.message : String(error);
+    if (msg.includes('client is offline') || msg.includes('unavailable')) {
+      console.warn('Firestore connection notice: operating in offline-resilient mode.');
+    }
+  });
+}
 
 // Initialize Analytics if supported in environment
 export let analytics: any = null;

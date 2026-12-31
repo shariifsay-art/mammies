@@ -8,7 +8,12 @@ import fs from 'fs';
 import { registerParentalRoutes } from './server/parentalRoutes.ts';
 import { registerSourceExportRoute } from './server/sourceExportRoute.ts';
 import { handleAiChatRequest, handleDevAssistantRequest } from './server/aiChatCore.ts';
-import { getBillingStatus, handleXpayWebhookRequest } from './server/billingCore.ts';
+import {
+  getBillingStatus,
+  handleCreateXpayCheckoutRequest,
+  handleVerifyXpaySessionsRequest,
+  handleXpayWebhookRequest,
+} from './server/billingCore.ts';
 
 dotenv.config();
 
@@ -97,7 +102,7 @@ async function startServer() {
     return res.status(200).json(getBillingStatus());
   });
 
-  // Fail-closed XPay Webhook Verification Endpoint (server-side activation only)
+  // Fail-closed XPay Webhook Verification & Auto-Activation Endpoint
   app.post('/api/billing/xpay-webhook', async (req, res) => {
     const rawBody = (req as express.Request & { rawBody?: string }).rawBody;
     const result = await handleXpayWebhookRequest({
@@ -105,6 +110,26 @@ async function startServer() {
       body: req.body,
       rawBody,
     });
+    return res.status(result.status).json(result.body);
+  });
+
+  // Authenticated Hosted Checkout Session Creation (server-side pricing & metadata)
+  app.post('/api/billing/xpay-checkout', async (req, res) => {
+    const result = await handleCreateXpayCheckoutRequest({
+      headers: req.headers,
+      body: req.body,
+    });
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(result.status).json(result.body);
+  });
+
+  // Authenticated Server-Side XPay Session Verification (works without Firebase Admin key)
+  app.post('/api/billing/verify-sessions', async (req, res) => {
+    const result = await handleVerifyXpaySessionsRequest({
+      headers: req.headers,
+      body: req.body,
+    });
+    res.setHeader('Cache-Control', 'no-store');
     return res.status(result.status).json(result.body);
   });
 

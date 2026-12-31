@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import {
   User,
   createUserWithEmailAndPassword,
@@ -12,9 +12,13 @@ import {
   updateProfile,
 } from 'firebase/auth';
 import {
+  collection,
   doc,
   getDoc,
+  getDocs,
+  query,
   setDoc,
+  where,
   onSnapshot,
   serverTimestamp,
 } from 'firebase/firestore';
@@ -93,7 +97,7 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   freeLaunchPromoEnabled: true,
   proPlanEnabled: true,
   maintenanceMode: false,
-  supportContact: 'support@mammies.app',
+  supportContact: 'shariifsay@gmail.com',
   vodafoneCashNumber: '01100460241',
   instapayHandle: '01100460241',
   fawryServiceCode: '78890',
@@ -126,9 +130,53 @@ export interface UserProfile {
   createdAt?: any;
 }
 
+export interface VerifiedBillingEntitlement {
+  planId: 'pro_1' | 'pro_2' | 'pro_3';
+  extraDevices: number;
+  devicesLimit: number;
+  amountEgp: number;
+  sessionId: string;
+  verifiedAt: string;
+}
+
+const PLAN_PRIORITY: Record<UserPlan, number> = {
+  free: 0,
+  pro_1: 1,
+  pro_2: 2,
+  pro_3: 3,
+  pro: 3,
+};
+
+function readStoredSessionIds(uid: string): string[] {
+  try {
+    const raw = window.localStorage.getItem(`mammies_xpay_sessions_${uid}`);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((v): v is string => typeof v === 'string' && /^[A-Za-z0-9_-]{8,128}$/.test(v.trim()))
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export function rememberCheckoutSessionId(uid: string, sessionId: string) {
+  const clean = sessionId.trim();
+  if (!uid || !/^[A-Za-z0-9_-]{8,128}$/.test(clean)) return;
+  try {
+    const existing = readStoredSessionIds(uid);
+    const next = Array.from(new Set([clean, ...existing])).slice(0, 10);
+    window.localStorage.setItem(`mammies_xpay_sessions_${uid}`, JSON.stringify(next));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 interface FirebaseContextValue {
   user: User | null;
   userProfile: UserProfile | null;
+  verifiedEntitlement: VerifiedBillingEntitlement | null;
+  refreshBillingEntitlement: (extraSessionIds?: string[]) => Promise<VerifiedBillingEntitlement | null>;
   isAdmin: boolean;
   authReady: boolean;
   appConfig: AppConfig;
@@ -154,6 +202,7 @@ const FirebaseContext = createContext<FirebaseContextValue | undefined>(undefine
 export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [verifiedEntitlement, setVerifiedEntitlement] = useState<VerifiedBillingEntitlement | null>(null);
   const [isAdminDoc, setIsAdminDoc] = useState(false);
   const [authReady, setAuthReady] = useState(false);
   const [appConfig, setAppConfig] = useState<AppConfig>(DEFAULT_APP_CONFIG);
@@ -294,8 +343,20 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const displayName = (firebaseUser.displayName || email.split('@')[0] || 'أم ماميز').slice(0, 100);
       const isOwner = Boolean(firebaseUser.emailVerified && email.toLowerCase() === OWNER_EMAIL);
 
+      const userRef = doc(db, 'users', uid);
+
+      const isOfflineError = (err: unknown): boolean => {
+        const msg = err instanceof Error ? err.message : String(err);
+        const code = (err as { code?: string } | null)?.code || '';
+        return (
+          code === 'unavailable' ||
+          msg.includes('client is offline') ||
+          msg.includes('unavailable') ||
+          msg.includes('Could not reach Cloud Firestore backend')
+        );
+      };
+
       try {
-        const userRef = doc(db, 'users', uid);
         const existingSnap = await getDoc(userRef);
 
         const isPasswordProvider = firebaseUser.providerData.some((p) => p.providerId === 'password');
@@ -353,7 +414,13 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             }
           }
         }
-
+      } catch (err) {
+        if (isOfflineError(err)) {
+          console.warn('Auth profile bootstrap deferred (offline): will sync automatically on reconnect.');
+        } else {
+          console.error('Auth profile sync error:', err);
+        }
+      } finally {
         unsubProfile = onSnapshot(
           userRef,
           (snap) => {
@@ -377,7 +444,13 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               });
             }
           },
-          (err) => handleFirestoreError(err, OperationType.GET, `users/${uid}`)
+          (err) => {
+            if (isOfflineError(err)) {
+              console.warn('Profile listener waiting for network connection...');
+              return;
+            }
+            handleFirestoreError(err, OperationType.GET, `users/${uid}`);
+          }
         );
 
         unsubAdmin = onSnapshot(
@@ -389,9 +462,7 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             setIsAdminDoc(false);
           }
         );
-      } catch (err) {
-        console.error('Auth profile sync error:', err);
-      } finally {
+
         setAuthReady(true);
       }
     });
@@ -579,16 +650,110 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   };
 
+  const refreshBillingEntitlement = useCallback(
+    async (extraSessionIds: string[] = []): Promise<VerifiedBillingEntitlement | null> => {
+      const currentUser = auth.currentUser;
+      if (!currentUser) return null;
+
+      const candidateSet = new Set<string>();
+      for (const raw of extraSessionIds) {
+        const clean = raw.trim();
+        if (/^[A-Za-z0-9_-]{8,128}$/.test(clean)) candidateSet.add(clean);
+      }
+
+      if (typeof window !== 'undefined') {
+        const urlSession = new URLSearchParams(window.location.search).get('session_id')?.trim();
+        if (urlSession && /^[A-Za-z0-9_-]{8,128}$/.test(urlSession)) {
+          candidateSet.add(urlSession);
+          rememberCheckoutSessionId(currentUser.uid, urlSession);
+        }
+        for (const storedId of readStoredSessionIds(currentUser.uid)) {
+          candidateSet.add(storedId);
+        }
+      }
+
+      // Also pull session IDs from the user's own Firestore subscription_requests (cross-device sync)
+      try {
+        const q = query(
+          collection(db, 'subscription_requests'),
+          where('uid', '==', currentUser.uid)
+        );
+        const snap = await getDocs(q);
+        snap.forEach((d) => {
+          const refVal = String(d.data()?.transferRefNumber || '').trim();
+          if (/^(cs|sess)_[A-Za-z0-9_-]{6,120}$/.test(refVal)) {
+            candidateSet.add(refVal);
+          }
+        });
+      } catch {
+        // Non-blocking: fall back to URL / localStorage session IDs if offline
+      }
+
+      const sessionIds = Array.from(candidateSet).slice(0, 10);
+      if (sessionIds.length === 0) return null;
+
+      try {
+        const idToken = await currentUser.getIdToken();
+        const res = await fetch('/api/billing/verify-sessions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${idToken}`,
+          },
+          body: JSON.stringify({ sessionIds }),
+        });
+        if (!res.ok) return null;
+        const data = (await res.json().catch(() => null)) as {
+          ok?: boolean;
+          verified?: boolean;
+          entitlement?: VerifiedBillingEntitlement | null;
+        } | null;
+
+        if (data?.ok && data.verified && data.entitlement) {
+          setVerifiedEntitlement(data.entitlement);
+          return data.entitlement;
+        }
+      } catch {
+        // Silent retry on next load/focus
+      }
+      return null;
+    },
+    []
+  );
+
+  // Automatically verify paid XPay sessions whenever the signed-in user changes
+  useEffect(() => {
+    if (!user?.uid) {
+      setVerifiedEntitlement(null);
+      return;
+    }
+    void refreshBillingEntitlement();
+  }, [user?.uid, refreshBillingEntitlement]);
+
   const signOutUser = async () => {
     setAuthLoading(true);
     try {
       await signOut(auth);
       setUserProfile(null);
+      setVerifiedEntitlement(null);
       setIsAdminDoc(false);
     } finally {
       setAuthLoading(false);
     }
   };
+
+  // Merge Firestore profile plan with live server-verified XPay entitlement (never downgrades)
+  const rawPlan: UserPlan = userProfile?.plan || 'free';
+  const effectivePlan: UserPlan =
+    verifiedEntitlement && PLAN_PRIORITY[verifiedEntitlement.planId] > PLAN_PRIORITY[rawPlan]
+      ? verifiedEntitlement.planId
+      : rawPlan;
+
+  const effectiveUserProfile: UserProfile | null = userProfile
+    ? effectivePlan !== userProfile.plan
+      ? { ...userProfile, plan: effectivePlan }
+      : userProfile
+    : null;
 
   // 1-Day Free Trial (24 hours) & Device Quota Calculation
   const isOwner = Boolean(user?.emailVerified && user?.email?.toLowerCase() === OWNER_EMAIL);
@@ -599,24 +764,31 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     appConfig.freeTrialHours || 24
   );
 
-  const isTrialExpired = appConfig.freeLaunchPromoEnabled
-    ? false
-    : Boolean(rawExpired && userProfile?.plan === 'free' && !isAdmin && !isOwner);
+  const isTrialExpired =
+    appConfig.freeLaunchPromoEnabled || effectivePlan !== 'free'
+      ? false
+      : Boolean(rawExpired && !isAdmin && !isOwner);
 
-  const maxAllowedDevices = appConfig.freeLaunchPromoEnabled
+  const baseMaxDevices = appConfig.freeLaunchPromoEnabled
     ? Math.max(3, appConfig.maxProDevices || 5)
     : computeMaxAllowedDevices(
-        userProfile?.plan || 'free',
+        effectivePlan,
         isTrialExpired,
         Boolean(isAdmin || isOwner),
         appConfig.maxProDevices || 10
       );
 
+  const maxAllowedDevices = verifiedEntitlement
+    ? Math.max(baseMaxDevices, verifiedEntitlement.devicesLimit)
+    : baseMaxDevices;
+
   return (
     <FirebaseContext.Provider
       value={{
         user,
-        userProfile,
+        userProfile: effectiveUserProfile,
+        verifiedEntitlement,
+        refreshBillingEntitlement,
         isAdmin,
         authReady,
         appConfig,

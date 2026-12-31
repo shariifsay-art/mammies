@@ -52,7 +52,7 @@
    - سياسة الخصوصية: `https://mammies-4iq7.vercel.app/privacy`
    - الشروط والأحكام: `https://mammies-4iq7.vercel.app/terms`
    - الاستبدال والاسترجاع: `https://mammies-4iq7.vercel.app/refund`
-   - العنوان والتواصل: القاهرة، المقطم — `support@mammies.app`
+   - العنوان والتواصل: القاهرة، المقطم — `shariifsay@gmail.com`
 
 ---
 

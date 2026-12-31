@@ -45,10 +45,11 @@ export const Footer: React.FC<FooterProps> = ({
       ? `2${digitsWhatsapp}`
       : digitsWhatsapp || '201220711637';
 
+  const rawSupportContact = (appConfig.supportContact || '').trim();
   const supportEmail =
-    appConfig.supportContact && appConfig.supportContact.includes('@')
-      ? appConfig.supportContact
-      : 'support@mammies.app';
+    rawSupportContact.includes('@') && rawSupportContact.toLowerCase() !== 'support@mammies.app'
+      ? rawSupportContact
+      : 'shariifsay@gmail.com';
   const supportPhone = appConfig.customerServicePhone || '01220711637';
 
   const handleTripleTapOwner = () => {
@@ -226,6 +227,17 @@ export const Footer: React.FC<FooterProps> = ({
           )}
           <span>يعمل على Chrome و Safari و Edge و Samsung Internet</span>
         </div>
+      </div>
+
+      <div className="max-w-6xl mx-auto mt-4 text-center">
+        <a
+          href="/about-developer"
+          onClick={(e) => handleComplianceLink(e, 'about-developer')}
+          className="text-[11px] text-neutral-400/75 hover:text-neutral-300 transition"
+          dir="ltr"
+        >
+          About the developer
+        </a>
       </div>
     </footer>
   );

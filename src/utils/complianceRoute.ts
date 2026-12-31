@@ -1,4 +1,10 @@
-export type CompliancePageId = 'contact' | 'pricing' | 'refund' | 'terms' | 'privacy';
+export type CompliancePageId =
+  | 'contact'
+  | 'pricing'
+  | 'refund'
+  | 'terms'
+  | 'privacy'
+  | 'about-developer';
 
 export function resolveComplianceRoute(
   pathname: string,
@@ -12,7 +18,8 @@ export function resolveComplianceRoute(
       pageParam === 'pricing' ||
       pageParam === 'refund' ||
       pageParam === 'terms' ||
-      pageParam === 'privacy'
+      pageParam === 'privacy' ||
+      pageParam === 'about-developer'
     ) {
       return pageParam;
     }
@@ -32,6 +39,9 @@ export function resolveComplianceRoute(
   }
   if (normalizedPath === '/terms' || normalizedPath === '/terms-and-conditions') return 'terms';
   if (normalizedPath === '/privacy' || normalizedPath === '/privacy-policy') return 'privacy';
+  if (normalizedPath === '/about-developer' || normalizedPath === '/about-the-developer') {
+    return 'about-developer';
+  }
 
   return null;
 }

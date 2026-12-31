@@ -162,8 +162,8 @@ export const DisclaimerModal: React.FC<DisclaimerModalProps> = ({
                 </h4>
                 <p>
                   {isAr
-                    ? 'يمكنكِ طلب حذف حسابكِ وكافة البيانات المرتبطة به في أي وقت عبر مراسلتنا على support@mammies.app أو shariifsay@gmail.com أو عبر الواتساب والاتصال على 01220711637.'
-                    : 'You can request deletion of your account and data anytime by contacting support@mammies.app, shariifsay@gmail.com, or 01220711637.'}
+                    ? 'يمكنكِ طلب حذف حسابكِ وكافة البيانات المرتبطة به في أي وقت عبر مراسلتنا على shariifsay@gmail.com أو عبر الواتساب والاتصال على 01220711637.'
+                    : 'You can request deletion of your account and data anytime by contacting shariifsay@gmail.com or 01220711637.'}
                 </p>
               </div>
             </>

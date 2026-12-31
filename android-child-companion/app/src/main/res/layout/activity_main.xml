@@ -333,7 +333,7 @@
             android:id="@+id/tvPrivacyLink"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="سياسة الخصوصية والشروط وحذف الحساب · mammies.app"
+            android:text="سياسة الخصوصية والشروط وحذف الحساب · mammies-4iq7.vercel.app"
             android:textSize="12sp"
             android:textStyle="bold"
             android:textColor="#9A3412"

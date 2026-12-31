@@ -32,7 +32,7 @@ export const EGYPT_BUSINESS_INFO = {
   brandNameEn: 'Mammies Digital Family Care & Parental Management Platform',
   addressAr: 'جمهورية مصر العربية — القاهرة، المقطم',
   addressEn: 'El Mokattam, Cairo, Egypt',
-  emailPrimary: 'support@mammies.app',
+  emailPrimary: 'shariifsay@gmail.com',
   emailSecondary: 'shariifsay@gmail.com',
   phoneDisplay: '01220711637 (+20 122 071 1637)',
   workingHoursAr: 'يومياً من 10:00 صباحاً حتى 10:00 مساءً بتوقيت القاهرة',
@@ -84,10 +84,13 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
     }
   };
 
+  const rawSupportContact = (appConfig.supportContact || '').trim();
   const supportEmail =
-    appConfig.supportContact && appConfig.supportContact.includes('@')
-      ? appConfig.supportContact
+    rawSupportContact.includes('@') && rawSupportContact.toLowerCase() !== 'support@mammies.app'
+      ? rawSupportContact
       : EGYPT_BUSINESS_INFO.emailPrimary;
+  const hasSecondaryEmail =
+    EGYPT_BUSINESS_INFO.emailSecondary.toLowerCase() !== supportEmail.toLowerCase();
   const supportPhone = appConfig.customerServicePhone || '01220711637';
 
   const navTabs: Array<{ id: CompliancePageId; href: string; labelAr: string; labelEn: string }> = [
@@ -98,6 +101,36 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
   ];
 
   const isTermsOrPrivacy = page === 'terms' || page === 'privacy';
+
+  if (page === 'about-developer') {
+    return (
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-16 space-y-6" dir="ltr">
+        <button
+          type="button"
+          onClick={onBackHome}
+          className="text-xs font-medium text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200 inline-flex items-center gap-1.5 cursor-pointer transition"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Back</span>
+        </button>
+
+        <div className="space-y-2 text-sm sm:text-base text-neutral-800 dark:text-neutral-200 leading-relaxed">
+          <p>
+            Mammies is developed by Sherif Khalaf Abdelhamid (شريف خلف عبدالحميد), individual developer.
+          </p>
+          <p>
+            Contact:{' '}
+            <a
+              href="mailto:Shariifsay@gmail.com"
+              className="underline hover:text-[#FF7900] transition"
+            >
+              Shariifsay@gmail.com
+            </a>
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -398,8 +431,8 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
               </h2>
               <p>
                 {isAr
-                  ? `لأي استفسار أو طلب بخصوص الحساب، يمكنكِ التواصل معنا عبر البريد الإلكتروني (${supportEmail} أو ${EGYPT_BUSINESS_INFO.emailSecondary}) أو عبر الهاتف والواتساب (${supportPhone}).`
-                  : `For any inquiry or request, reach us at ${supportEmail} (${EGYPT_BUSINESS_INFO.emailSecondary}) or ${supportPhone}.`}
+                  ? `لأي استفسار أو طلب بخصوص الحساب، يمكنكِ التواصل معنا عبر البريد الإلكتروني (${supportEmail}${hasSecondaryEmail ? ` أو ${EGYPT_BUSINESS_INFO.emailSecondary}` : ''}) أو عبر الهاتف والواتساب (${supportPhone}).`
+                  : `For any inquiry or request, reach us at ${supportEmail}${hasSecondaryEmail ? ` (${EGYPT_BUSINESS_INFO.emailSecondary})` : ''} or ${supportPhone}.`}
               </p>
             </div>
           </div>
@@ -514,8 +547,8 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
               </h2>
               <p>
                 {isAr
-                  ? `يمكنكِ حذف حسابكِ مباشرة من الزر أدناه دون الحاجة للاتصال بنا. وفي جميع الأحوال تُنفّذ طلبات حذف البيانات المرتبطة نهائياً خلال مدة لا تتجاوز 15 يوم عمل. يمكنكِ أيضاً مراسلتنا على (${supportEmail}) أو (${EGYPT_BUSINESS_INFO.emailSecondary}).`
-                  : `You can delete your account directly below. All associated data deletion requests are completed within 15 working days or less. You may also email ${supportEmail} or ${EGYPT_BUSINESS_INFO.emailSecondary}.`}
+                  ? `يمكنكِ حذف حسابكِ مباشرة من الزر أدناه دون الحاجة للاتصال بنا. وفي جميع الأحوال تُنفّذ طلبات حذف البيانات المرتبطة نهائياً خلال مدة لا تتجاوز 15 يوم عمل. يمكنكِ أيضاً مراسلتنا على (${supportEmail}${hasSecondaryEmail ? ` أو ${EGYPT_BUSINESS_INFO.emailSecondary}` : ''}).`
+                  : `You can delete your account directly below. All associated data deletion requests are completed within 15 working days or less. You may also email ${supportEmail}${hasSecondaryEmail ? ` or ${EGYPT_BUSINESS_INFO.emailSecondary}` : ''}.`}
               </p>
 
               {deleteFeedback && (
