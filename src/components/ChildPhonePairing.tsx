@@ -1066,10 +1066,10 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
         <div className="mb-6 p-4 sm:p-5 rounded-3xl bg-[#111114] text-white border border-[#FF7900]/45 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-md">
           <div className="space-y-1.5">
             <div className="text-xs sm:text-sm font-black text-[#FF7900]">
-              معاينة توضيحية ببيانات افتراضية، وليست موقع هاتف حقيقي
+              معاينة توضيحية — اربطي هاتف طفلكِ خلال دقيقة
             </div>
             <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
-              سجّلي الدخول مجاناً بالبريد الإلكتروني وكلمة المرور أو بحساب Google للحصول على كود الأسرة وربط هاتف طفلكِ (النسخة الحالية مجانية للتجربة والتسويق ولا توجد بوابة دفع مفعّلة حالياً).
+              سجّلي الدخول بالبريد الإلكتروني أو بحساب Google للحصول على كود الأسرة وتجربة ماميز مجاناً لمدة 3 أيام كاملة.
             </p>
           </div>
           <button
@@ -1079,7 +1079,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
             className="min-h-[44px] px-5 rounded-2xl bg-[#FF7900] hover:bg-[#E06800] text-white text-xs sm:text-sm font-black transition flex items-center gap-2 cursor-pointer shrink-0 disabled:opacity-60 shadow-md"
           >
             <LogIn className="w-4 h-4" />
-            <span>{authLoading ? 'جارِ الدخول...' : 'ابدئي مجاناً (بريد أو Google)'}</span>
+            <span>{authLoading ? 'جارِ الدخول...' : 'ابدئي تجربتكِ 3 أيام'}</span>
           </button>
         </div>
       ) : isFreePromo ? (
@@ -1089,25 +1089,23 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
               <div className="font-black text-[#111114] dark:text-white flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-[#FF7900]" />
                 <span>
-                  النسخة الحالية مجانية للتجربة — يمكنكِ ربط حتى {maxAllowedDevices} هواتف للأبناء مجاناً
+                  فترتكِ المجانية سارية — يمكنكِ ربط حتى {maxAllowedDevices} هواتف للأبناء
                 </span>
               </div>
               <p className="text-neutral-600 dark:text-neutral-400 text-[11px]">
-                التطبيق حالياً في فترة التسويق المجانية ولا توجد بوابة دفع إلكترونية مفعّلة. استخدمي كود الأسرة لربط هاتف طفلكِ.
+                استخدمي كود الأسرة لربط هاتف طفلكِ ومتابعة الأمان ووقت الشاشة لحظياً.
               </p>
             </div>
-            <a
-              href={`https://wa.me/${(() => {
-                const d = (appConfig.customerServiceWhatsapp || '201220711637').replace(/[^0-9]/g, '');
-                return d.startsWith('01') && d.length === 11 ? `2${d}` : d || '201220711637';
-              })()}?text=${encodeURIComponent('السلام عليكم، أستخدم رادار الأسرة في ماميز وأحتاج مساعدة في ربط هاتف طفلي')}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="min-h-[44px] px-4 rounded-xl bg-[#111114] dark:bg-white/10 hover:bg-[#1E1E24] text-white font-bold text-xs flex items-center gap-1.5 transition shrink-0"
-            >
-              <MessageCircle className="w-3.5 h-3.5 text-[#FF7900]" />
-              <span>مساعدة ربط الهواتف</span>
-            </a>
+            {onOpenStore && (
+              <button
+                type="button"
+                onClick={onOpenStore}
+                className="min-h-[44px] px-4 rounded-xl bg-[#FF7900] hover:bg-[#E06800] text-white font-black text-xs transition flex items-center gap-1.5 cursor-pointer shrink-0"
+              >
+                <Crown className="w-3.5 h-3.5" />
+                <span>عرض الباقات</span>
+              </button>
+            )}
           </div>
         )
       ) : (
@@ -1118,12 +1116,12 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                 <Clock className="w-4 h-4 text-emerald-600" />
                 <span>
                   {isTrialExpired
-                    ? 'انتهت فترة التجربة — النسخة التسويقية مجانية حالياً ولا توجد بوابة دفع مفعّلة'
-                    : `تجربتكِ المجانية سارية الآن · متبقي ${trialRemainingHours} ساعة لتجربة المزايا`}
+                    ? 'انتهت فترة التجربة المجانية (3 أيام) — اختاري باقتكِ للمتابعة'
+                    : `تجربتكِ المجانية (3 أيام) سارية · متبقي ${trialRemainingHours} ساعة`}
                 </span>
               </div>
               <p className="text-emerald-800 dark:text-emerald-300 text-[11px]">
-                الباقات المخطط لها مستقبلاً تبدأ من {appConfig.plan1DevicePriceEgp || 99} ج.م، والشراء غير متاح حالياً.
+                باقات ماميز تبدأ من {appConfig.plan1DevicePriceEgp || 99} ج.م شهرياً بتفعيل تلقائي فوري — عينكِ التي لا تنام على أسرتكِ.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -1134,21 +1132,9 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                   className="min-h-[44px] px-4 rounded-xl bg-[#FF7900] hover:bg-[#E06800] text-white font-black text-xs transition flex items-center gap-1.5 cursor-pointer shadow-xs"
                 >
                   <Crown className="w-3.5 h-3.5 text-white" />
-                  <span>عرض تفاصيل الباقات</span>
+                  <span>{isTrialExpired ? 'اشتركي الآن' : 'عرض الباقات'}</span>
                 </button>
               )}
-              <a
-                href={`https://wa.me/${(() => {
-                  const d = (appConfig.customerServiceWhatsapp || '201220711637').replace(/[^0-9]/g, '');
-                  return d.startsWith('01') && d.length === 11 ? `2${d}` : d || '201220711637';
-                })()}?text=${encodeURIComponent('السلام عليكم، أجرب تطبيق ماميز (Mammies) وأحتاج مساعدة في إعداد وضع الأم والطفل')}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="min-h-[44px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 transition"
-              >
-                <MessageCircle className="w-3.5 h-3.5" />
-                <span>مساعدة واتساب</span>
-              </a>
             </div>
           </div>
         )
@@ -1333,11 +1319,11 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                   }`}
                 >
                   {isFreePromo
-                    ? `مفعل مجاناً (${maxAllowedDevices} هواتف)`
+                    ? `نشط (${maxAllowedDevices} هواتف)`
                     : userProfile?.plan && userProfile.plan !== 'free'
                     ? `باقة Pro (${maxAllowedDevices} هواتف)`
                     : isTrialExpired
-                    ? 'انتهت التجربة المجانية (24 ساعة)'
+                    ? 'انتهت التجربة المجانية (3 أيام)'
                     : `تجربة مجانية (${trialRemainingHours} س متبقية)`}
                 </span>
               )}
@@ -1353,17 +1339,17 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
             </div>
           </div>
 
-          {/* Quota Notice (Honest — no fake payment methods) */}
+          {/* Quota Notice */}
           {quotaReached && appConfig.proPlanEnabled && !isFreePromo && (
             <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800/50 space-y-2.5">
               <div className="flex items-start gap-3">
                 <Crown className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                 <div className="space-y-1">
                   <div className="text-xs sm:text-sm font-black text-amber-900 dark:text-amber-200">
-                    وصلتِ للحد الأقصى للهواتف المسجلة حالياً ({maxAllowedDevices} هواتف)
+                    وصلتِ للحد الأقصى للهواتف المسجلة في باقتكِ ({maxAllowedDevices} هواتف)
                   </div>
                   <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
-                    يمكنكِ فك ارتباط هاتف غير مستخدم لإضافة هاتف آخر. النسخة الحالية مجانية للتجربة والتسويق ولا توجد بوابة دفع إلكترونية مفعّلة حالياً.
+                    يمكنكِ الترقية لإضافة هواتف إضافية بتفعيل تلقائي فوري، أو فك ارتباط هاتف غير مستخدم.
                   </p>
                 </div>
               </div>

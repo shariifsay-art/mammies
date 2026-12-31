@@ -22,13 +22,13 @@ export const EXTRA_DEVICE_PRICE_EGP = 50;
 export const SUBSCRIPTION_PLANS: Record<string, PlanConfig> = {
   free: {
     id: 'free',
-    nameAr: 'النسخة المجانية الحالية (للتجربة والتسويق)',
-    nameEn: 'Current Free Marketing Version',
+    nameAr: 'تجربة مجانية لمدة 3 أيام',
+    nameEn: '3-Day Free Trial',
     priceEgp: 0,
     devicesLimit: 2,
-    durationLabelAr: 'مجانية للتجربة حالياً',
-    durationLabelEn: 'Currently Free for Trial',
-    descriptionAr: 'النسخة الحالية مجانية للتسويق والتجربة دون بوابة دفع مفعّلة.',
+    durationLabelAr: '3 أيام مجاناً',
+    durationLabelEn: '3 Days Free',
+    descriptionAr: 'تجربة كاملة لمدة 3 أيام — لأن ماميز عينكِ التي لا تنام على أسرتكِ.',
     isTrial: true,
   },
   pro_1: {
@@ -37,8 +37,8 @@ export const SUBSCRIPTION_PLANS: Record<string, PlanConfig> = {
     nameEn: 'Mom + 1 Child Phone',
     priceEgp: 99,
     devicesLimit: 1,
-    durationLabelAr: 'شهرياً (خطة مستقبلية)',
-    durationLabelEn: 'Monthly (Planned)',
+    durationLabelAr: 'شهرياً',
+    durationLabelEn: 'Monthly',
     descriptionAr: 'ربط هاتف ابن واحد بحساب الأم مع متابعة الموقع، وقت الشاشة، وقفل التطبيقات (+50 ج.م لأي هاتف إضافي).',
   },
   pro_2: {
@@ -47,8 +47,8 @@ export const SUBSCRIPTION_PLANS: Record<string, PlanConfig> = {
     nameEn: 'Mom + 2 Child Phones',
     priceEgp: 150,
     devicesLimit: 2,
-    durationLabelAr: 'شهرياً (خطة مستقبلية)',
-    durationLabelEn: 'Monthly (Planned)',
+    durationLabelAr: 'شهرياً',
+    durationLabelEn: 'Monthly',
     descriptionAr: 'ربط هاتفين للأبناء بحساب الأم مع إدارة وقت الشاشة والتنبيهات (+50 ج.م لأي هاتف إضافي).',
   },
   pro_3: {
@@ -57,8 +57,8 @@ export const SUBSCRIPTION_PLANS: Record<string, PlanConfig> = {
     nameEn: 'Mom + 3 Child Phones',
     priceEgp: 200,
     devicesLimit: 3,
-    durationLabelAr: 'شهرياً (خطة مستقبلية)',
-    durationLabelEn: 'Monthly (Planned)',
+    durationLabelAr: 'شهرياً',
+    durationLabelEn: 'Monthly',
     descriptionAr: 'ربط 3 هواتف للأبناء بحساب الأم، وكل هاتف إضافي بـ 50 ج.م فقط.',
   },
   pro: {
@@ -67,8 +67,8 @@ export const SUBSCRIPTION_PLANS: Record<string, PlanConfig> = {
     nameEn: 'Large Family Plan',
     priceEgp: 200,
     devicesLimit: 3,
-    durationLabelAr: 'شهرياً (خطة مستقبلية)',
-    durationLabelEn: 'Monthly (Planned)',
+    durationLabelAr: 'شهرياً',
+    durationLabelEn: 'Monthly',
     descriptionAr: 'تغطية 3 هواتف للأبناء بحساب الأم وإمكانية إضافة هواتف أخرى مقابل 50 ج.م لكل هاتف.',
   },
 };
@@ -78,7 +78,7 @@ export const SUBSCRIPTION_PLANS: Record<string, PlanConfig> = {
  */
 export function computeTrialStatus(
   createdAt: Date | string | number | null | undefined,
-  freeTrialHours = 24,
+  freeTrialHours = 72,
   nowMs: number = Date.now()
 ): { isTrialExpired: boolean; trialRemainingHours: number; elapsedHours: number } {
   if (!createdAt) {
@@ -160,7 +160,7 @@ export function canPairNewDevice(
   if (maxAllowedDevices <= 0) {
     return {
       allowed: false,
-      reason: 'انتهت فترة التجربة المجانية (24 ساعة). يرجى ترقية الباقة لربط هاتف الطفل.',
+      reason: 'انتهت فترة التجربة المجانية (3 أيام). يرجى اختيار باقتكِ للمتابعة وربط هاتف الطفل.',
     };
   }
 

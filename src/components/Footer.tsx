@@ -6,7 +6,6 @@ import {
   Wrench,
   Smartphone,
   FileText,
-  MessageCircle,
   MapPin,
   Mail,
   Tag,
@@ -38,19 +37,7 @@ export const Footer: React.FC<FooterProps> = ({
   const tapCountRef = useRef(0);
   const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const rawWhatsapp = appConfig.customerServiceWhatsapp || '201220711637';
-  const digitsWhatsapp = rawWhatsapp.replace(/[^0-9]/g, '');
-  const cleanWhatsapp =
-    digitsWhatsapp.startsWith('01') && digitsWhatsapp.length === 11
-      ? `2${digitsWhatsapp}`
-      : digitsWhatsapp || '201220711637';
-
-  const rawSupportContact = (appConfig.supportContact || '').trim();
-  const supportEmail =
-    rawSupportContact.includes('@') && rawSupportContact.toLowerCase() !== 'support@mammies.app'
-      ? rawSupportContact
-      : 'shariifsay@gmail.com';
-  const supportPhone = appConfig.customerServicePhone || '01220711637';
+  const supportEmail = 'shariifsay@gmail.com';
 
   const handleTripleTapOwner = () => {
     if (!onOpenAdminPortal) return;
@@ -148,8 +135,6 @@ export const Footer: React.FC<FooterProps> = ({
               <Mail className="w-3.5 h-3.5 text-[#FF7900]" />
               <span>{supportEmail}</span>
             </a>
-            <span aria-hidden="true">•</span>
-            <span dir="ltr">هاتف الدعم: {supportPhone}</span>
           </div>
         </div>
 
@@ -202,19 +187,8 @@ export const Footer: React.FC<FooterProps> = ({
         <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
           <div className="flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-[#FF7900]" strokeWidth={2.25} />
-            <span>يعمل مباشرة من المتصفح بدون متاجر خارجية</span>
+            <span>يعمل مباشرة من المتصفح والتطبيق على جميع الهواتف</span>
           </div>
-          <a
-            href={`https://wa.me/${cleanWhatsapp}?text=${encodeURIComponent(
-              'السلام عليكم، أستفسر عن تطبيق ماميز'
-            )}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-[#FF7900] text-white font-bold transition"
-          >
-            <MessageCircle className="w-3.5 h-3.5 text-[#FF7900]" strokeWidth={2.25} />
-            <span>تواصل عبر واتساب</span>
-          </a>
         </div>
         <div className="flex items-center gap-3">
           {onOpenAdminPortal && (

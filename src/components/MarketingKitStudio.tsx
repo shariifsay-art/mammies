@@ -627,7 +627,7 @@ export const MarketingKitStudio: React.FC<MarketingKitStudioProps> = ({ appUrl }
         <div className="p-3.5 rounded-2xl bg-black/30 border border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-orange-50">
           <div className="flex items-center gap-2 font-bold">
             <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>النسخة الحالية من تطبيق ماميز مجانية للتجربة والتسويق ولا توجد بوابات دفع إلكترونية مفعّلة حالياً.</span>
+            <span>يبدأ تطبيق ماميز بفترة مجانية لمدة 3 أيام، مع باقات شهرية مرنة للأسرة وتفعيل تلقائي فوري.</span>
           </div>
           <span className="text-xs font-mono text-[#FFBE7B] truncate" dir="ltr">
             {cleanBaseUrl}

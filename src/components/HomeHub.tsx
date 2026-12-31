@@ -104,8 +104,6 @@ export const HomeHub: React.FC<HomeHubProps> = ({
   };
 
   const ArrowIcon = isAr ? ArrowUpLeft : ArrowUpRight;
-  const rawWa = (appConfig.customerServiceWhatsapp || '201220711637').replace(/[^0-9]/g, '');
-  const cleanWa = rawWa.startsWith('01') && rawWa.length === 11 ? `2${rawWa}` : rawWa || '201220711637';
   const validApkUrl = normalizeApkDownloadUrl(appConfig.androidApkUrl);
 
   const handleInstallAction = async () => {
@@ -345,7 +343,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                   {isAr ? 'ماميز (Mammies)' : 'Mammies'}
                 </div>
                 <div className="text-xs sm:text-sm font-bold text-[#FF7900] mt-0.5">
-                  {isAr ? 'النسخة الحالية مجانية للتجربة والتسويق' : 'Currently Free Marketing & Trial Version'}
+                  {isAr ? 'عينكِ التي لا تنام على أسرتكِ · 3 أيام مجاناً' : 'Always Watching Over Your Family · 3-Day Trial'}
                 </div>
               </div>
             </div>
@@ -404,8 +402,8 @@ export const HomeHub: React.FC<HomeHubProps> = ({
 
             <div className="text-xs font-bold text-neutral-300">
               {isAr
-                ? 'النسخة الحالية مجانية للتجربة · بدون بطاقة بنكية أو بوابة دفع مفعّلة حالياً'
-                : 'Currently free trial · No card or active online checkout'}
+                ? 'فترة مجانية 3 أيام للتجربة — وبعدها مش هتقدري تستغني عن ماميز لحماية أسرتكِ'
+                : '3-day free trial — peace of mind for your family every day'}
             </div>
           </div>
 
@@ -831,21 +829,21 @@ export const HomeHub: React.FC<HomeHubProps> = ({
         </div>
       </div>
 
-      {/* 6. Honest Pricing & Support Summary Banner */}
+      {/* 6. Established Trial & Plans Banner */}
       <div className="rounded-3xl orange-surface-card p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1.5 max-w-2xl">
           <div className="text-xs sm:text-sm font-black text-[#FF7900]">
-            {isAr ? 'معلومات الاستخدام والباقات' : 'Usage & Plans Information'}
+            {isAr ? 'فترة مجانية 3 أيام · باقات مرنة للأسرة' : '3-Day Free Trial · Flexible Family Plans'}
           </div>
           <h2 className="text-base sm:text-lg font-black text-[#111114] dark:text-white leading-snug">
             {isAr
-              ? 'النسخة الحالية مجانية للتجربة والتسويق، ولا توجد بوابة دفع إلكترونية مفعّلة حالياً'
-              : 'Current version is free for marketing & trial — no online payment gateway is active yet'}
+              ? 'جرّبي ماميز 3 أيام مجاناً — ده عينكِ اللي مش هتنام عن أسرتكِ'
+              : 'Try Mammies Free for 3 Days — Complete Peace of Mind for Your Family'}
           </h2>
           <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
             {isAr
-              ? 'يمكنكِ الاطلاع على تفاصيل الباقات المستقبلية المخطط لها من صفحة الأسعار، أو التواصل معنا عبر واتساب لأي استفسار.'
-              : 'View planned future package details on the pricing page or contact us via WhatsApp for help.'}
+              ? 'استمتعي بكل مزايا رادار الأسرة وأدوات الرعاية لمدة 3 أيام كاملة، وبعدها اختاري الباقة المناسبة لعدد هواتف أبنائكِ بتفعيل تلقائي فوري.'
+              : 'Experience Family Radar and all parenting tools free for 3 days, then choose a plan for your child devices with instant automatic activation.'}
           </p>
         </div>
 
@@ -858,18 +856,6 @@ export const HomeHub: React.FC<HomeHubProps> = ({
             <Crown className="w-4 h-4 shrink-0" />
             <span>{isAr ? 'عرض الباقات والأسعار' : 'View Plans'}</span>
           </button>
-
-          <a
-            href={`https://wa.me/${cleanWa}?text=${encodeURIComponent(
-              'السلام عليكم، أستفسر عن استخدام تطبيق ماميز (Mammies)'
-            )}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="min-h-[44px] px-4 rounded-xl bg-[#111114] dark:bg-white/10 hover:bg-[#1E1E24] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 transition shrink-0"
-          >
-            <MessageCircle className="w-4 h-4 text-[#FF7900]" />
-            <span>{isAr ? 'واتساب الدعم' : 'WhatsApp'}</span>
-          </a>
         </div>
       </div>
 
@@ -900,10 +886,10 @@ export const HomeHub: React.FC<HomeHubProps> = ({
               aEn: 'Tap Start Free and sign in with Email & Password or Google. Then open Family Radar -> Pairing Code & QR to get your Family Code, open Mammies on your child phone in Child Mode, and enter the code.',
             },
             {
-              qAr: 'هل التطبيق مجاني دلوقتي؟ وهل في دفع أونلاين مفعّل؟',
-              qEn: 'Is the app free right now and is online payment active?',
-              aAr: 'أيوه، النسخة الحالية مجانية للتجربة والتسويق، ولا توجد بوابة دفع إلكترونية مفعّلة ولا أي شراء متاح الآن. تقدري تجربي المزايا الموجودة بدون بطاقة بنكية.',
-              aEn: 'Yes, the current version is free for marketing and trial, and no online payment gateway is active yet.',
+              qAr: 'كيف تعمل فترة التجربة والاشتراك في ماميز؟',
+              qEn: 'How does the free trial and subscription work?',
+              aAr: 'تحصلين على تجربة مجانية كاملة لمدة 3 أيام عند التسجيل، وبعدها يمكنكِ اختيار الباقة المناسبة لعدد هواتف أبنائكِ بدفع إلكتروني آمن وتفعيل تلقائي فوري بدون أي تجديد خفي.',
+              aEn: 'You get a full 3-day free trial upon sign-up, and afterwards you can pick a monthly plan matching your child devices with secure checkout and instant automatic activation.',
             },
             {
               qAr: 'إيه هي أجندة ومذكرة الأسرة؟ وبياناتي بتتحفظ فين؟',

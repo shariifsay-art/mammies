@@ -85,28 +85,28 @@ export interface AppConfig {
 
 export const DEFAULT_APP_CONFIG: AppConfig = {
   announcementTitle: 'أهلاً بكِ في تطبيق ماميز',
-  announcementBody: 'النسخة الحالية مجانية للتجربة والتسويق — يمكنكِ ربط هاتف أطفالك ومتابعة تطور الرضيع وأجندة الأسرة.',
+  announcementBody: 'عينكِ التي لا تنام على أسرتكِ — ابدئي تجربتكِ المجانية لمدة 3 أيام واستمتعي بكل أدوات رعاية وأمان الأبناء.',
   announcementActive: false,
   maxFreeDevices: 2,
   maxProDevices: 10,
-  freeTrialHours: 24,
+  freeTrialHours: 72,
   plan1DevicePriceEgp: 99,
   plan2DevicesPriceEgp: 150,
   plan3DevicesPriceEgp: 200,
   proMonthlyPriceEgp: 99,
-  freeLaunchPromoEnabled: true,
+  freeLaunchPromoEnabled: false,
   proPlanEnabled: true,
   maintenanceMode: false,
   supportContact: 'shariifsay@gmail.com',
-  vodafoneCashNumber: '01100460241',
-  instapayHandle: '01100460241',
-  fawryServiceCode: '78890',
-  paymentInstructions: 'النسخة الحالية مجانية للتجربة والتسويق ولا توجد بوابة دفع مفعّلة حالياً.',
+  vodafoneCashNumber: '',
+  instapayHandle: '',
+  fawryServiceCode: '',
+  paymentInstructions: 'تفعيل فوري وآمن عبر صفحة الدفع الإلكتروني داخل التطبيق بعد انتهاء فترة التجربة المجانية (3 أيام).',
   customStoreUrl: '',
   androidApkUrl: '',
-  customerServiceWhatsapp: '201220711637',
-  customerServicePhone: '01220711637',
-  customerServiceWelcomeMsg: 'أهلاً بكِ في خدمة عملاء ماميز! كيف يمكننا مساعدتك اليوم؟',
+  customerServiceWhatsapp: '',
+  customerServicePhone: '',
+  customerServiceWelcomeMsg: 'أهلاً بكِ في دعم ماميز! يسعدنا مساعدتكِ عبر البريد الرسمي أو المستشارة الذكية.',
   customerServiceEnabled: true,
   activeServicesOrder: ['radar', 'agenda', 'clinic', 'kids', 'baby', 'quran'],
   metaPixelId: '',
@@ -242,62 +242,16 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 : Boolean(data.freeLaunchPromoEnabled),
             proPlanEnabled: data.proPlanEnabled !== false,
             maintenanceMode: Boolean(data.maintenanceMode),
-            supportContact: String(data.supportContact ?? DEFAULT_APP_CONFIG.supportContact),
-            vodafoneCashNumber: (() => {
-              const raw = String(data.vodafoneCashNumber ?? '').trim();
-              if (!raw || raw === '01000000000' || raw === '201000000000' || raw === '01012345678' || raw === '201012345678') {
-                return DEFAULT_APP_CONFIG.vodafoneCashNumber;
-              }
-              return raw;
-            })(),
-            instapayHandle: (() => {
-              const raw = String(data.instapayHandle ?? '').trim();
-              if (!raw || raw === 'mammies@instapay' || raw === '01000000000' || raw === '01012345678') {
-                return DEFAULT_APP_CONFIG.instapayHandle;
-              }
-              return raw;
-            })(),
-            fawryServiceCode: String(data.fawryServiceCode ?? DEFAULT_APP_CONFIG.fawryServiceCode),
-            paymentInstructions: (() => {
-              const raw = String(data.paymentInstructions ?? '').trim();
-              if (!raw || raw.includes('01000000000') || raw.includes('01012345678')) {
-                return DEFAULT_APP_CONFIG.paymentInstructions;
-              }
-              return raw;
-            })(),
+            supportContact: 'shariifsay@gmail.com',
+            vodafoneCashNumber: '',
+            instapayHandle: '',
+            fawryServiceCode: '',
+            paymentInstructions: DEFAULT_APP_CONFIG.paymentInstructions,
             customStoreUrl: String(data.customStoreUrl ?? DEFAULT_APP_CONFIG.customStoreUrl),
             androidApkUrl: String(data.androidApkUrl ?? DEFAULT_APP_CONFIG.androidApkUrl),
-            customerServiceWhatsapp: (() => {
-              const raw = String(data.customerServiceWhatsapp ?? '').trim();
-              if (
-                !raw ||
-                raw === '201000000000' ||
-                raw === '01000000000' ||
-                raw === '201012345678' ||
-                raw === '01012345678' ||
-                raw === '201100460241' ||
-                raw === '01100460241'
-              ) {
-                return DEFAULT_APP_CONFIG.customerServiceWhatsapp;
-              }
-              return raw;
-            })(),
-            customerServicePhone: (() => {
-              const raw = String(data.customerServicePhone ?? '').trim();
-              if (
-                !raw ||
-                raw === '01000000000' ||
-                raw === '201000000000' ||
-                raw === '01012345678' ||
-                raw === '201012345678' ||
-                raw === '01100460241' ||
-                raw === '201100460241'
-              ) {
-                return DEFAULT_APP_CONFIG.customerServicePhone;
-              }
-              return raw;
-            })(),
-            customerServiceWelcomeMsg: String(data.customerServiceWelcomeMsg ?? DEFAULT_APP_CONFIG.customerServiceWelcomeMsg),
+            customerServiceWhatsapp: '',
+            customerServicePhone: '',
+            customerServiceWelcomeMsg: DEFAULT_APP_CONFIG.customerServiceWelcomeMsg,
             customerServiceEnabled: data.customerServiceEnabled !== false,
             activeServicesOrder: Array.isArray(data.activeServicesOrder) ? data.activeServicesOrder : DEFAULT_APP_CONFIG.activeServicesOrder,
             metaPixelId: String(data.metaPixelId ?? ''),
@@ -390,23 +344,13 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           } else {
             const existing = configSnap.data();
             const patch: Record<string, unknown> = {};
-            const staleWalletSet = new Set(['', '01000000000', '201000000000', '01012345678', '201012345678', 'mammies@instapay']);
-            const staleWaSet = new Set(['', '01000000000', '201000000000', '01012345678', '201012345678', '01100460241', '201100460241']);
-            if (staleWalletSet.has(String(existing.vodafoneCashNumber ?? '').trim())) {
-              patch.vodafoneCashNumber = DEFAULT_APP_CONFIG.vodafoneCashNumber;
-            }
-            if (staleWalletSet.has(String(existing.instapayHandle ?? '').trim())) {
-              patch.instapayHandle = DEFAULT_APP_CONFIG.instapayHandle;
-            }
-            if (staleWaSet.has(String(existing.customerServiceWhatsapp ?? '').trim())) {
-              patch.customerServiceWhatsapp = DEFAULT_APP_CONFIG.customerServiceWhatsapp;
-            }
-            if (staleWaSet.has(String(existing.customerServicePhone ?? '').trim())) {
-              patch.customerServicePhone = DEFAULT_APP_CONFIG.customerServicePhone;
-            }
-            if (existing.freeLaunchPromoEnabled === undefined) {
-              patch.freeLaunchPromoEnabled = true;
-            }
+            if (existing.vodafoneCashNumber) patch.vodafoneCashNumber = '';
+            if (existing.instapayHandle) patch.instapayHandle = '';
+            if (existing.fawryServiceCode) patch.fawryServiceCode = '';
+            if (existing.customerServiceWhatsapp) patch.customerServiceWhatsapp = '';
+            if (existing.customerServicePhone) patch.customerServicePhone = '';
+            if (!existing.freeTrialHours || Number(existing.freeTrialHours) < 72) patch.freeTrialHours = 72;
+            if (existing.freeLaunchPromoEnabled === true) patch.freeLaunchPromoEnabled = false;
             if (Object.keys(patch).length > 0) {
               patch.updatedBy = uid;
               patch.updatedAt = serverTimestamp();
@@ -761,7 +705,7 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const { isTrialExpired: rawExpired, trialRemainingHours } = computeTrialStatus(
     userCreatedAt,
-    appConfig.freeTrialHours || 24
+    appConfig.freeTrialHours || 72
   );
 
   const isTrialExpired =

@@ -253,8 +253,8 @@ export const OrderHistory: React.FC<OrderHistoryProps> = ({
           </h3>
           <p className="text-xs text-stone-500 dark:text-stone-400">
             {isAr
-              ? 'متابعة سجل الطلبات المسجلة سابقاً على الحساب (النسخة الحالية مجانية للتجربة بدون دفع إلكتروني).'
-              : 'View previously recorded orders on your account.'}
+              ? 'متابعة حالة طلبات واشتراكات حسابكِ في ماميز.'
+              : 'Track your Mammies subscription orders.'}
           </p>
         </div>
 
@@ -469,20 +469,6 @@ export const OrderHistory: React.FC<OrderHistoryProps> = ({
                         ? 'تم تفعيل الطلب المسجل على الحساب.'
                         : 'الطلب قيد المراجعة من الإدارة.'}
                     </div>
-                  )}
-
-                  {order.phone && (
-                    <a
-                      href={`https://wa.me/${order.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-                        `السلام عليكم، بخصوص طلب اشتراك تطبيق ماميز (${order.planTitle}) برقم عملية: ${order.transferRefNumber}...`
-                      )}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="min-h-[32px] px-3 rounded-lg border border-stone-200 dark:border-[#2E2A27] text-stone-700 dark:text-stone-300 hover:text-emerald-600 text-[11px] font-bold flex items-center gap-1.5 transition"
-                    >
-                      <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
-                      <span>{isAr ? 'مراسلة واتساب' : 'WhatsApp'}</span>
-                    </a>
                   )}
                 </div>
               </div>

@@ -34,7 +34,6 @@ export const EGYPT_BUSINESS_INFO = {
   addressEn: 'El Mokattam, Cairo, Egypt',
   emailPrimary: 'shariifsay@gmail.com',
   emailSecondary: 'shariifsay@gmail.com',
-  phoneDisplay: '01220711637 (+20 122 071 1637)',
   workingHoursAr: 'يومياً من 10:00 صباحاً حتى 10:00 مساءً بتوقيت القاهرة',
   workingHoursEn: 'Daily from 10:00 AM to 10:00 PM (Cairo Time)',
 };
@@ -84,14 +83,8 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
     }
   };
 
-  const rawSupportContact = (appConfig.supportContact || '').trim();
-  const supportEmail =
-    rawSupportContact.includes('@') && rawSupportContact.toLowerCase() !== 'support@mammies.app'
-      ? rawSupportContact
-      : EGYPT_BUSINESS_INFO.emailPrimary;
-  const hasSecondaryEmail =
-    EGYPT_BUSINESS_INFO.emailSecondary.toLowerCase() !== supportEmail.toLowerCase();
-  const supportPhone = appConfig.customerServicePhone || '01220711637';
+  const supportEmail = EGYPT_BUSINESS_INFO.emailPrimary;
+  const hasSecondaryEmail = false;
 
   const navTabs: Array<{ id: CompliancePageId; href: string; labelAr: string; labelEn: string }> = [
     { id: 'contact', href: '/contact', labelAr: 'العنوان والتواصل في مصر', labelEn: 'Contact & Egypt Address' },
@@ -232,11 +225,13 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
 
             <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-1.5">
               <div className="flex items-center gap-2 text-xs font-black text-[#FF7900]">
-                <Phone className="w-4 h-4" />
-                <span>{isAr ? 'رقم الهاتف وخدمة العملاء (واتساب واتصال)' : 'Phone & WhatsApp Support'}</span>
+                <ShieldCheck className="w-4 h-4" />
+                <span>{isAr ? 'قناة الدعم الرسمية' : 'Official Support Channel'}</span>
               </div>
-              <p className="text-sm font-bold text-[#111114] dark:text-white" dir="ltr">
-                {supportPhone} (+20 {supportPhone.replace(/^0/, '')})
+              <p className="text-sm font-bold text-[#111114] dark:text-white leading-relaxed">
+                {isAr
+                  ? 'نستقبل كافة الاستفسارات وطلبات الحساب عبر البريد الإلكتروني الرسمي أعلاه.'
+                  : 'All inquiries and account requests are handled via our official email above.'}
               </p>
             </div>
 
@@ -266,19 +261,18 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
             </h1>
             <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
               {isAr
-                ? 'النسخة الحالية مجانية للتجربة والتسويق، ولا توجد بوابة دفع إلكترونية مفعّلة حالياً، كما أن شراء الباقات غير متاح الآن.'
-                : 'The current version is free for marketing and trial. No online payment gateway is active yet and purchasing is currently disabled.'}
+                ? 'ابدئي بفترة مجانية كاملة لمدة 3 أيام، وبعدها اختاري الباقة الشهرية المناسبة لعدد هواتف أبنائكِ بتفعيل تلقائي فوري.'
+                : 'Start with a full 3-day free trial, then select the monthly plan matching your child phones with instant automatic activation.'}
             </p>
           </div>
 
-          {/* Honest Notice Banner */}
           <div className="p-4 sm:p-5 rounded-2xl orange-luxury-card border border-[#FF7900]/45 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-2.5 text-xs sm:text-sm font-bold leading-relaxed">
               <Info className="w-5 h-5 text-[#FF7900] shrink-0 mt-0.5" />
               <span>
                 {isAr
-                  ? 'لا توجد بوابة دفع إلكترونية مفعّلة حالياً (غير متاح الدفع عبر البطاقات البنكية أو المحافظ الآن). النسخة الحالية مجانية للتسويق والتجربة، والأسعار بالأسفل تمثل الخطة المستقبلية المخطط لها فقط.'
-                  : 'No online payment gateway is active right now. The current version is free for marketing and trial, and prices below are planned future tiers only.'}
+                  ? 'ماميز — عينكِ التي لا تنام على أسرتكِ. استمتعي بتجربة كاملة لمدة 3 أيام، وادفعي إلكترونياً بأمان تام عند اختيار باقتكِ الشهرية.'
+                  : 'Mammies watches over your family every day. Enjoy a 3-day free trial and secure online checkout when selecting your monthly plan.'}
               </span>
             </div>
             <button
@@ -286,7 +280,7 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
               onClick={onOpenStore}
               className="min-h-[42px] px-4 rounded-xl orange-luxury-accent hover:opacity-95 text-white text-xs font-black whitespace-nowrap cursor-pointer shrink-0"
             >
-              {isAr ? 'صفحة الباقات والتطبيق' : 'Open App Plans'}
+              {isAr ? 'عرض الباقات والاشتراك' : 'Open Plans'}
             </button>
           </div>
 
@@ -354,7 +348,7 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
                       {plan.price}
                     </span>
                     <span className="text-xs font-black text-[#FF7900]">
-                      {isAr ? 'ج.م / شهرياً (خطة مستقبلية)' : 'EGP / month (planned)'}
+                      {isAr ? 'ج.م / شهرياً' : 'EGP / month'}
                     </span>
                   </div>
                   <ul className="space-y-2 text-xs font-bold text-neutral-700 dark:text-neutral-200 pt-1">
@@ -367,17 +361,21 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
                   </ul>
                 </div>
 
-                <div className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-neutral-200/70 dark:bg-white/10 text-neutral-700 dark:text-neutral-200 text-xs font-black flex items-center justify-center text-center">
-                  {isAr ? 'غير متاح للشراء حالياً — النسخة مجانية' : 'Not purchasable yet — Free Version'}
-                </div>
+                <button
+                  type="button"
+                  onClick={onOpenStore}
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[#FF7900] hover:bg-[#e66d00] text-white text-xs font-black flex items-center justify-center text-center cursor-pointer transition"
+                >
+                  {isAr ? 'ابدئي تجربتكِ 3 أيام مجاناً' : 'Start 3-Day Free Trial'}
+                </button>
               </div>
             ))}
           </div>
 
           <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 text-xs font-bold text-neutral-700 dark:text-neutral-200 leading-relaxed">
             {isAr
-              ? 'ملاحظة: سعر أي هاتف إضافي فوق 3 هواتف في الخطة المستقبلية هو +50 ج.م شهرياً. حالياً التطبيق مجاني للتجربة والتسويق ولا توجد بوابة دفع إلكترونية مفعّلة.'
-              : 'Note: Each additional child device above 3 phones is planned at +50 EGP/month. Currently the app is free for marketing & trial with no active online payment gateway.'}
+              ? 'ملاحظة: سعر أي هاتف إضافي فوق 3 هواتف هو +50 ج.م شهرياً. تبدأ كل الحسابات الجديدة بفترة تجربة مجانية لمدة 3 أيام مع تفعيل تلقائي فوري عند الاشتراك.'
+              : 'Note: Each additional child device above 3 phones is +50 EGP/month. All new accounts start with a 3-day free trial and instant activation on checkout.'}
           </div>
         </section>
       )}
@@ -397,42 +395,42 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
             </h1>
             <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
               {isAr
-                ? 'تنويه مهم: النسخة الحالية مجانية للتجربة والتسويق ولا توجد أي مدفوعات إلكترونية مفعّلة الآن. تسري هذه السياسة فور تفعيل الاشتراكات المدفوعة وبوابة الدفع رسمياً.'
-                : 'Notice: The current version is free for trial and marketing with no active online payments yet. This policy takes effect once paid subscriptions are officially activated.'}
+                ? 'توفر منصة ماميز فترة تجربة مجانية كاملة لمدة 3 أيام قبل أي اشتراك، وتضمن سياسة واضحة وعادلة لمراجعة طلبات الاسترجاع.'
+                : 'Mammies offers a full 3-day free trial before any subscription, backed by a clear and fair refund review policy.'}
             </p>
           </div>
 
           <div className="space-y-4 text-xs sm:text-sm text-neutral-700 dark:text-neutral-200 leading-relaxed">
             <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-1.5">
               <h2 className="font-black text-[#111114] dark:text-white">
-                {isAr ? '1. الوضع الحالي للتطبيق:' : '1. Current App Status:'}
+                {isAr ? '1. فترة التجربة المجانية (3 أيام):' : '1. 3-Day Free Trial:'}
               </h2>
               <p>
                 {isAr
-                  ? 'لا يتم تحصيل أي رسوم مالية عبر الموقع أو التطبيق في النسخة الحالية، ولا توجد بوابة دفع مفعّلة لاستقبال مدفوعات الآن.'
-                  : 'No fees are collected in the current version, and no online payment gateway is active yet.'}
+                  ? 'يحصل كل حساب جديد على 3 أيام مجانية لتجربة كافة أدوات التطبيق والتأكد من مناسبتها لأسرتكِ دون أي التزام.'
+                  : 'Every new account receives 3 free days to explore all family features without obligation.'}
               </p>
             </div>
 
             <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-1.5">
               <h2 className="font-black text-[#111114] dark:text-white">
-                {isAr ? '2. الاسترجاع بعد تفعيل الاشتراكات المدفوعة مستقبلاً:' : '2. Future Refund Rules:'}
+                {isAr ? '2. طلبات الاسترجاع ومراجعة الفواتير:' : '2. Refund & Billing Review:'}
               </h2>
               <p>
                 {isAr
-                  ? 'عند تفعيل الدفع الإلكتروني مستقبلاً، يحق للمستخدم طلب مراجعة أو استرداد قيمة الاشتراك في حالة عدم تفعيل الخدمة أو حدوث خطأ في الخصم أو عطل تقني يمنع الاستخدام الأساسي.'
-                  : 'Once online payments are activated in the future, users may request a refund review if service fails to activate, a billing error occurs, or a core technical issue prevents usage.'}
+                  ? 'يحق للمستخدم طلب مراجعة أو استرداد قيمة الاشتراك في حالة عدم تفعيل الخدمة تلقائياً أو حدوث خطأ في الخصم أو عطل تقني يمنع الاستخدام الأساسي.'
+                  : 'Users may request a refund review if service fails to activate, a billing error occurs, or a core technical issue prevents usage.'}
               </p>
             </div>
 
             <div className="p-4 rounded-2xl bg-[#FFF4EB] dark:bg-[#FF7900]/10 border border-[#FF7900]/40 space-y-1.5">
               <h2 className="font-black text-[#FF7900]">
-                {isAr ? '3. التواصل لأي استفسار أو طلب:' : '3. Contact for Any Request:'}
+                {isAr ? '3. التواصل الرسمي:' : '3. Official Contact:'}
               </h2>
               <p>
                 {isAr
-                  ? `لأي استفسار أو طلب بخصوص الحساب، يمكنكِ التواصل معنا عبر البريد الإلكتروني (${supportEmail}${hasSecondaryEmail ? ` أو ${EGYPT_BUSINESS_INFO.emailSecondary}` : ''}) أو عبر الهاتف والواتساب (${supportPhone}).`
-                  : `For any inquiry or request, reach us at ${supportEmail}${hasSecondaryEmail ? ` (${EGYPT_BUSINESS_INFO.emailSecondary})` : ''} or ${supportPhone}.`}
+                  ? `لأي استفسار أو طلب بخصوص الحساب أو الفواتير، يرجى مراسلتنا عبر البريد الرسمي (${supportEmail}).`
+                  : `For any account or billing request, please email us at ${supportEmail}.`}
               </p>
             </div>
           </div>
@@ -498,12 +496,12 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
 
             <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-1.5">
               <h2 className="font-black text-[#111114] dark:text-white">
-                {isAr ? '2. حالة الباقات والدفع الإلكتروني:' : '2. Plans & Online Payment Status:'}
+                {isAr ? '2. الباقات والدفع الإلكتروني:' : '2. Plans & Online Payments:'}
               </h2>
               <p>
                 {isAr
-                  ? 'النسخة الحالية مجانية للتجربة والتسويق، ولا توجد أي بوابة دفع إلكترونية مفعّلة حالياً، ولا يطلب التطبيق إدخال أي بيانات بطاقات بنكية. الأسعار المعروضة في صفحة الباقات (99 ج.م لهاتف الابن، 150 ج.م لهاتفين، 200 ج.م لـ 3 هواتف، و+50 ج.م لأي هاتف إضافي) تمثل الخطة المستقبلية ولا تُتاح للشراء إلا بعد تفعيل بوابة الدفع رسمياً.'
-                  : 'The current version is free for marketing & trial. No online payment gateway is currently active and no card details are collected.'}
+                  ? 'تبدأ الحسابات الجديدة بفترة تجربة مجانية لمدة 3 أيام، وبعدها تتاح الباقات الشهرية (99 ج.م لهاتف الابن، 150 ج.م لهاتفين، 200 ج.م لـ 3 هواتف، و+50 ج.م لأي هاتف إضافي) عبر صفحة دفع إلكتروني آمنة وتفعيل تلقائي فوري دون أي تجديد تلقائي خفي.'
+                  : 'New accounts receive a 3-day free trial, followed by monthly plans (99 / 150 / 200 EGP + 50 EGP per extra device) via secure online checkout with instant activation and no hidden auto-charges.'}
               </p>
             </div>
 
@@ -613,8 +611,8 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
               </h2>
               <p>
                 {isAr
-                  ? `العنوان: ${EGYPT_BUSINESS_INFO.addressAr} — البريد: ${supportEmail} — الهاتف: ${supportPhone}.`
-                  : `Address: ${EGYPT_BUSINESS_INFO.addressEn} — Email: ${supportEmail} — Phone: ${supportPhone}.`}
+                  ? `العنوان: ${EGYPT_BUSINESS_INFO.addressAr} — البريد الرسمي: ${supportEmail}.`
+                  : `Address: ${EGYPT_BUSINESS_INFO.addressEn} — Official Email: ${supportEmail}.`}
               </p>
             </div>
           </div>

@@ -3,12 +3,11 @@ import {
   Crown,
   Check,
   ShieldCheck,
-  MessageCircle,
+  Mail,
   Sparkles,
   Clock,
   ArrowRight,
   ArrowLeft,
-  Info,
   Minus,
   Plus,
   Loader2,
@@ -113,12 +112,7 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
       ? 'باقة هاتف الأم + 3 هواتف للأبناء'
       : `باقة 3 هواتف + ${deviceCount - 3} ${deviceCount - 3 === 1 ? 'هاتف إضافي' : 'هواتف إضافية'}`;
 
-  const rawWhatsapp = appConfig.customerServiceWhatsapp || '201220711637';
-  const digitsWhatsapp = rawWhatsapp.replace(/[^0-9]/g, '');
-  const cleanWhatsapp =
-    digitsWhatsapp.startsWith('01') && digitsWhatsapp.length === 11
-      ? `2${digitsWhatsapp}`
-      : digitsWhatsapp || '201220711637';
+  const supportEmail = 'shariifsay@gmail.com';
 
   const plannedTiers: Array<{
     id: PaidPlanKey;
@@ -369,39 +363,27 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
             </div>
           )}
 
-          {/* Hero Banner — Adapts cleanly when live payments are enabled */}
+          {/* Hero Banner — Established Global Brand Tone */}
           <div className="rounded-3xl orange-luxury-card border border-[#FF7900]/45 p-6 sm:p-8 space-y-4 text-start">
             <div className="flex items-center gap-2 text-xs sm:text-sm font-black text-[#FF7900]">
-              <Info className="w-5 h-5 shrink-0" />
+              <ShieldCheck className="w-5 h-5 shrink-0" />
               <span>
-                {paymentsLive
-                  ? isAr
-                    ? 'دفع إلكتروني آمن وتفعيل تلقائي فوري'
-                    : 'Secure Online Payment & Instant Activation'
-                  : isAr
-                  ? 'تنبيه مهم بخصوص الاشتراك والدفع'
-                  : 'Important Notice About Subscription & Payments'}
+                {isAr
+                  ? 'تجربة مجانية 3 أيام · تفعيل تلقائي فوري'
+                  : '3-Day Free Trial · Instant Automatic Activation'}
               </span>
             </div>
 
             <h1 className="text-2xl sm:text-3xl font-black text-white leading-snug">
-              {paymentsLive
-                ? isAr
-                  ? 'اختاري الباقة المناسبة لعائلتكِ وفعّلي حسابكِ فوراً'
-                  : 'Choose Your Family Plan & Activate Instantly'
-                : isAr
-                ? 'النسخة الحالية من ماميز مجانية للتجربة والتسويق'
-                : 'Current Mammies Version Is Free for Trial & Marketing'}
+              {isAr
+                ? 'جرّبي ماميز 3 أيام مجاناً — لأن ده عينكِ اللي مش هتنام عن أسرتكِ'
+                : 'Try Mammies Free for 3 Days — Always Watching Over Your Family'}
             </h1>
 
             <p className="text-sm sm:text-base text-neutral-200 leading-relaxed max-w-3xl">
-              {paymentsLive
-                ? isAr
-                  ? 'الدفع يتم عبر صفحة دفع آمنة ومعتمدة. بمجرد إتمام العملية، يتم تفعيل باقتكِ تلقائياً على حسابكِ في الموقع والتطبيق بدون انتظار.'
-                  : 'Payments are processed via a secure checkout page. Once completed, your plan activates automatically across web and mobile.'
-                : isAr
-                ? 'لا توجد أي بوابة دفع إلكترونية مفعّلة حالياً، وشراء الباقات المدفوعة غير متاح في الوقت الحالي. يمكنكِ إنشاء حساب والبدء مجاناً لتجربة الأدوات المتوفرة بدون إدخال أي بطاقة بنكية أو تحويل مالي.'
-                : 'There is no active online payment gateway right now, and paid package purchasing is currently unavailable. You can register and use the current version for free without any payment or card.'}
+              {isAr
+                ? 'ابدئي بفترة تجربة كاملة لمدة 3 أيام، وبعدها اختاري الباقة المناسبة لعدد هواتف أبنائكِ مع دفع إلكتروني آمن وتفعيل تلقائي فوري على حسابكِ في الموقع والتطبيق.'
+                : 'Start with a full 3-day free trial, then choose the plan that fits your family with secure online checkout and instant automatic activation across web and mobile.'}
             </p>
 
             <div className="pt-1 flex flex-wrap items-center gap-3">
@@ -411,20 +393,8 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
                 className="min-h-[48px] px-6 rounded-2xl orange-luxury-accent hover:opacity-95 text-white font-black text-sm sm:text-base transition flex items-center gap-2 cursor-pointer shadow-md"
               >
                 <Sparkles className="w-4 h-4 shrink-0" />
-                <span>{user ? (isAr ? 'افتحي رادار الأسرة' : 'Open Family Radar') : isAr ? 'ابدئي مجاناً' : 'Start Free'}</span>
+                <span>{user ? (isAr ? 'افتحي رادار الأسرة' : 'Open Family Radar') : isAr ? 'ابدئي تجربتكِ 3 أيام' : 'Start 3-Day Trial'}</span>
               </button>
-
-              <a
-                href={`https://wa.me/${cleanWhatsapp}?text=${encodeURIComponent(
-                  'السلام عليكم، أستفسر عن باقات الاشتراك في تطبيق ماميز'
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="min-h-[48px] px-5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs sm:text-sm flex items-center gap-2 transition"
-              >
-                <MessageCircle className="w-4 h-4 text-[#FF7900]" />
-                <span>{isAr ? 'تواصل عبر واتساب' : 'WhatsApp Support'}</span>
-              </a>
             </div>
           </div>
 
@@ -432,31 +402,17 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
           <div className="space-y-4">
             <div className="space-y-1">
               <div className="text-xs sm:text-sm font-black text-[#FF7900]">
-                {paymentsLive
-                  ? isAr
-                    ? 'باقات ماميز الشهرية'
-                    : 'Mammies Monthly Plans'
-                  : isAr
-                  ? 'أسعار مقترحة للخطة المستقبلية (غير متاحة للشراء حالياً)'
-                  : 'Planned Future Pricing (Not Available for Purchase Yet)'}
+                {isAr ? 'باقات ماميز الشهرية' : 'Mammies Monthly Plans'}
               </div>
               <h2 className="text-xl sm:text-2xl font-black text-[#111114] dark:text-white">
-                {paymentsLive
-                  ? isAr
-                    ? 'باقات واضحة حسب عدد هواتف الأبناء'
-                    : 'Clear Plans by Number of Child Phones'
-                  : isAr
-                  ? 'هيكل الباقات المخطط تفعيله لاحقاً عند إتاحة الدفع الإلكتروني'
-                  : 'Future Packages Planned After Payment Activation'}
+                {isAr
+                  ? 'باقات مرنة وواضحة حسب عدد هواتف الأبناء'
+                  : 'Flexible Plans by Number of Child Phones'}
               </h2>
               <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
-                {paymentsLive
-                  ? isAr
-                    ? 'اختاري الباقة المناسبة وسيتم تحويلكِ لصفحة الدفع الآمنة والتفعيل التلقائي الفوري لحسابكِ.'
-                    : 'Select your plan to proceed to secure checkout and instant automatic activation.'
-                  : isAr
-                  ? 'الأسعار التالية للعرض التوضيحي للخطة المستقبلية فقط، ولا يوجد دفع أو اشتراك مدفوع مفعّل الآن.'
-                  : 'The following tiers are informational only for future release; online purchasing is not currently active.'}
+                {isAr
+                  ? 'بعد تجربتكِ المجانية لمدة 3 أيام، اختاري باقتكِ وسيتم التفعيل تلقائياً على حسابكِ فوراً.'
+                  : 'After your 3-day free trial, select your plan for instant automatic activation.'}
               </p>
             </div>
 
@@ -487,13 +443,7 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
                           {tier.priceEgp}
                         </span>
                         <span className="text-xs font-black text-[#FF7900]">
-                          {paymentsLive
-                            ? isAr
-                              ? 'ج.م / شهرياً'
-                              : 'EGP / month'
-                            : isAr
-                            ? 'ج.م / شهرياً (مستقبلاً)'
-                            : 'EGP / month (planned)'}
+                          {isAr ? 'ج.م / شهرياً' : 'EGP / month'}
                         </span>
                       </div>
 
@@ -526,9 +476,13 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
                         </span>
                       </button>
                     ) : (
-                      <div className="min-h-[44px] px-4 py-2.5 rounded-xl bg-neutral-100 dark:bg-white/10 border border-neutral-200 dark:border-white/10 text-neutral-700 dark:text-neutral-200 text-xs font-black flex items-center justify-center text-center">
-                        {isAr ? 'غير متاح للشراء حالياً — النسخة مجانية للتجربة' : 'Not purchasable yet — Free Trial Active'}
-                      </div>
+                      <button
+                        type="button"
+                        onClick={handleStartFree}
+                        className="min-h-[46px] px-4 py-2.5 rounded-xl bg-[#111114] dark:bg-white/10 hover:bg-[#FF7900] text-white text-xs sm:text-sm font-black flex items-center justify-center transition cursor-pointer"
+                      >
+                        {isAr ? 'ابدئي تجربتكِ 3 أيام مجاناً' : 'Start 3-Day Free Trial'}
+                      </button>
                     )}
                   </div>
                 );
@@ -540,13 +494,7 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="text-xs font-black text-[#FF7900]">
-                    {paymentsLive
-                      ? isAr
-                        ? 'حاسبة باقة العائلة'
-                        : 'Family Device Plan Calculator'
-                      : isAr
-                      ? 'حاسبة باقة العائلة (للخطة المستقبلية)'
-                      : 'Family Device Plan Calculator (Planned)'}
+                    {isAr ? 'حاسبة باقة العائلة' : 'Family Device Plan Calculator'}
                   </div>
                   <h3 className="text-base sm:text-lg font-black text-[#111114] dark:text-white">
                     {isAr ? 'كم هاتف للأبناء تحتاجين ربطه؟' : 'How many child phones do you want to link?'}
@@ -586,13 +534,7 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
                       {calcPriceEgp}
                     </div>
                     <div className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400 mt-1">
-                      {paymentsLive
-                        ? isAr
-                          ? 'ج.م / شهرياً'
-                          : 'EGP / mo'
-                        : isAr
-                        ? 'ج.م / شهرياً (مخطط)'
-                        : 'EGP / mo (planned)'}
+                      {isAr ? 'ج.م / شهرياً' : 'EGP / mo'}
                     </div>
                   </div>
 
@@ -615,23 +557,13 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
                   <div className="font-black text-[#111114] dark:text-white flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-[#FF7900]" />
                     <span>
-                      {paymentsLive
-                        ? isAr
-                          ? 'تفعيل فوري بعد الدفع'
-                          : 'Instant Activation'
-                        : isAr
-                        ? 'مجانية بالكامل حالياً'
-                        : 'Free Right Now'}
+                      {isAr ? '3 أيام تجربة مجانية وتفعيل فوري' : '3-Day Trial & Instant Activation'}
                     </span>
                   </div>
                   <div className="text-[11px] text-neutral-600 dark:text-neutral-400">
-                    {paymentsLive
-                      ? isAr
-                        ? 'يتفعّل حسابكِ تلقائياً فور تأكيد العملية'
-                        : 'Your account unlocks automatically after confirmation'
-                      : isAr
-                      ? 'لا يُطلب منكِ إدخال أي بطاقة بنكية أو دفع أي رسوم الآن'
-                      : 'No card or payment is required during the free period'}
+                    {isAr
+                      ? 'استمتعي بكل المزايا لمدة 3 أيام، ويتفعّل اشتراككِ تلقائياً فور تأكيد العملية'
+                      : 'Enjoy full access for 3 days, with automatic activation upon checkout'}
                   </div>
                 </div>
 
@@ -662,30 +594,27 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
             </div>
           </div>
 
-          {/* Honest Support Strip */}
+          {/* Official Email Support Strip */}
           <div className="p-5 rounded-3xl orange-surface-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="text-sm sm:text-base font-black text-[#111114] dark:text-white flex items-center gap-2">
                 <ShieldCheck className="w-5 h-5 text-[#FF7900] shrink-0" />
-                <span>{isAr ? 'محتاجة مساعدة في التسجيل أو ربط الهاتف؟' : 'Need help signing up or linking a phone?'}</span>
+                <span>{isAr ? 'محتاجة مساعدة في الحساب أو ربط الهاتف؟' : 'Need help with your account or phone pairing?'}</span>
               </div>
               <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
                 {isAr
-                  ? 'تواصلي معنا مباشرة عبر واتساب لأي سؤال عن خطوات الربط أو الباقات المتاحة.'
-                  : 'Message us on WhatsApp anytime for onboarding help or plan questions.'}
+                  ? 'راسلينا عبر البريد الرسمي وسنرد عليكِ في أسرع وقت.'
+                  : 'Email our official support team anytime and we will get back to you promptly.'}
               </p>
             </div>
 
             <a
-              href={`https://wa.me/${cleanWhatsapp}?text=${encodeURIComponent(
-                'السلام عليكم، أحتاج مساعدة في تطبيق ماميز'
-              )}`}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={`mailto:${supportEmail}`}
               className="group min-h-[44px] px-5 rounded-xl bg-[#111114] dark:bg-white/10 hover:bg-[#FF7900] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition shrink-0"
+              dir="ltr"
             >
-              <MessageCircle className="w-4 h-4 text-[#FF7900] group-hover:text-white transition-colors" />
-              <span>{isAr ? 'واتساب خدمة العملاء' : 'WhatsApp Support'}</span>
+              <Mail className="w-4 h-4 text-[#FF7900] group-hover:text-white transition-colors" />
+              <span>{supportEmail}</span>
             </a>
           </div>
         </>

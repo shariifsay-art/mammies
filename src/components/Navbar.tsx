@@ -225,7 +225,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           ? 'مالك التطبيق'
                           : 'Owner'
                         : isAr
-                        ? 'النسخة المجانية للتجربة'
+                        ? 'تجربة 3 أيام مجاناً'
                         : 'Free Trial Version'}
                     </div>
                   </div>

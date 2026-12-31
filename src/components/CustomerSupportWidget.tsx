@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
-  MessageCircle,
-  Phone,
+  Mail,
   X,
   Send,
   Sparkles,
@@ -16,6 +15,8 @@ interface CustomerSupportWidgetProps {
   theme?: Theme;
   onOpenClinic?: () => void;
 }
+
+const SUPPORT_EMAIL = 'shariifsay@gmail.com';
 
 export const CustomerSupportWidget: React.FC<CustomerSupportWidgetProps> = ({
   language = 'ar',
@@ -34,21 +35,13 @@ export const CustomerSupportWidget: React.FC<CustomerSupportWidgetProps> = ({
     return null;
   }
 
-  const rawWhatsapp = appConfig.customerServiceWhatsapp || '201220711637';
-  const digitsWhatsapp = rawWhatsapp.replace(/[^0-9]/g, '');
-  const cleanWhatsapp = digitsWhatsapp.startsWith('01') && digitsWhatsapp.length === 11
-    ? `2${digitsWhatsapp}`
-    : digitsWhatsapp || '201220711637';
-  const rawPhone = appConfig.customerServicePhone || '01220711637';
-
-  const handleSendToWhatsApp = (customMsg?: string) => {
+  const handleSendEmail = (customMsg?: string) => {
     const text = (customMsg || inquiryText).trim();
-    const finalMsg = text
-      ? `السلام عليكم، استفسار بخصوص تطبيق ماميز: ${text}`
-      : 'السلام عليكم، أحتاج مساعدة واستفسار بخصوص تطبيق ماميز.';
-    const encoded = encodeURIComponent(finalMsg);
-    const waUrl = `https://wa.me/${cleanWhatsapp}?text=${encoded}`;
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    const subject = encodeURIComponent('استفسار من تطبيق ماميز (Mammies)');
+    const body = encodeURIComponent(
+      text || 'مرحباً فريق دعم ماميز، أحتاج مساعدة بخصوص حسابي.'
+    );
+    window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
     setSentSuccess(true);
     setTimeout(() => setSentSuccess(false), 3000);
   };
@@ -61,18 +54,18 @@ export const CustomerSupportWidget: React.FC<CustomerSupportWidgetProps> = ({
           <button
             type="button"
             onClick={() => setIsOpen(true)}
-            aria-label={isAr ? 'صندوق حوار خدمة العملاء' : 'Customer Service'}
+            aria-label={isAr ? 'دعم ماميز' : 'Mammies Support'}
             className="min-w-[44px] min-h-[44px] flex items-center justify-center gap-2 px-3 sm:px-3.5 py-2.5 rounded-2xl bg-[#111114] hover:bg-[#1E1E24] text-white shadow-xl transition duration-200 cursor-pointer border border-[#FF7900]/45 group"
           >
             <Headphones className="w-4 h-4 text-[#FF7900] shrink-0 transition-transform group-hover:scale-110" />
             <span className="text-xs font-black hidden sm:inline">
-              {isAr ? 'خدمة العملاء' : 'Support'}
+              {isAr ? 'الدعم' : 'Support'}
             </span>
           </button>
         </div>
       )}
 
-      {/* Customer Service Dialog Box */}
+      {/* Email & Smart Assistant Support Box */}
       {isOpen && (
         <div className="fixed inset-0 sm:inset-auto sm:bottom-20 sm:start-6 z-50 flex items-end sm:items-auto justify-center sm:justify-start p-3 sm:p-0">
           <div
@@ -91,12 +84,10 @@ export const CustomerSupportWidget: React.FC<CustomerSupportWidgetProps> = ({
                 </div>
                 <div>
                   <h3 className="text-sm font-black">
-                    {isAr ? 'صندوق خدمة عملاء ماميز' : 'Mammies Customer Care'}
+                    {isAr ? 'دعم عملاء ماميز' : 'Mammies Support'}
                   </h3>
-                  <div className="flex items-center gap-1.5 text-[10px] text-[#FF7900] font-bold">
-                    <span>
-                      {isAr ? 'دعم عبر واتساب والهاتف' : 'WhatsApp & Phone Support'}
-                    </span>
+                  <div className="text-[10px] text-[#FF7900] font-bold">
+                    {isAr ? 'تواصل رسمي عبر البريد الإلكتروني' : 'Official Email Support'}
                   </div>
                 </div>
               </div>
@@ -113,7 +104,6 @@ export const CustomerSupportWidget: React.FC<CustomerSupportWidgetProps> = ({
 
             {/* Content Body */}
             <div className="p-4 space-y-3.5 text-xs">
-              {/* Welcome Message from App Owner */}
               <div
                 className={`p-3 rounded-2xl border text-xs leading-relaxed ${
                   isDark
@@ -122,30 +112,18 @@ export const CustomerSupportWidget: React.FC<CustomerSupportWidgetProps> = ({
                 }`}
               >
                 {appConfig.customerServiceWelcomeMsg ||
-                  'أهلاً بكِ في خدمة عملاء ماميز! كيف يمكننا مساعدتكِ اليوم؟ يسعدنا الإجابة على استفساراتكِ ومساعدتكِ في استخدام التطبيق أو ربط الهواتف.'}
+                  'أهلاً بكِ في دعم ماميز! يسعدنا مساعدتكِ عبر البريد الرسمي أو المستشارة الذكية.'}
               </div>
 
-              {/* Quick Communication Actions */}
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleSendToWhatsApp()}
-                  className="min-h-[42px] px-3 py-2 rounded-xl orange-luxury-accent hover:opacity-95 text-white font-black flex items-center justify-center gap-1.5 cursor-pointer transition text-[11px]"
-                >
-                  <MessageCircle className="w-4 h-4 shrink-0" />
-                  <span>{isAr ? 'تواصل عبر واتساب' : 'WhatsApp'}</span>
-                </button>
+              <a
+                href={`mailto:${SUPPORT_EMAIL}`}
+                className="w-full min-h-[42px] px-3 py-2 rounded-xl orange-luxury-accent hover:opacity-95 text-white font-black flex items-center justify-center gap-2 transition text-xs"
+                dir="ltr"
+              >
+                <Mail className="w-4 h-4 shrink-0" />
+                <span>{SUPPORT_EMAIL}</span>
+              </a>
 
-                <a
-                  href={`tel:${rawPhone}`}
-                  className="min-h-[42px] px-3 py-2 rounded-xl bg-[#111114] hover:bg-[#1E1E24] border border-white/10 text-white font-bold flex items-center justify-center gap-1.5 text-[11px] transition"
-                >
-                  <Phone className="w-3.5 h-3.5 text-[#FF7900] shrink-0" />
-                  <span>{isAr ? 'اتصال هاتفي' : 'Call Support'}</span>
-                </a>
-              </div>
-
-              {/* Instant Smart Clinic Shortcut */}
               {onOpenClinic && (
                 <button
                   type="button"
@@ -174,10 +152,9 @@ export const CustomerSupportWidget: React.FC<CustomerSupportWidgetProps> = ({
                 </button>
               )}
 
-              {/* Inquiry Input Box */}
               <div className="space-y-1.5 pt-1 border-t border-neutral-200 dark:border-white/10">
                 <label className="text-[11px] font-bold text-neutral-600 dark:text-neutral-300 block">
-                  {isAr ? 'أو اكتبي استفساركِ لإرساله عبر واتساب:' : 'Or type your question for WhatsApp:'}
+                  {isAr ? 'أو اكتبي رسالتكِ لإرسالها إلى الدعم:' : 'Or send your message to support:'}
                 </label>
                 <div className="flex gap-1.5">
                   <input
@@ -185,7 +162,7 @@ export const CustomerSupportWidget: React.FC<CustomerSupportWidgetProps> = ({
                     value={inquiryText}
                     onChange={(e) => setInquiryText(e.target.value)}
                     onKeyDown={(e) => {
-                      if (e.key === 'Enter') handleSendToWhatsApp();
+                      if (e.key === 'Enter') handleSendEmail();
                     }}
                     placeholder={isAr ? 'اكتبي سؤالكِ هنا...' : 'Type your question...'}
                     className={`flex-1 min-h-[38px] px-3 rounded-xl border text-xs ${
@@ -196,9 +173,9 @@ export const CustomerSupportWidget: React.FC<CustomerSupportWidgetProps> = ({
                   />
                   <button
                     type="button"
-                    onClick={() => handleSendToWhatsApp()}
+                    onClick={() => handleSendEmail()}
                     className="min-w-[44px] min-h-[44px] px-3.5 rounded-xl bg-[#FF7900] hover:bg-[#E56800] text-white font-bold flex items-center justify-center cursor-pointer transition shrink-0"
-                    title={isAr ? 'إرسال إلى واتساب الإدارة' : 'Send'}
+                    title={isAr ? 'إرسال بالبريد الإلكتروني' : 'Send email'}
                   >
                     <Send className="w-3.5 h-3.5" />
                   </button>
@@ -207,7 +184,7 @@ export const CustomerSupportWidget: React.FC<CustomerSupportWidgetProps> = ({
                 {sentSuccess && (
                   <div className="flex items-center gap-1.5 text-[#FF7900] text-[11px] font-bold mt-1">
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>{isAr ? 'تم فتح تطبيق واتساب للتواصل!' : 'Opened WhatsApp!'}</span>
+                    <span>{isAr ? 'تم تجهيز الرسالة للبريد الرسمي!' : 'Draft opened in your email app!'}</span>
                   </div>
                 )}
               </div>
