@@ -66,14 +66,14 @@ export const Footer: React.FC<FooterProps> = ({
   };
 
   return (
-    <footer className="border-t border-[#FF7900]/30 bg-[#111114] text-white py-10 px-4 sm:px-6 lg:px-8 text-sm transition-colors duration-200">
+    <footer className="border-t border-[#ECEEF2] dark:border-white/10 bg-white dark:bg-[#17191E] text-[#14181F] dark:text-white py-10 px-4 sm:px-6 lg:px-8 text-sm transition-colors duration-200">
       <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
         <div className="space-y-1.5 text-center sm:text-right">
-          <div className="flex items-center justify-center sm:justify-start gap-2 font-black text-base text-white">
+          <div className="flex items-center justify-center sm:justify-start gap-2 font-black text-base text-[#14181F] dark:text-white">
             <Heart className="w-5 h-5 text-[#FF7900] fill-current" strokeWidth={2.25} />
             <span>ماميز (Mammies) · رعاية الأم والأسرة</span>
           </div>
-          <p className="text-neutral-300 max-w-lg leading-relaxed text-xs sm:text-sm">
+          <p className="text-[#5A6270] dark:text-neutral-300 max-w-lg leading-relaxed text-xs sm:text-sm">
             تطبيق متكامل لمتابعة الرضيع والحمل، أدوات التربية للأبناء، وأمان الأسرة بكل سهولة.
           </p>
         </div>
@@ -83,9 +83,9 @@ export const Footer: React.FC<FooterProps> = ({
             <button
               type="button"
               onClick={onOpenInstallInstructions}
-              className="min-h-[44px] px-4 rounded-xl orange-luxury-subcard text-white font-bold text-xs transition flex items-center gap-2 cursor-pointer"
+              className="min-h-[44px] px-4 rounded-xl bg-[#F7F8FA] dark:bg-white/5 border border-[#ECEEF2] dark:border-white/10 hover:border-[#FF7900]/45 text-[#14181F] dark:text-white font-bold text-xs transition flex items-center gap-2 cursor-pointer"
             >
-              <Smartphone className="w-4 h-4 text-[#FF7900]" strokeWidth={2.25} />
+              <Smartphone className="w-4 h-4 text-[#FF7900]" strokeWidth={2.2} />
               <span>خطوات تثبيت الشاشة الرئيسية</span>
             </button>
           )}
@@ -94,9 +94,9 @@ export const Footer: React.FC<FooterProps> = ({
             <button
               type="button"
               onClick={onOpenDisclaimer}
-              className="min-h-[44px] px-4 rounded-xl orange-luxury-subcard text-white font-bold text-xs transition flex items-center gap-2 cursor-pointer"
+              className="min-h-[44px] px-4 rounded-xl bg-[#F7F8FA] dark:bg-white/5 border border-[#ECEEF2] dark:border-white/10 hover:border-[#FF7900]/45 text-[#14181F] dark:text-white font-bold text-xs transition flex items-center gap-2 cursor-pointer"
             >
-              <FileText className="w-4 h-4 text-[#FF7900]" strokeWidth={2.25} />
+              <FileText className="w-4 h-4 text-[#FF7900]" strokeWidth={2.2} />
               <span>إخلاء المسؤولية القانونية</span>
             </button>
           )}
@@ -105,9 +105,9 @@ export const Footer: React.FC<FooterProps> = ({
             <button
               type="button"
               onClick={onOpenPwaDiagnostics}
-              className="min-h-[44px] px-4 rounded-xl orange-luxury-subcard text-white font-bold text-xs transition flex items-center gap-2 cursor-pointer"
+              className="min-h-[44px] px-4 rounded-xl bg-[#F7F8FA] dark:bg-white/5 border border-[#ECEEF2] dark:border-white/10 hover:border-[#FF7900]/45 text-[#14181F] dark:text-white font-bold text-xs transition flex items-center gap-2 cursor-pointer"
             >
-              <Wrench className="w-4 h-4 text-[#FF7900]" strokeWidth={2.25} />
+              <Wrench className="w-4 h-4 text-[#FF7900]" strokeWidth={2.2} />
               <span>تحديث وصيانة التطبيق</span>
             </button>
           )}
@@ -124,14 +124,14 @@ export const Footer: React.FC<FooterProps> = ({
       </div>
 
       {/* CBE Compliance Bar: Direct Official Links + Egypt Address & Email */}
-      <div className="max-w-6xl mx-auto mt-6 pt-5 border-t border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center text-xs">
-        <div className="lg:col-span-6 space-y-1.5 text-center sm:text-right text-neutral-300">
+      <div className="max-w-6xl mx-auto mt-6 pt-5 border-t border-[#ECEEF2] dark:border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center text-xs">
+        <div className="lg:col-span-6 space-y-1.5 text-center sm:text-right text-[#4B5563] dark:text-neutral-300">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 font-bold">
             <MapPin className="w-3.5 h-3.5 text-[#FF7900] shrink-0" />
             <span>جمهورية مصر العربية — القاهرة، المقطم</span>
           </div>
-          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-neutral-300">
-            <a href={`mailto:${supportEmail}`} className="inline-flex items-center gap-1.5 hover:text-[#FF7900] transition" dir="ltr">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
+            <a href={`mailto:${supportEmail}`} className="inline-flex items-center gap-1.5 hover:text-[#FF7900] transition font-bold" dir="ltr">
               <Mail className="w-3.5 h-3.5 text-[#FF7900]" />
               <span>{supportEmail}</span>
             </a>
@@ -145,48 +145,48 @@ export const Footer: React.FC<FooterProps> = ({
           <a
             href="/pricing"
             onClick={(e) => handleComplianceLink(e, 'pricing')}
-            className="group min-h-[40px] px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#FF7900] text-white font-bold transition inline-flex items-center gap-1.5"
+            className="group min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F7F8FA] dark:bg-white/5 border border-[#ECEEF2] dark:border-white/10 hover:bg-[#FFF4EB] hover:border-[#FDE1C8] text-[#14181F] dark:text-white font-bold transition inline-flex items-center gap-1.5"
           >
-            <Tag className="w-3.5 h-3.5 text-[#FF7900] group-hover:text-white transition-colors" />
+            <Tag className="w-3.5 h-3.5 text-[#FF7900]" />
             <span>الباقات والأسعار</span>
           </a>
           <a
             href="/refund"
             onClick={(e) => handleComplianceLink(e, 'refund')}
-            className="group min-h-[40px] px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#FF7900] text-white font-bold transition inline-flex items-center gap-1.5"
+            className="group min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F7F8FA] dark:bg-white/5 border border-[#ECEEF2] dark:border-white/10 hover:bg-[#FFF4EB] hover:border-[#FDE1C8] text-[#14181F] dark:text-white font-bold transition inline-flex items-center gap-1.5"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-[#FF7900] group-hover:text-white transition-colors" />
+            <RefreshCw className="w-3.5 h-3.5 text-[#FF7900]" />
             <span>سياسة الاستبدال والاسترجاع</span>
           </a>
           <a
             href="/terms"
             onClick={(e) => handleComplianceLink(e, 'terms')}
-            className="group min-h-[40px] px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#FF7900] text-white font-bold transition inline-flex items-center gap-1.5"
+            className="group min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F7F8FA] dark:bg-white/5 border border-[#ECEEF2] dark:border-white/10 hover:bg-[#FFF4EB] hover:border-[#FDE1C8] text-[#14181F] dark:text-white font-bold transition inline-flex items-center gap-1.5"
           >
-            <FileText className="w-3.5 h-3.5 text-[#FF7900] group-hover:text-white transition-colors" />
+            <FileText className="w-3.5 h-3.5 text-[#FF7900]" />
             <span>الشروط والأحكام</span>
           </a>
           <a
             href="/privacy"
             onClick={(e) => handleComplianceLink(e, 'privacy')}
-            className="min-h-[40px] px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#FF7900] text-white font-bold transition inline-flex items-center"
+            className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F7F8FA] dark:bg-white/5 border border-[#ECEEF2] dark:border-white/10 hover:bg-[#FFF4EB] hover:border-[#FDE1C8] text-[#14181F] dark:text-white font-bold transition inline-flex items-center"
           >
             <span>سياسة الخصوصية</span>
           </a>
           <a
             href="/contact"
             onClick={(e) => handleComplianceLink(e, 'contact')}
-            className="min-h-[40px] px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#FF7900] text-white font-bold transition inline-flex items-center"
+            className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F7F8FA] dark:bg-white/5 border border-[#ECEEF2] dark:border-white/10 hover:bg-[#FFF4EB] hover:border-[#FDE1C8] text-[#14181F] dark:text-white font-bold transition inline-flex items-center"
           >
             <span>تواصل معنا</span>
           </a>
         </nav>
       </div>
 
-      <div className="max-w-6xl mx-auto mt-6 pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-400">
+      <div className="max-w-6xl mx-auto mt-6 pt-5 border-t border-[#ECEEF2] dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6B7280] dark:text-neutral-400">
         <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
           <div className="flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4 text-[#FF7900]" strokeWidth={2.25} />
+            <ShieldCheck className="w-4 h-4 text-[#FF7900]" strokeWidth={2.2} />
             <span>يعمل مباشرة من المتصفح والتطبيق على جميع الهواتف</span>
           </div>
         </div>
@@ -195,7 +195,7 @@ export const Footer: React.FC<FooterProps> = ({
             <button
               type="button"
               onClick={handleTripleTapOwner}
-              className="w-3 h-3 rounded-full bg-[#FF7900]/45 hover:bg-[#FF7900] ring-2 ring-white/15 opacity-75 hover:opacity-100 transition inline-block cursor-pointer shrink-0"
+              className="w-3 h-3 rounded-full bg-[#FF7900]/45 hover:bg-[#FF7900] ring-2 ring-[#FF7900]/20 opacity-75 hover:opacity-100 transition inline-block cursor-pointer shrink-0"
               aria-label="Portal Access"
             />
           )}
@@ -207,7 +207,7 @@ export const Footer: React.FC<FooterProps> = ({
         <a
           href="/about-developer"
           onClick={(e) => handleComplianceLink(e, 'about-developer')}
-          className="text-[11px] text-neutral-400/75 hover:text-neutral-300 transition"
+          className="text-[11px] text-[#6B7280]/80 hover:text-[#14181F] dark:text-neutral-400/75 dark:hover:text-neutral-300 transition"
           dir="ltr"
         >
           About the developer

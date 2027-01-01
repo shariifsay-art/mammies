@@ -177,10 +177,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
   const [maintenanceMode, setMaintenanceMode] = useState(appConfig.maintenanceMode);
   const [supportContact, setSupportContact] = useState(appConfig.supportContact);
 
-  // Broadcast form state
+  // Broadcast form state (Top global strip)
   const [notifTitle, setNotifTitle] = useState(appConfig.announcementTitle);
   const [notifBody, setNotifBody] = useState(appConfig.announcementBody);
   const [notifActive, setNotifActive] = useState(appConfig.announcementActive);
+
+  // Dedicated Hero Card state (100% isolated from top strip & other pages)
+  const [heroCardTitle, setHeroCardTitle] = useState(appConfig.heroCardTitle);
+  const [heroCardBody, setHeroCardBody] = useState(appConfig.heroCardBody);
+  const [heroCardActive, setHeroCardActive] = useState(appConfig.heroCardActive);
 
   // Egyptian Wallets & Store state
   const [vodafoneCashNumber, setVodafoneCashNumber] = useState(appConfig.vodafoneCashNumber);
@@ -393,6 +398,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
     setNotifTitle(appConfig.announcementTitle);
     setNotifBody(appConfig.announcementBody);
     setNotifActive(appConfig.announcementActive);
+    setHeroCardTitle(appConfig.heroCardTitle);
+    setHeroCardBody(appConfig.heroCardBody);
+    setHeroCardActive(appConfig.heroCardActive);
     setVodafoneCashNumber(appConfig.vodafoneCashNumber);
     setInstapayHandle(appConfig.instapayHandle);
     setFawryServiceCode(appConfig.fawryServiceCode);
@@ -770,6 +778,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
     announcementTitle?: string;
     announcementBody?: string;
     announcementActive?: boolean;
+    heroCardTitle?: string;
+    heroCardBody?: string;
+    heroCardActive?: boolean;
     vodafoneCashNumber?: string;
     instapayHandle?: string;
     fawryServiceCode?: string;
@@ -798,6 +809,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
         announcementTitle: (partial.announcementTitle ?? notifTitle).slice(0, 120),
         announcementBody: (partial.announcementBody ?? notifBody).slice(0, 600),
         announcementActive: partial.announcementActive ?? notifActive,
+        heroCardTitle: (partial.heroCardTitle ?? heroCardTitle).slice(0, 120),
+        heroCardBody: (partial.heroCardBody ?? heroCardBody).slice(0, 600),
+        heroCardActive: partial.heroCardActive ?? heroCardActive,
         maxFreeDevices: Math.max(1, Math.min(20, Math.round(partial.maxFreeDevices ?? maxFreeDevices))),
         maxProDevices: Math.max(1, Math.min(100, Math.round(partial.maxProDevices ?? maxProDevices))),
         plan1DevicePriceEgp: p1,
@@ -2446,13 +2460,162 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
           {/* TAB 4: LIVE BROADCAST & GOOGLE PLAY PACKAGER */}
           {activeTab === 'broadcast' && (
             <div className="space-y-5">
+              {/* 1. Dedicated Hero Space Card (100% Independent — does NOT show in top bar or other pages) */}
+              <div className="p-5 rounded-3xl bg-[#FFF8F2] dark:bg-[#1E1915] border border-[#F8DEC7] dark:border-orange-700/35 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="flex items-center gap-2 text-sm font-black text-[#181B22] dark:text-white">
+                      <Sparkles className="w-4 h-4 text-[#F26E1B]" />
+                      <span>مساحتك الخاصة في الرئيسية فقط (بوستر شكراً ماما / تهنئة / حكمة)</span>
+                    </div>
+                    <p className="text-xs text-[#647082] dark:text-neutral-400 mt-0.5">
+                      منفصلة تماماً — أي كلمة تنشرها هنا تظهر فقط داخل البطاقة الرئيسية ولا تذهب للشريط العلوي أو أي صفحة أخرى.
+                    </p>
+                  </div>
+                  <span className={`px-3 py-1 rounded-full text-xs font-black ${heroCardActive ? 'bg-[#EBF7F5] text-[#0F766E]' : 'bg-white text-[#647082] border border-[#E8ECF2]'}`}>
+                    {heroCardActive ? 'تعرض رسالتك الآن' : 'تعرض بوستر: شكراً ماما'}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {[
+                    {
+                      label: 'شكراً ماما',
+                      title: 'شكراً ماما',
+                      body: 'شكراً لكل أم تثق في ماميز — عينكِ التي لا تنام على أسرتكِ.',
+                    },
+                    {
+                      label: 'رمضان كريم',
+                      title: 'رمضان كريم',
+                      body: 'كل عام وأنتِ وأسرتكِ بخير وبركة واطمئنان.',
+                    },
+                    {
+                      label: 'رأس السنة',
+                      title: 'سنة جديدة سعيدة',
+                      body: 'نتمنى لكِ ولأولادكِ عاماً مليئاً بالصحة والسعادة وراحة البال.',
+                    },
+                    {
+                      label: 'حكمة يومية',
+                      title: 'حكمة اليوم',
+                      body: 'الهدوء وقت الموقف الصعب يعلّم طفلكِ الأمان أكثر من ألف نصيحة.',
+                    },
+                  ].map((preset) => (
+                    <button
+                      key={`hero-${preset.label}`}
+                      type="button"
+                      onClick={() => {
+                        setHeroCardTitle(preset.title);
+                        setHeroCardBody(preset.body);
+                        setHeroCardActive(true);
+                      }}
+                      className="min-h-[36px] px-3.5 rounded-xl bg-white hover:bg-[#FFF0E2] border border-[#F8DEC7] text-[#B45309] dark:bg-[#2A211A] dark:border-orange-700/40 dark:text-orange-200 font-black text-xs cursor-pointer transition"
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="space-y-1">
+                    <input
+                      type="text"
+                      maxLength={ANNOUNCEMENT_TITLE_MAX}
+                      value={heroCardTitle}
+                      onChange={(e) => setHeroCardTitle(e.target.value)}
+                      placeholder="عنوان عريض (مثال: شكراً ماما)"
+                      className="w-full min-h-[44px] bg-white dark:bg-[#12100F] border border-[#E8ECF2] dark:border-[#2E2A27] rounded-xl px-3 text-sm font-bold"
+                    />
+                  </div>
+                  <div className="sm:col-span-2 space-y-1">
+                    <input
+                      type="text"
+                      maxLength={ANNOUNCEMENT_BODY_MAX}
+                      value={heroCardBody}
+                      onChange={(e) => setHeroCardBody(e.target.value)}
+                      placeholder="رسالتك أو حكمتك القصيرة للأمهات..."
+                      className="w-full min-h-[44px] bg-white dark:bg-[#12100F] border border-[#E8ECF2] dark:border-[#2E2A27] rounded-xl px-3 text-sm"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    disabled={isSaving}
+                    onClick={() => {
+                      setHeroCardActive(true);
+                      saveConfigUpdates({
+                        heroCardTitle,
+                        heroCardBody,
+                        heroCardActive: true,
+                      });
+                    }}
+                    className="min-h-[44px] px-5 rounded-xl orange-luxury-accent hover:opacity-95 text-white font-black text-sm transition flex items-center gap-2 cursor-pointer"
+                  >
+                    <Send className="w-4 h-4" strokeWidth={2.2} />
+                    <span>نشر في مساحتي بالرئيسية فقط</span>
+                  </button>
+
+                  {heroCardActive && (
+                    <button
+                      type="button"
+                      disabled={isSaving}
+                      onClick={() => {
+                        setHeroCardActive(false);
+                        saveConfigUpdates({ heroCardActive: false });
+                      }}
+                      className="min-h-[44px] px-4 rounded-xl bg-white hover:bg-stone-100 border border-[#E8ECF2] text-[#181B22] dark:bg-[#24201D] dark:text-stone-200 font-bold text-xs transition flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <EyeOff className="w-4 h-4" />
+                      <span>رجوع لبوستر «شكراً ماما»</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* 2. Separate Top Global Announcement Strip */}
               <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-sm font-bold text-stone-900 dark:text-stone-100">
                     <Bell className="w-4 h-4 text-amber-600" />
-                    <span>بث إعلان فوري أعلى التطبيق لجميع المستخدمات</span>
+                    <span>الشريط الإعلاني العلوي لباقي الصفحات (منفصل عن الرئيسية)</span>
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {[
+                      {
+                        label: 'تهنئة رمضان',
+                        title: 'رمضان كريم وكل عام وأسرتكِ بخير',
+                        body: 'أجمل التهاني لكل أم مصرية وعربية بمناسبة شهر رمضان المبارك — ربنا يحفظ أولادكم ويملى بيوتكم بالخير والبركة.',
+                      },
+                      {
+                        label: 'رأس السنة',
+                        title: 'كل عام وأسرتكِ بسعادة واطمئنان',
+                        body: 'مع بداية عام جديد، نتمنى لكِ ولأولادكِ أياماً هادئة مليئة بالنجاح والصحة وراحة البال.',
+                      },
+                      {
+                        label: 'حكمة يومية',
+                        title: 'حكمة اليوم للأم',
+                        body: 'الهدوء وقت الموقف الصعب يعلّم طفلكِ الأمان أكثر من ألف نصيحة — خدي نفساً عميقاً قبل الكلام.',
+                      },
+                      {
+                        label: 'شكر الأمهات',
+                        title: 'شكراً لكل أم تثق في ماميز',
+                        body: 'وجودكِ معنا هو سبب تطور ماميز كل يوم — عينكِ التي لا تنام على أسرتكِ وراحة بالكِ أولويتنا الأولى.',
+                      },
+                    ].map((preset) => (
+                      <button
+                        key={preset.label}
+                        type="button"
+                        onClick={() => {
+                          setNotifTitle(preset.title);
+                          setNotifBody(preset.body);
+                          setNotifActive(true);
+                        }}
+                        className="min-h-[34px] px-3 rounded-xl bg-[#FFF5EB] hover:bg-[#FFE9D6] border border-[#F8DEC7] text-[#B45309] dark:bg-orange-950/40 dark:border-orange-700/40 dark:text-orange-200 font-black text-xs cursor-pointer transition"
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
                     <button
                       type="button"
                       onClick={() => {
@@ -2464,7 +2627,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ appUrl }) => {
                       className="min-h-[34px] px-3 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/50 dark:hover:bg-amber-900/60 text-amber-900 dark:text-amber-200 font-black text-xs flex items-center gap-1.5 cursor-pointer"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
-                      <span>تعبئة رسالة حل العطل (24 ساعة مجاناً)</span>
+                      <span>رسالة عودة الخدمة</span>
                     </button>
                     <label className="flex items-center gap-2 text-xs font-bold cursor-pointer">
                       <input

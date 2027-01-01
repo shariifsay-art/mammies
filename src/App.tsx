@@ -22,6 +22,7 @@ import {
   Copy,
   Check,
   NotebookPen,
+  Users,
 } from 'lucide-react';
 import { db } from './firebase';
 import { usePWAInstall } from './hooks/usePWAInstall';
@@ -84,6 +85,18 @@ const MammiesStore = React.lazy(() =>
 const FamilyAgendaSection = React.lazy(() =>
   import('./components/FamilyAgendaSection').then((m) => ({ default: m.FamilyAgendaSection }))
 );
+const AccountSettingsPage = React.lazy(() =>
+  import('./components/AccountSettingsPage').then((m) => ({ default: m.AccountSettingsPage }))
+);
+const AlertsActivityPage = React.lazy(() =>
+  import('./components/AlertsActivityPage').then((m) => ({ default: m.AlertsActivityPage }))
+);
+const KidsOverviewTab = React.lazy(() =>
+  import('./components/KidsOverviewTab').then((m) => ({ default: m.KidsOverviewTab }))
+);
+const MothersDailyHub = React.lazy(() =>
+  import('./components/MothersDailyHub').then((m) => ({ default: m.MothersDailyHub }))
+);
 
 const TabLoadingFallback: React.FC<{ isAr: boolean }> = ({ isAr }) => (
   <div className="max-w-4xl mx-auto px-4 py-16 flex flex-col items-center justify-center gap-3 text-center">
@@ -121,7 +134,10 @@ function getInitialTabFromUrl(): { tab: AppTab; admin: boolean } {
       requestedTab === 'kids' ||
       requestedTab === 'baby' ||
       requestedTab === 'store' ||
-      requestedTab === 'agenda'
+      requestedTab === 'agenda' ||
+      requestedTab === 'account' ||
+      requestedTab === 'alerts' ||
+      requestedTab === 'moms'
     ) {
       return { tab: requestedTab, admin: false };
     }
@@ -170,7 +186,7 @@ function AppContent() {
   );
   const [radarSubTab, setRadarSubTab] = useState<'monitor' | 'geofence' | 'screentime' | 'pair'>('monitor');
   const [isAdminView, setIsAdminView] = useState<boolean>(initialRoute.admin);
-  const [kidsSubTab, setKidsSubTab] = useState<'problems' | 'agenda' | 'quran'>('problems');
+  const [kidsSubTab, setKidsSubTab] = useState<'overview' | 'problems' | 'agenda' | 'quran'>('overview');
   const [babySubTab, setBabySubTab] = useState<'tracker' | 'install'>('tracker');
 
   const [chatInitialMessage, setChatInitialMessage] = useState('');
@@ -348,8 +364,8 @@ function AppContent() {
 
   return (
     <div
-      className={`min-h-screen max-w-full overflow-x-clip flex flex-col font-sans transition-colors duration-200 selection:bg-[#FF7900] selection:text-white ${
-        isDark ? 'bg-[#0D0D0F] text-neutral-100' : 'bg-[#F5F5F7] text-[#111114]'
+      className={`min-h-screen max-w-full overflow-x-clip flex flex-col font-sans transition-colors duration-200 selection:bg-[#F26E1B] selection:text-white ${
+        isDark ? 'bg-[#0F1115] text-[#F4F5F7]' : 'bg-[#F8F9FB] text-[#181B22]'
       }`}
       dir={isAr ? 'rtl' : 'ltr'}
     >
@@ -603,75 +619,141 @@ function AppContent() {
               onOpenAIChatWithMessage={(msg) => openClinicWithMessage(msg, 'mariam')}
             />
           </Suspense>
+        ) : activeTab === 'account' ? (
+          <Suspense fallback={<TabLoadingFallback isAr={isAr} />}>
+            <AccountSettingsPage
+              language={language}
+              theme={theme}
+              onToggleTheme={() => toggleTheme()}
+              onToggleLanguage={toggleLanguage}
+              onOpenRadarPair={() => {
+                setRadarSubTab('pair');
+                handleSelectTab('radar');
+              }}
+              onOpenAlerts={() => handleSelectTab('alerts')}
+              onOpenStore={() => handleSelectTab('store')}
+              onOpenMomsHub={() => handleSelectTab('moms')}
+              onOpenFamilyGuidance={() => handleSelectTab('clinic')}
+              onOpenCompliancePage={openCompliancePage}
+              onOpenAdminPortal={isAdmin ? openAdminPortal : undefined}
+            />
+          </Suspense>
+        ) : activeTab === 'alerts' ? (
+          <Suspense fallback={<TabLoadingFallback isAr={isAr} />}>
+            <AlertsActivityPage
+              language={language}
+              onOpenRadar={(sub) => {
+                if (sub) setRadarSubTab(sub);
+                handleSelectTab('radar');
+              }}
+            />
+          </Suspense>
+        ) : activeTab === 'moms' ? (
+          <Suspense fallback={<TabLoadingFallback isAr={isAr} />}>
+            <MothersDailyHub
+              language={language}
+              onOpenQuran={() => {
+                setKidsSubTab('quran');
+                handleSelectTab('kids');
+              }}
+              onOpenAgenda={() => {
+                setKidsSubTab('agenda');
+                handleSelectTab('kids');
+              }}
+              onOpenGuidance={() => handleSelectTab('clinic')}
+            />
+          </Suspense>
         ) : activeTab === 'kids' ? (
           <div className="space-y-4">
-            {/* Clean 3-Way Segmented Bar for Kids Tab */}
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+            {/* Clean 4-Way Segmented Bar for Kids Tab (Mockup 4 Screen 1 + Parenting/Agenda/Quran) */}
+            <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-lg sm:text-xl font-black text-[#111114] dark:text-white">
-                    {isAr ? 'مساحة الأطفال والتربية' : 'Kids & Parenting Space'}
+                  <h2 className="text-lg sm:text-xl font-black text-[#181B22] dark:text-white">
+                    {isAr ? 'الأطفال والتربية' : 'Kids & Parenting'}
                   </h2>
-                  <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                  <p className="text-xs text-[#647082] dark:text-neutral-400">
                     {isAr
-                      ? 'اختاري بين دليل حل المشكلات السلوكية، أجندة ومذكرة الأسرة، أو المصحف المعلم'
-                      : 'Switch between Behavioral Parenting Guide, Family Agenda, and Kids Quran'}
+                      ? 'بطاقات أطفالكِ، دليل التربية، أجندة الأسرة، أو القرآن الكريم'
+                      : 'Linked kids cards, parenting guide, agenda & Quran'}
                   </p>
                 </div>
 
                 <div
                   role="tablist"
                   aria-label={isAr ? 'أقسام الأطفال' : 'Kids Sections'}
-                  className="inline-flex flex-wrap p-1 rounded-2xl bg-neutral-200/80 dark:bg-[#18181B] border border-neutral-200 dark:border-white/10 gap-1"
+                  className="inline-flex flex-wrap p-1 rounded-2xl bg-white dark:bg-[#17191E] border border-[#E8ECF2] dark:border-white/10 gap-1 shadow-xs"
                 >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={kidsSubTab === 'overview'}
+                    onClick={() => setKidsSubTab('overview')}
+                    className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                      kidsSubTab === 'overview'
+                        ? 'orange-luxury-accent text-white'
+                        : 'text-[#525B6B] dark:text-neutral-300 hover:text-[#181B22] dark:hover:text-white'
+                    }`}
+                  >
+                    <Users className="w-3.5 h-3.5 shrink-0" />
+                    <span>{isAr ? 'أطفالي' : 'My Kids'}</span>
+                  </button>
                   <button
                     type="button"
                     role="tab"
                     aria-selected={kidsSubTab === 'problems'}
                     onClick={() => setKidsSubTab('problems')}
-                    className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                    className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                       kidsSubTab === 'problems'
-                        ? 'bg-[#FF7900] text-white shadow-xs'
-                        : 'text-neutral-600 dark:text-neutral-300 hover:text-[#111114] dark:hover:text-white'
+                        ? 'orange-luxury-accent text-white'
+                        : 'text-[#525B6B] dark:text-neutral-300 hover:text-[#181B22] dark:hover:text-white'
                     }`}
                   >
                     <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                    <span>{isAr ? 'التربية والسلوك' : 'Behavior Guide'}</span>
+                    <span>{isAr ? 'التربية' : 'Parenting'}</span>
                   </button>
                   <button
                     type="button"
                     role="tab"
                     aria-selected={kidsSubTab === 'agenda'}
                     onClick={() => setKidsSubTab('agenda')}
-                    className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                    className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                       kidsSubTab === 'agenda'
-                        ? 'bg-[#FF7900] text-white shadow-xs'
-                        : 'text-neutral-600 dark:text-neutral-300 hover:text-[#111114] dark:hover:text-white'
+                        ? 'orange-luxury-accent text-white'
+                        : 'text-[#525B6B] dark:text-neutral-300 hover:text-[#181B22] dark:hover:text-white'
                     }`}
                   >
                     <NotebookPen className="w-3.5 h-3.5 shrink-0" />
-                    <span>{isAr ? 'أجندة الأسرة' : 'Family Agenda'}</span>
+                    <span>{isAr ? 'الأجندة' : 'Agenda'}</span>
                   </button>
                   <button
                     type="button"
                     role="tab"
                     aria-selected={kidsSubTab === 'quran'}
                     onClick={() => setKidsSubTab('quran')}
-                    className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                    className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                       kidsSubTab === 'quran'
-                        ? 'bg-[#111114] dark:bg-[#FF7900] text-white shadow-xs'
-                        : 'text-neutral-600 dark:text-neutral-300 hover:text-[#111114] dark:hover:text-white'
+                        ? 'orange-luxury-accent text-white'
+                        : 'text-[#525B6B] dark:text-neutral-300 hover:text-[#181B22] dark:hover:text-white'
                     }`}
                   >
                     <BookOpen className="w-3.5 h-3.5 shrink-0" />
-                    <span>{isAr ? 'المصحف المعلم' : 'Kids Quran'}</span>
+                    <span>{isAr ? 'القرآن' : 'Quran'}</span>
                   </button>
                 </div>
               </div>
             </div>
 
             <Suspense fallback={<TabLoadingFallback isAr={isAr} />}>
-              {kidsSubTab === 'problems' ? (
+              {kidsSubTab === 'overview' ? (
+                <KidsOverviewTab
+                  language={language}
+                  onOpenRadar={(sub) => {
+                    setRadarSubTab(sub);
+                    handleSelectTab('radar');
+                  }}
+                />
+              ) : kidsSubTab === 'problems' ? (
                 <ChildProblemsSolver
                   language={language}
                   theme={theme}

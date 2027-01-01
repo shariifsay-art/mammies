@@ -296,9 +296,9 @@ export const CompliancePages: React.FC<CompliancePagesProps> = ({
                       'ربط هاتف ابن واحد بحساب الأم',
                       'تنظيم وقت الشاشة وتقييد التطبيقات',
                       'متابعة الموقع عند تفعيل إذن GPS',
-                      'أجندة الأسرة والطبيبة الذكية',
+                      'أجندة الأسرة والإرشادات الأسرية',
                     ]
-                  : ['Link 1 child device', 'Screen time & app controls', 'GPS with permission', 'Family Agenda & Clinic'],
+                  : ['Link 1 child device', 'Screen time & app controls', 'GPS with permission', 'Family Agenda & Guidance'],
               },
               {
                 titleAr: 'هاتف الأم + هاتفين للأبناء',

@@ -388,12 +388,12 @@ export const MammiesAppExperience: React.FC<MammiesAppExperienceProps> = ({
 
       {/* Main Workspace Frame */}
       <div className="mx-auto max-w-5xl">
-        <div className="relative bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-white/10 overflow-hidden flex flex-col rounded-3xl min-h-[520px]">
+        <div className="relative mammies-soft-card overflow-hidden flex flex-col rounded-3xl min-h-[520px]">
           {/* Child Summary Header */}
-          <div className="p-4 sm:p-5 bg-[#F5F5F7] dark:bg-[#111114] border-b border-neutral-200 dark:border-white/10 space-y-3">
+          <div className="p-4 sm:p-5 bg-[#FFF8F2] dark:bg-[#111318] border-b border-[#FDE1C8]/80 dark:border-white/10 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-[#FF7900] text-white flex items-center justify-center shrink-0">
+                <div className="w-12 h-12 rounded-2xl bg-[#FFF3E8] dark:bg-orange-500/15 text-[#FF7900] border border-[#FDE1C8] dark:border-orange-500/30 flex items-center justify-center shrink-0">
                   <Baby className="w-6 h-6" />
                 </div>
                 <div>
@@ -466,7 +466,7 @@ export const MammiesAppExperience: React.FC<MammiesAppExperienceProps> = ({
           </div>
 
           {/* Tabs */}
-          <div className="grid grid-cols-5 p-1.5 bg-neutral-200/70 dark:bg-[#111114] border-b border-neutral-200 dark:border-white/10 gap-1 text-[11px] font-bold text-center">
+          <div className="grid grid-cols-5 p-1.5 bg-[#F7F8FA] dark:bg-[#111318] border-b border-[#ECEEF2] dark:border-white/10 gap-1 text-[11px] font-bold text-center">
             {[
               { id: 'child', label: 'الرضاعة', icon: Baby },
               { id: 'vaccines', label: 'التطعيمات', icon: Syringe },
@@ -482,8 +482,8 @@ export const MammiesAppExperience: React.FC<MammiesAppExperienceProps> = ({
                   onClick={() => setActiveTab(tab.id as typeof activeTab)}
                   className={`min-h-[48px] py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 transition cursor-pointer ${
                     activeTab === tab.id
-                      ? 'bg-[#FF7900] text-white shadow-xs'
-                      : 'text-neutral-700 dark:text-neutral-300 hover:text-[#111114] dark:hover:text-white'
+                      ? 'orange-luxury-accent text-white shadow-xs'
+                      : 'text-[#4B5563] dark:text-neutral-300 hover:bg-white dark:hover:bg-white/5 hover:text-[#14181F]'
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -615,15 +615,23 @@ export const MammiesAppExperience: React.FC<MammiesAppExperienceProps> = ({
           {/* TAB 2: VACCINES */}
           {activeTab === 'vaccines' && (
             <div className="p-4 sm:p-6 space-y-4 flex-1 overflow-y-auto">
-              <div className="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-800/50 flex items-center justify-between">
-                <div>
-                  <h4 className="text-sm font-black text-[#111114] dark:text-white">جدول التطعيمات الإلزامية</h4>
-                  <p className="text-xs text-neutral-600 dark:text-neutral-300 mt-0.5">
-                    تم إنجاز {completedVaccinesCount} من أصل {vaccines.length} تطعيمات
-                  </p>
+              <div className="p-4 rounded-2xl bg-[#E8F8F5] dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-800/50 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h4 className="text-sm font-black text-[#14181F] dark:text-white">جدول التطعيمات الإلزامية</h4>
+                    <p className="text-xs text-[#4B5563] dark:text-neutral-300 mt-0.5">
+                      تم إنجاز {completedVaccinesCount} من أصل {vaccines.length} تطعيمات
+                    </p>
+                  </div>
+                  <div className="text-xl font-black text-[#0D9488] dark:text-emerald-400 font-mono tabular-nums">
+                    {vaccinesPercent}%
+                  </div>
                 </div>
-                <div className="text-xl font-black text-emerald-700 dark:text-emerald-400 font-mono tabular-nums">
-                  {vaccinesPercent}%
+                <div className="w-full h-2.5 rounded-full bg-white/90 dark:bg-white/10 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-[#0D9488] transition-all duration-300"
+                    style={{ width: `${vaccinesPercent}%` }}
+                  />
                 </div>
               </div>
 

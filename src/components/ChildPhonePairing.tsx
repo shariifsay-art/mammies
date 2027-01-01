@@ -258,6 +258,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
   });
   const [pairedChildState, setPairedChildState] = useState<ChildDevice | null>(null);
   const [pairBusy, setPairBusy] = useState(false);
+  const [appFilter, setAppFilter] = useState<'all' | 'blocked' | 'allowed'>('all');
 
   const [statusToast, setStatusToast] = useState<{ text: string; tone: 'success' | 'error' } | null>(null);
   const [cloudChildren, setCloudChildren] = useState<ChildDevice[]>([]);
@@ -1367,9 +1368,9 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
           )}
 
           {/* Sub-Tabs */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 p-1.5 bg-[#F5F5F7] dark:bg-[#111114] rounded-2xl border border-neutral-200 dark:border-white/10 gap-1.5 text-xs font-black">
+          <div className="grid grid-cols-2 sm:grid-cols-4 p-1.5 bg-white dark:bg-[#17191E] rounded-2xl border border-[#ECEEF2] dark:border-white/10 gap-1.5 text-xs font-black shadow-xs">
             {[
-              { id: 'monitor', label: 'الموقع والأمان', icon: Eye },
+              { id: 'monitor', label: 'الهاتف والموقع', icon: Eye },
               { id: 'screentime', label: 'وقت الشاشة والتطبيقات', icon: Clock },
               { id: 'geofence', label: 'المناطق الآمنة', icon: MapPin },
               { id: 'pair', label: 'كود الربط والـ QR', icon: QrCode },
@@ -1383,8 +1384,8 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                   onClick={() => setParentTab(tab.id as typeof parentTab)}
                   className={`min-h-[44px] py-2 px-3 rounded-xl flex items-center justify-center gap-2 transition cursor-pointer ${
                     isSelected
-                      ? 'bg-[#FF7900] text-white shadow-xs'
-                      : 'text-neutral-700 dark:text-neutral-300 hover:bg-white/70 dark:hover:bg-white/5'
+                      ? 'orange-luxury-accent text-white shadow-xs'
+                      : 'text-[#4B5563] dark:text-neutral-300 hover:bg-[#FFF4EB] dark:hover:bg-white/5 hover:text-[#14181F]'
                   }`}
                 >
                   <Icon className={`w-4 h-4 ${isSelected ? 'text-white' : 'text-[#FF7900]'}`} />
@@ -1445,70 +1446,93 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
             </div>
           )}
 
-          {/* TAB 1: LIVE MONITOR */}
+          {/* TAB 1: LIVE MONITOR & BATTERY HEALTH (Matches Mockup 2) */}
           {parentTab === 'monitor' && activeChild && safeZone && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="p-5 rounded-3xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 rounded-xl bg-[#FF7900]/10 text-[#FF7900] flex items-center justify-center">
+              <div className="p-5 rounded-3xl mammies-soft-card space-y-4">
+                {/* Child Profile Row */}
+                <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#ECEEF2] dark:border-white/10">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-11 h-11 rounded-2xl bg-[#FFF3E8] dark:bg-orange-500/15 text-[#FF7900] flex items-center justify-center shrink-0">
                       <Smartphone className="w-5 h-5" />
                     </div>
-                    <div>
-                      <div className="text-sm font-bold text-stone-900 dark:text-stone-100">{activeChild.name}</div>
-                      <div className="text-[11px] text-stone-500 dark:text-stone-400">{activeChild.deviceName}</div>
+                    <div className="min-w-0">
+                      <div className="text-sm font-black text-[#14181F] dark:text-white truncate">{activeChild.name}</div>
+                      <div className="text-[11px] text-[#6B7280] dark:text-neutral-400 truncate">{activeChild.deviceName}</div>
                     </div>
                   </div>
-                  <span className={`text-[11px] font-bold ${isUsingDemoChildren ? 'text-amber-700 dark:text-amber-400' : 'text-teal-700 dark:text-teal-400'}`}>
+                  <span className={`text-[11px] font-bold shrink-0 ${isUsingDemoChildren ? 'text-amber-700 dark:text-amber-400' : activeChild.isOnline ? 'text-[#0D9488] dark:text-teal-400' : 'text-[#6B7280]'}`}>
                     {isUsingDemoChildren ? 'بيانات افتراضية' : activeChild.isOnline ? 'متصل الآن' : 'غير متصل'}
                   </span>
                 </div>
 
-                <div className="space-y-3 pt-1 text-xs">
-                  <div className="flex items-center justify-between p-3 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27]">
-                    <span className="text-stone-600 dark:text-stone-300 flex items-center gap-1.5">
-                      <Battery className={`w-4 h-4 ${!isUsingDemoChildren && activeChild.battery === 0 && !activeChild.isCharging ? 'text-stone-400' : activeChild.battery < 25 ? 'text-rose-600' : 'text-teal-700 dark:text-teal-400'}`} />
-                      مستوى البطارية:
-                    </span>
-                    <span className={`font-bold tabular-nums ${!isUsingDemoChildren && activeChild.battery === 0 && !activeChild.isCharging ? 'text-stone-500 dark:text-stone-400 text-[11px]' : activeChild.battery < 25 ? 'font-mono text-rose-600 dark:text-rose-400' : 'font-mono text-teal-700 dark:text-teal-400'}`}>
-                      {!isUsingDemoChildren && activeChild.battery === 0 && !activeChild.isCharging
-                        ? 'غير متاحة من المتصفح'
-                        : `${activeChild.battery}% ${activeChild.isCharging ? '(يشحن)' : ''}`}
-                    </span>
-                  </div>
+                {/* Big Battery Card */}
+                {(() => {
+                  const batteryUnknown = !isUsingDemoChildren && activeChild.battery === 0 && !activeChild.isCharging;
+                  const batPercent = Math.max(0, Math.min(100, activeChild.battery));
+                  const lowBat = !batteryUnknown && batPercent < 25;
+                  return (
+                    <div className="p-4 rounded-2xl bg-[#F7F8FA] dark:bg-[#111318] border border-[#ECEEF2] dark:border-white/8 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="text-xs font-bold text-[#4B5563] dark:text-neutral-300 flex items-center gap-1.5">
+                          <Battery className={`w-4 h-4 ${batteryUnknown ? 'text-neutral-400' : lowBat ? 'text-rose-600' : 'text-emerald-600'}`} />
+                          <span>حالة البطارية</span>
+                        </div>
+                        <span className={`text-2xl font-black font-mono tabular-nums ${batteryUnknown ? 'text-xs text-neutral-500 font-sans' : lowBat ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                          {batteryUnknown ? 'غير متاحة من المتصفح' : `${batPercent}%`}
+                        </span>
+                      </div>
+                      {!batteryUnknown && (
+                        <div className="w-full h-3 rounded-full bg-white dark:bg-white/10 border border-[#ECEEF2] dark:border-white/10 overflow-hidden p-0.5">
+                          <div
+                            className={`h-full rounded-full transition-all duration-300 ${lowBat ? 'bg-rose-500' : 'bg-emerald-500'}`}
+                            style={{ width: `${batPercent}%` }}
+                          />
+                        </div>
+                      )}
+                      <div className="text-[11px] font-semibold text-[#6B7280] dark:text-neutral-400">
+                        {batteryUnknown
+                          ? 'تظهر النسبة بدقة عبر تطبيق الأندرويد المرافق'
+                          : activeChild.isCharging
+                          ? 'جارٍ الشحن الآن'
+                          : lowBat
+                          ? 'البطارية منخفضة — يُنصح بالشحن'
+                          : 'الشحن ممتاز ومستقر'}
+                      </div>
+                    </div>
+                  );
+                })()}
 
-                  <div className="flex items-center justify-between p-3 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27]">
-                    <span className="text-stone-600 dark:text-stone-300 flex items-center gap-1.5">
-                      <Lock className="w-4 h-4 text-[#FF7900]" />
-                      قفل الشاشة عن بُعد:
+                {/* Device Health Controls */}
+                <div className="space-y-2.5 text-xs">
+                  <div className="flex items-center justify-between p-3 rounded-2xl bg-[#F7F8FA] dark:bg-[#111318] border border-[#ECEEF2] dark:border-white/8">
+                    <span className="text-[#374151] dark:text-neutral-200 font-bold flex items-center gap-2">
+                      <span className="w-8 h-8 rounded-xl bg-[#FFF3E8] dark:bg-orange-500/15 text-[#FF7900] flex items-center justify-center">
+                        <Lock className="w-4 h-4" />
+                      </span>
+                      <span>قفل الشاشة عن بُعد</span>
                     </span>
                     <button
                       type="button"
                       onClick={() => toggleLockDevice(activeChild.id)}
-                      className={`min-h-[34px] px-3 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer ${
-                        activeChild.isLocked
-                          ? 'bg-rose-700 text-white hover:bg-rose-800'
-                          : 'bg-stone-200 dark:bg-[#24211F] text-stone-800 dark:text-stone-200 hover:bg-stone-300'
+                      role="switch"
+                      aria-checked={activeChild.isLocked}
+                      className={`relative w-12 h-7 rounded-full transition-colors cursor-pointer shrink-0 ${
+                        activeChild.isLocked ? 'bg-rose-600' : 'bg-neutral-300 dark:bg-neutral-600'
                       }`}
                     >
-                      {activeChild.isLocked ? (
-                        <>
-                          <Lock className="w-3.5 h-3.5" />
-                          <span>مقفل</span>
-                        </>
-                      ) : (
-                        <>
-                          <Unlock className="w-3.5 h-3.5" />
-                          <span>مفتوح</span>
-                        </>
-                      )}
+                      <span
+                        className={`block w-5 h-5 rounded-full bg-white shadow-sm transition-transform duration-150 ${
+                          activeChild.isLocked ? '-translate-x-6' : '-translate-x-1'
+                        }`}
+                      />
                     </button>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => handleRingChildAlarm(activeChild)}
-                    className="w-full min-h-[44px] rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-stone-200 text-white dark:text-stone-900 font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full min-h-[44px] rounded-2xl bg-white dark:bg-white/5 border border-[#FF7900]/45 hover:bg-[#FFF4EB] dark:hover:bg-[#FF7900]/15 text-[#D95D00] dark:text-[#FF9E44] font-black transition flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Volume2 className="w-4 h-4" />
                     <span>رنين هاتف الطفل بأعلى صوت</span>
@@ -1518,7 +1542,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                     <button
                       type="button"
                       onClick={() => handleUnpairChild(activeChild.id, activeChild.name)}
-                      className="w-full min-h-[38px] rounded-xl border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="w-full min-h-[40px] rounded-2xl border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-400 hover:bg-[#FEECEE] dark:hover:bg-rose-950/30 font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>فك ارتباط هذا الهاتف</span>
@@ -1527,7 +1551,7 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                 </div>
               </div>
 
-              {/* Map Card (Labeled clearly when demo or missing GPS permission) */}
+              {/* Airy Soft Map Card (Labeled clearly when demo or missing GPS permission) */}
               {(() => {
                 const isLiveRealGps =
                   !isUsingDemoChildren &&
@@ -1536,83 +1560,70 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                   activeChild.lng !== undefined;
 
                 return (
-                  <div className="md:col-span-2 p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] flex flex-col justify-between space-y-5 shadow-lg">
+                  <div className="md:col-span-2 p-5 sm:p-6 rounded-3xl mammies-soft-card flex flex-col justify-between space-y-4">
                     <div>
                       <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                        <div className="flex items-center gap-2 text-sm font-black text-stone-900 dark:text-stone-100">
-                          {isLiveRealGps ? (
-                            <span className="relative flex h-3 w-3">
-                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                              <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
-                            </span>
-                          ) : (
-                            <MapPin className="w-4 h-4 text-[#FF7900]" />
-                          )}
+                        <div className="flex items-center gap-2 text-sm font-black text-[#14181F] dark:text-white">
+                          <span className={`w-8 h-8 rounded-xl flex items-center justify-center ${isLiveRealGps ? 'bg-[#E8F8F5] text-[#0D9488]' : 'bg-[#FFF3E8] text-[#FF7900]'}`}>
+                            <MapPin className="w-4 h-4" />
+                          </span>
                           <span>
                             {isLiveRealGps ? 'موقع الهاتف المربوط (GPS)' : 'معاينة توضيحية ببيانات افتراضية، وليست موقع هاتف حقيقي'}
                           </span>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <span
-                            className={`px-2.5 py-1 rounded-full text-[10px] font-black border flex items-center gap-1 ${
-                              isLiveRealGps
-                                ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
-                                : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700'
-                            }`}
-                          >
-                            <span>{isLiveRealGps ? 'متابعة GPS متصلة' : 'معاينة توضيحية'}</span>
+                        <div className="flex items-center gap-2 text-[11px] font-bold">
+                          <span className={isLiveRealGps ? 'text-[#0D9488]' : 'text-[#D97706]'}>
+                            {isLiveRealGps ? 'GPS متصل' : 'معاينة'}
                           </span>
-                          <span className="text-[11px] text-stone-500 dark:text-stone-400 font-mono">
+                          <span className="text-[#9CA3AF]">·</span>
+                          <span className="text-[#6B7280] dark:text-neutral-400 font-mono">
                             {isUsingDemoChildren ? 'بيانات مثال' : `تحديث: ${activeChild.lastUpdated}`}
                           </span>
                         </div>
                       </div>
 
-                      <div className="relative w-full h-56 sm:h-64 rounded-2xl bg-linear-to-b from-[#18181B] via-[#111114] to-black border border-white/10 overflow-hidden flex items-center justify-center shadow-inner">
-                        <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#FF7900_1px,transparent_1px)] [background-size:16px_16px]" />
-                        <div className="absolute inset-0 border border-[#FF7900]/20 rounded-2xl pointer-events-none" />
+                      <div className="relative w-full h-56 sm:h-64 rounded-2xl bg-gradient-to-br from-[#F0F7FF] via-[#F7F9FC] to-[#ECFDF8] dark:from-[#161B22] dark:via-[#14161B] dark:to-[#112220] border border-[#E2E8F0] dark:border-white/10 overflow-hidden flex items-center justify-center">
+                        <div className="absolute inset-0 opacity-45 bg-[linear-gradient(to_right,#CBD5E1_1px,transparent_1px),linear-gradient(to_bottom,#CBD5E1_1px,transparent_1px)] [background-size:28px_28px] dark:opacity-15" />
 
-                        <div className="absolute w-36 h-36 rounded-full border border-teal-400/25 pointer-events-none" />
-                        <div className="absolute w-20 h-20 rounded-full border border-[#FF7900]/35 pointer-events-none" />
+                        <div className="absolute w-44 h-44 rounded-full bg-[#38BDF8]/12 border-2 border-[#0284C7]/35 pointer-events-none" />
+                        <div className="absolute w-24 h-24 rounded-full bg-[#FF7900]/14 border-2 border-[#FF7900]/45 pointer-events-none" />
 
                         {/* Mom Location Center Pin */}
                         <div className="absolute bottom-8 left-1/4 flex flex-col items-center z-10">
-                          <div className="w-9 h-9 rounded-full bg-white text-[#111114] flex items-center justify-center text-xs font-black shadow-lg ring-4 ring-white/25">
+                          <div className="w-10 h-10 rounded-full bg-[#0284C7] text-white flex items-center justify-center text-xs font-black shadow-md ring-4 ring-white dark:ring-[#17191E]">
                             أم
                           </div>
-                          <span className="text-[10px] text-zinc-200 font-bold mt-1 bg-black/60 px-2 py-0.5 rounded-md">
-                            {isLiveRealGps ? 'هاتف الأم' : 'هاتف الأم (معاينة)'}
+                          <span className="text-[10px] text-[#14181F] dark:text-white font-bold mt-1 bg-white/95 dark:bg-black/75 px-2.5 py-0.5 rounded-lg border border-[#E2E8F0] dark:border-white/10 shadow-xs">
+                            {isLiveRealGps ? 'هاتف الأم' : 'المنزل (معاينة)'}
                           </span>
                         </div>
 
                         {/* Child Pin */}
                         <div className="absolute top-12 right-1/3 flex flex-col items-center z-20">
-                          <div className="w-10 h-10 rounded-full bg-[#FF7900] text-white flex items-center justify-center text-sm font-black shadow-xl ring-4 ring-[#FF7900]/30">
+                          <div className="w-10 h-10 rounded-full orange-luxury-accent text-white flex items-center justify-center text-sm font-black shadow-md ring-4 ring-white dark:ring-[#17191E]">
                             {activeChild.name[0]}
                           </div>
-                          <span className="text-[11px] text-amber-100 font-extrabold mt-1 bg-black/70 px-2.5 py-0.5 rounded-lg border border-amber-400/40 shadow">
+                          <span className="text-[11px] text-[#7A3E0A] dark:text-amber-100 font-black mt-1 bg-[#FFF4EB] dark:bg-black/75 px-2.5 py-0.5 rounded-lg border border-[#FDE1C8] dark:border-amber-400/40 shadow-xs">
                             {isLiveRealGps ? `${activeChild.name}` : `${activeChild.name} (افتراضي)`}
                           </span>
                         </div>
 
                         {/* Top Status Bar overlay */}
-                        <div className="absolute top-3 left-3 right-3 sm:right-auto bg-black/80 backdrop-blur-md px-3 py-1.5 rounded-lg border border-white/15 text-[10px] text-amber-300 font-bold flex items-center gap-1.5">
-                          <span>
-                            {isLiveRealGps
-                              ? 'تم استلام إحداثيات GPS من هاتف الطفل'
-                              : isUsingDemoChildren
-                              ? 'معاينة توضيحية ببيانات افتراضية، وليست موقع هاتف حقيقي'
-                              : 'يلزم تفعيل إذن الموقع (GPS) على هاتف الطفل'}
-                          </span>
+                        <div className="absolute top-3 left-3 right-3 sm:right-auto bg-white/92 dark:bg-black/75 backdrop-blur-md px-3 py-1.5 rounded-xl border border-[#ECEEF2] dark:border-white/15 text-[11px] text-[#374151] dark:text-amber-200 font-bold shadow-xs">
+                          {isLiveRealGps
+                            ? 'تم استلام إحداثيات GPS من هاتف الطفل'
+                            : isUsingDemoChildren
+                            ? 'معاينة توضيحية ببيانات افتراضية، وليست موقع هاتف حقيقي'
+                            : 'يلزم تفعيل إذن الموقع (GPS) على هاتف الطفل'}
                         </div>
 
-                        {/* Coordinates Badge (only shown for real GPS location) */}
-                        <div className="absolute bottom-3 right-3 bg-black/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/15 text-[11px] text-stone-200 font-mono flex items-center gap-2 shadow">
+                        {/* Coordinates label */}
+                        <div className="absolute bottom-3 right-3 bg-white/92 dark:bg-black/75 backdrop-blur-md px-3 py-1.5 rounded-xl border border-[#ECEEF2] dark:border-white/15 text-[11px] text-[#374151] dark:text-neutral-200 font-mono flex items-center gap-1.5 shadow-xs">
                           <span className="text-[#FF7900] font-bold">GPS:</span>
                           <span>
                             {isLiveRealGps
                               ? `${activeChild.lat!.toFixed(4)}° N, ${activeChild.lng!.toFixed(4)}° E`
-                              : 'بيانات افتراضية للمعاينة فقط'}
+                              : 'معاينة فقط'}
                           </span>
                         </div>
                       </div>
@@ -1678,13 +1689,18 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
             </div>
           )}
 
-          {/* TAB 2: SCREEN TIME */}
+          {/* TAB 2: SCREEN TIME RING GAUGE & APP RESTRICTIONS (Matches Mockups 2 & 3) */}
           {parentTab === 'screentime' && activeChild && screenTime && (
-            <div className="p-6 rounded-3xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] space-y-6">
+            <div className="p-5 sm:p-6 rounded-3xl mammies-soft-card space-y-6">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
-                  <h3 className="text-base font-bold text-stone-900 dark:text-stone-100">إدارة وقت الشاشة لهاتف {activeChild.name}</h3>
-                  <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                  <h3 className="text-base sm:text-lg font-black text-[#14181F] dark:text-white flex items-center gap-2">
+                    <span className="w-9 h-9 rounded-xl bg-[#FFF3E8] dark:bg-orange-500/15 text-[#FF7900] flex items-center justify-center shrink-0">
+                      <Clock className="w-5 h-5" />
+                    </span>
+                    <span>تنظيم وقت الشاشة — {activeChild.name}</span>
+                  </h3>
+                  <p className="text-xs text-[#6B7280] dark:text-neutral-400 mt-1">
                     حددي ساعات الاستخدام اليومية أو أقفلي شاشة التطبيق عن بُعد لحظياً.
                   </p>
                 </div>
@@ -1692,128 +1708,233 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                 <button
                   type="button"
                   onClick={() => toggleLockDevice(activeChild.id)}
-                  className={`min-h-[44px] px-5 rounded-xl font-bold text-xs transition flex items-center gap-2 cursor-pointer ${
+                  className={`min-h-[44px] px-5 rounded-2xl font-black text-xs transition flex items-center gap-2 cursor-pointer w-full sm:w-auto justify-center ${
                     activeChild.isLocked
-                      ? 'bg-rose-700 hover:bg-rose-800 text-white'
-                      : 'bg-teal-700 hover:bg-teal-800 text-white'
+                      ? 'bg-rose-600 hover:bg-rose-700 text-white'
+                      : 'bg-white dark:bg-white/10 border border-[#FF7900]/45 text-[#D95D00] dark:text-[#FF9E44] hover:bg-[#FFF4EB]'
                   }`}
                 >
                   <Lock className="w-4 h-4" />
-                  <span>{activeChild.isLocked ? `إلغاء قفل هاتف ${activeChild.name}` : `قفل هاتف ${activeChild.name} فوراً`}</span>
+                  <span>{activeChild.isLocked ? `إلغاء قفل هاتف ${activeChild.name}` : `قفل الهاتف الآن`}</span>
                 </button>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] space-y-2">
-                <div className="flex items-center justify-between text-xs font-bold">
-                  <span>الاستخدام اليومي حتى الآن:</span>
-                  <span className="text-[#FF7900] font-mono tabular-nums">
-                    {activeChild.usedMinutes} / {activeChild.allowedMinutes} دقيقة
-                  </span>
+              {/* Clean SVG Ring Gauge + Preset Limits */}
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center p-4 sm:p-5 rounded-2xl bg-[#F7F8FA] dark:bg-[#111318] border border-[#ECEEF2] dark:border-white/8">
+                <div className="md:col-span-5 flex flex-col items-center justify-center">
+                  {(() => {
+                    const pct = Math.max(0, Math.min(100, screenTime.percentUsed));
+                    const r = 56;
+                    const circ = 2 * Math.PI * r;
+                    const offset = circ - (pct / 100) * circ;
+                    const remHrs = Math.floor(screenTime.remainingMinutes / 60);
+                    const remMins = screenTime.remainingMinutes % 60;
+                    return (
+                      <div className="relative w-36 h-36 flex items-center justify-center">
+                        <svg className="w-36 h-36 -rotate-90" viewBox="0 0 132 132">
+                          <circle cx="66" cy="66" r={r} fill="none" stroke="currentColor" strokeWidth="11" className="text-[#E5E7EB] dark:text-white/10" />
+                          <circle
+                            cx="66"
+                            cy="66"
+                            r={r}
+                            fill="none"
+                            stroke={pct >= 90 ? '#E11D48' : '#FF7900'}
+                            strokeWidth="11"
+                            strokeLinecap="round"
+                            strokeDasharray={circ}
+                            strokeDashoffset={offset}
+                            className="transition-all duration-500"
+                          />
+                        </svg>
+                        <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                          <span className="text-lg font-black text-[#14181F] dark:text-white tabular-nums leading-tight">
+                            {remHrs > 0 ? `${remHrs} س ${remMins} د` : `${remMins} د`}
+                          </span>
+                          <span className="text-[11px] font-bold text-[#6B7280] dark:text-neutral-400">متبقية اليوم</span>
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
-                <div className="w-full h-2.5 rounded-full bg-stone-200 dark:bg-[#24211F] overflow-hidden">
-                  <div
-                    className={`h-full transition-all duration-300 ${
-                      screenTime.percentUsed >= 90 ? 'bg-rose-600' : 'bg-[#FF7900]'
-                    }`}
-                    style={{ width: `${screenTime.percentUsed}%` }}
-                  />
-                </div>
-                <div className="flex items-center justify-between text-[11px] text-stone-500 dark:text-stone-400">
-                  <span>المتبقي اليوم: {screenTime.remainingMinutes} دقيقة</span>
-                  <span>{activeChild.isLocked || screenTime.isLocked ? 'الهاتف مقفل' : 'الاستخدام متاح'}</span>
+
+                <div className="md:col-span-7 space-y-3">
+                  <div className="flex items-center justify-between text-xs font-black">
+                    <span className="text-[#374151] dark:text-neutral-200">الاستخدام اليومي حتى الآن</span>
+                    <span className="text-[#FF7900] font-mono tabular-nums">
+                      {activeChild.usedMinutes} / {activeChild.allowedMinutes} د
+                    </span>
+                  </div>
+                  <div className="text-xs font-semibold text-[#6B7280] dark:text-neutral-400">
+                    {activeChild.isLocked || screenTime.isLocked ? 'الحالة: الهاتف مقفل حالياً' : 'الحالة: الاستخدام متاح'}
+                  </div>
+
+                  <div className="pt-1 space-y-1.5">
+                    <div className="text-xs font-bold text-[#374151] dark:text-neutral-300">تحديد حد الاستخدام اليومي:</div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-black">
+                      {[30, 60, 120, 180].map((mins) => (
+                        <button
+                          key={mins}
+                          type="button"
+                          onClick={() => handleSetScreenTime(activeChild.id, mins)}
+                          className={`min-h-[42px] px-2.5 rounded-xl border transition cursor-pointer ${
+                            activeChild.allowedMinutes === mins
+                              ? 'orange-luxury-accent border-transparent text-white'
+                              : 'bg-white dark:bg-[#17191E] border-[#ECEEF2] dark:border-white/10 text-[#374151] dark:text-neutral-200 hover:border-[#FF7900]/50'
+                          }`}
+                        >
+                          {mins >= 60 ? `${mins / 60} ${mins === 60 ? 'ساعة' : 'ساعات'}` : `${mins} دقيقة`}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-bold">
-                {[30, 60, 120, 180].map((mins) => (
-                  <button
-                    key={mins}
-                    type="button"
-                    onClick={() => handleSetScreenTime(activeChild.id, mins)}
-                    className={`min-h-[44px] p-3 rounded-xl border transition cursor-pointer ${
-                      activeChild.allowedMinutes === mins
-                        ? 'bg-[#FF7900] border-[#FF7900] text-white'
-                        : 'bg-[#FAF8F5] dark:bg-[#12100F] border-stone-200 dark:border-[#2E2A27] text-stone-700 dark:text-stone-300 hover:border-stone-400'
-                    }`}
-                  >
-                    {mins} دقيقة يومياً
-                  </button>
-                ))}
-              </div>
-
-              {/* Remote App Blocking Policy (Synced for Companion Android APK) */}
-              <div className="pt-4 border-t border-stone-200 dark:border-[#2E2A27] space-y-3">
-                <div className="p-3 rounded-2xl bg-[#FFF4EB] dark:bg-[#FF7900]/10 border border-[#FF7900]/30 text-[11px] text-stone-800 dark:text-stone-200 leading-relaxed">
-                  <strong>تنويه صريح (وضع الويب مقابل تطبيق الأندرويد):</strong> الربط بالكود والموقع (عند منح الإذن) والتنبيه الصوتي وقفل شاشة التطبيق يعمل مباشرة من المتصفح طالما التطبيق مفتوح. أما التتبع في الخلفية وحظر تطبيقات أخرى مثل يوتيوب أو تيك توك على مستوى الجهاز فيتطلب تثبيت تطبيق الأندرويد المرافق (APK).
+              {/* Remote App Blocking Policy (Matches Mockup 3) */}
+              <div className="pt-4 border-t border-[#ECEEF2] dark:border-white/10 space-y-4">
+                <div className="p-3.5 rounded-2xl mammies-peach-strip text-[11px] sm:text-xs leading-relaxed">
+                  <strong>تنويه واضح:</strong> الربط بالكود والموقع (عند منح الإذن) والتنبيه الصوتي وقفل التطبيق يعمل من المتصفح. أما حظر تطبيقات أخرى مثل يوتيوب وتيك توك فيتم عبر تطبيق الأندرويد المرافق (APK).
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h4 className="text-sm font-black text-stone-900 dark:text-stone-100 flex items-center gap-1.5">
-                      <ShieldOff className="w-4 h-4 text-[#FF7900]" />
-                      <span>قائمة التطبيقات المحظورة (سياسة التحكم الأبوي)</span>
+                    <h4 className="text-sm sm:text-base font-black text-[#14181F] dark:text-white flex items-center gap-2">
+                      <span className="w-8 h-8 rounded-xl bg-[#EEF2FF] dark:bg-indigo-500/15 text-[#4F46E5] flex items-center justify-center shrink-0">
+                        <ShieldOff className="w-4 h-4" />
+                      </span>
+                      <span>تقييد التطبيقات والألعاب</span>
                     </h4>
-                    <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">
-                      تُحفظ السياسة وتُزامن فوراً مع حساب الطفل ليُنفّذها تطبيق الأندرويد المرافق (APK).
+                    <p className="text-[11px] text-[#6B7280] dark:text-neutral-400 mt-0.5">
+                      {isRealFcmRegistrationToken(activeChild.fcmToken) ? 'اتصال فوري نشط' : 'مزامنة سحابية فورية'} · {(activeChild.blockedApps || []).length} تطبيقات محظورة
                     </p>
                   </div>
-                  <span className="text-[11px] font-bold text-teal-700 dark:text-teal-400">
-                    {isRealFcmRegistrationToken(activeChild.fcmToken) ? 'اتصال فوري نشط' : 'مزامنة سحابية فورية'}
-                  </span>
-                </div>
 
-                {/* App Lock Master Status Toggle */}
-                <div className="flex items-center justify-between p-3.5 rounded-2xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27]">
-                  <div className="space-y-0.5">
-                    <div className="text-xs font-black text-stone-900 dark:text-stone-100 flex items-center gap-1.5">
-                      <Lock className="w-4 h-4 text-[#FF7900]" />
-                      <span>حالة قفل التطبيقات والألعاب (App Lock Status)</span>
-                    </div>
-                    <p className="text-[11px] text-stone-500 dark:text-stone-400">
-                      تفعيل قفل عام لتقييد تشغيل التطبيقات والألعاب المحددة على هاتف الابن.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => toggleAppLock(activeChild.id)}
-                    className={`min-h-[38px] px-4 rounded-xl font-bold text-xs transition cursor-pointer flex items-center gap-2 shrink-0 ${
-                      activeChild.appLockActive
-                        ? 'bg-rose-700 hover:bg-rose-800 text-white shadow-sm'
-                        : 'bg-stone-200 hover:bg-stone-300 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200'
-                    }`}
-                  >
-                    <ShieldOff className="w-3.5 h-3.5" />
-                    <span>{activeChild.appLockActive ? 'قفل التطبيقات مفعل' : 'قفل التطبيقات معطل'}</span>
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                  {DEFAULT_MONITORED_APPS.map((appOpt) => {
-                    const isBlocked = (activeChild.blockedApps || []).includes(appOpt.id);
-                    return (
-                      <button
-                        key={appOpt.id}
-                        type="button"
-                        onClick={() => handleToggleBlockedApp(activeChild.id, appOpt.id)}
-                        className={`min-h-[42px] px-3 py-2 rounded-xl border text-xs font-bold transition flex items-center justify-between gap-1.5 cursor-pointer ${
-                          isBlocked
-                            ? 'bg-rose-50 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800/60 text-rose-800 dark:text-rose-200'
-                            : 'bg-[#FAF8F5] dark:bg-[#12100F] border-stone-200 dark:border-[#2E2A27] text-stone-700 dark:text-stone-300'
+                  {/* Master App Lock Toggle Switch */}
+                  <div className="flex items-center gap-2.5 bg-[#F7F8FA] dark:bg-[#111318] border border-[#ECEEF2] dark:border-white/8 rounded-2xl px-3 py-2">
+                    <span className="text-xs font-black text-[#14181F] dark:text-white">
+                      {activeChild.appLockActive ? 'القيود الذكية مفعّلة' : 'القيود الذكية متوقفة'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => toggleAppLock(activeChild.id)}
+                      role="switch"
+                      aria-checked={Boolean(activeChild.appLockActive)}
+                      className={`relative w-12 h-7 rounded-full transition-colors cursor-pointer shrink-0 ${
+                        activeChild.appLockActive ? 'bg-[#FF7900]' : 'bg-neutral-300 dark:bg-neutral-600'
+                      }`}
+                    >
+                      <span
+                        className={`block w-5 h-5 rounded-full bg-white shadow-sm transition-transform duration-150 ${
+                          activeChild.appLockActive ? '-translate-x-6' : '-translate-x-1'
                         }`}
-                      >
-                        <span>{appOpt.nameAr}</span>
-                        <span className="text-[10px]">{isBlocked ? 'محظور' : 'مسموح'}</span>
-                      </button>
-                    );
-                  })}
+                      />
+                    </button>
+                  </div>
                 </div>
+
+                {/* Interactive Filter Chips (All / Blocked / Allowed) */}
+                {(() => {
+                  const blockedIds = activeChild.blockedApps || [];
+                  const blockedCount = DEFAULT_MONITORED_APPS.filter((a) => blockedIds.includes(a.id)).length;
+                  const allowedCount = DEFAULT_MONITORED_APPS.length - blockedCount;
+                  const filteredApps = DEFAULT_MONITORED_APPS.filter((a) => {
+                    const isB = blockedIds.includes(a.id);
+                    if (appFilter === 'blocked') return isB;
+                    if (appFilter === 'allowed') return !isB;
+                    return true;
+                  });
+
+                  return (
+                    <>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {[
+                          { id: 'all' as const, label: `الكل (${DEFAULT_MONITORED_APPS.length})` },
+                          { id: 'blocked' as const, label: `المحظورة (${blockedCount})` },
+                          { id: 'allowed' as const, label: `المسموحة (${allowedCount})` },
+                        ].map((chip) => (
+                          <button
+                            key={chip.id}
+                            type="button"
+                            onClick={() => setAppFilter(chip.id)}
+                            className={`min-h-[38px] px-4 rounded-full text-xs font-black transition cursor-pointer border ${
+                              appFilter === chip.id
+                                ? 'bg-[#FF7900] border-[#FF7900] text-white shadow-xs'
+                                : 'bg-white dark:bg-[#111318] border-[#ECEEF2] dark:border-white/10 text-[#4B5563] dark:text-neutral-300 hover:border-[#FF7900]/45'
+                            }`}
+                          >
+                            {chip.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {filteredApps.length === 0 ? (
+                          <div className="sm:col-span-2 p-5 rounded-2xl bg-[#F7F8FA] dark:bg-[#111318] text-center text-xs text-[#6B7280] dark:text-neutral-400">
+                            لا توجد تطبيقات في هذا القسم حالياً.
+                          </div>
+                        ) : (
+                          filteredApps.map((appOpt) => {
+                            const isBlocked = blockedIds.includes(appOpt.id);
+                            return (
+                              <div
+                                key={appOpt.id}
+                                className={`p-3.5 rounded-2xl border transition flex items-center justify-between gap-3 ${
+                                  isBlocked
+                                    ? 'bg-[#FFF5F5] dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/50'
+                                    : 'bg-white dark:bg-[#111318] border-[#ECEEF2] dark:border-white/8'
+                                }`}
+                              >
+                                <div className="flex items-center gap-3 min-w-0">
+                                  <span
+                                    className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-black text-xs ${
+                                      isBlocked
+                                        ? 'bg-[#FEECEE] dark:bg-rose-500/20 text-[#E11D48]'
+                                        : 'bg-[#E8F8F5] dark:bg-teal-500/15 text-[#0D9488]'
+                                    }`}
+                                  >
+                                    {isBlocked ? <ShieldOff className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
+                                  </span>
+                                  <div className="min-w-0">
+                                    <div className="text-xs sm:text-sm font-black text-[#14181F] dark:text-white truncate">
+                                      {appOpt.nameAr}
+                                    </div>
+                                    <div className={`text-[11px] font-bold ${isBlocked ? 'text-[#E11D48] dark:text-rose-300' : 'text-[#0D9488] dark:text-teal-300'}`}>
+                                      {isBlocked ? 'محظور الآن' : 'مسموح'}
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleBlockedApp(activeChild.id, appOpt.id)}
+                                  role="switch"
+                                  aria-checked={!isBlocked}
+                                  aria-label={isBlocked ? `السماح بتطبيق ${appOpt.nameAr}` : `حظر تطبيق ${appOpt.nameAr}`}
+                                  className={`relative w-12 h-7 rounded-full transition-colors cursor-pointer shrink-0 ${
+                                    isBlocked ? 'bg-rose-500' : 'bg-[#FF7900]'
+                                  }`}
+                                >
+                                  <span
+                                    className={`block w-5 h-5 rounded-full bg-white shadow-sm transition-transform duration-150 ${
+                                      isBlocked ? '-translate-x-1' : '-translate-x-6'
+                                    }`}
+                                  />
+                                </button>
+                              </div>
+                            );
+                          })
+                        )}
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
 
               {/* Remote Command Dispatch History */}
               {isCloudMode && commandLogs.length > 0 && (
-                <div className="pt-4 border-t border-stone-200 dark:border-[#2E2A27] space-y-2.5">
-                  <div className="text-xs font-black text-stone-700 dark:text-stone-200 flex items-center gap-1.5">
-                    <Radio className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                <div className="pt-4 border-t border-[#ECEEF2] dark:border-white/10 space-y-2.5">
+                  <div className="text-xs font-black text-[#14181F] dark:text-neutral-200 flex items-center gap-1.5">
+                    <Radio className="w-4 h-4 text-[#0D9488]" />
                     <span>سجل أوامر التحكم عن بُعد</span>
                   </div>
                   <div className="space-y-1.5">
@@ -1822,18 +1943,18 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
                       return (
                         <div
                           key={cmd.id}
-                          className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] text-xs"
+                          className="flex items-center justify-between gap-2 p-3 rounded-xl bg-[#F7F8FA] dark:bg-[#111318] border border-[#ECEEF2] dark:border-white/8 text-xs"
                         >
-                          <span className="font-semibold text-stone-800 dark:text-stone-200 truncate">
+                          <span className="font-bold text-[#14181F] dark:text-neutral-200 truncate">
                             {label}
                           </span>
                           <span
-                            className={`text-[10px] font-bold shrink-0 px-2 py-0.5 rounded-md ${
+                            className={`text-[10px] font-bold shrink-0 px-2 py-0.5 rounded-lg ${
                               cmd.status === 'acknowledged'
-                                ? 'bg-teal-100 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300'
+                                ? 'bg-[#E8F8F5] dark:bg-teal-950/40 text-[#0D9488] dark:text-teal-300'
                                 : cmd.status === 'dispatched'
-                                ? 'bg-blue-100 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300'
-                                : 'bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300'
+                                ? 'bg-[#ECF6FF] dark:bg-blue-950/40 text-[#0284C7] dark:text-blue-300'
+                                : 'bg-[#FFF3E8] dark:bg-amber-950/40 text-[#D97706] dark:text-amber-300'
                             }`}
                           >
                             {cmd.status === 'acknowledged'
@@ -1851,99 +1972,153 @@ export const ChildPhonePairing: React.FC<ChildPhonePairingProps> = ({
             </div>
           )}
 
-          {/* TAB 3: GEOFENCE */}
+          {/* TAB 3: GEOFENCE (Matches Mockup 2) */}
           {parentTab === 'geofence' && (
-            <div className="p-6 rounded-3xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] space-y-4">
+            <div className="p-5 sm:p-6 rounded-3xl mammies-soft-card space-y-5">
               <div>
-                <h3 className="text-base font-bold text-stone-900 dark:text-stone-100">المناطق الجغرافية الآمنة (Geofencing)</h3>
-                <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                <h3 className="text-base sm:text-lg font-black text-[#14181F] dark:text-white flex items-center gap-2">
+                  <span className="w-9 h-9 rounded-xl bg-[#E8F8F5] dark:bg-teal-500/15 text-[#0D9488] flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-5 h-5" />
+                  </span>
+                  <span>المناطق الآمنة (Geofencing)</span>
+                </h3>
+                <p className="text-xs text-[#6B7280] dark:text-neutral-400 mt-1">
                   تظهر إشارات الوصول والمغادرة من هاتف الطفل مباشرة عند تفعيل إذن الموقع في وضع الطفل.
                 </p>
               </div>
 
+              {/* Clean Illustrated Safe Zone Map */}
+              <div className="relative w-full h-44 rounded-2xl bg-gradient-to-br from-[#F0F7FF] via-[#F7F9FC] to-[#ECFDF8] dark:from-[#161B22] dark:via-[#14161B] dark:to-[#112220] border border-[#E2E8F0] dark:border-white/10 overflow-hidden flex items-center justify-center">
+                <div className="absolute inset-0 opacity-40 bg-[linear-gradient(to_right,#CBD5E1_1px,transparent_1px),linear-gradient(to_bottom,#CBD5E1_1px,transparent_1px)] [background-size:26px_26px] dark:opacity-15" />
+                <div className="absolute left-1/4 top-6 w-28 h-28 rounded-full bg-[#FF7900]/12 border-2 border-[#FF7900]/45 flex items-center justify-center">
+                  <span className="w-8 h-8 rounded-full bg-[#FF7900] text-white flex items-center justify-center shadow-sm">
+                    <MapPin className="w-4 h-4" />
+                  </span>
+                </div>
+                <div className="absolute right-1/4 bottom-5 w-24 h-24 rounded-full bg-[#0284C7]/12 border-2 border-[#0284C7]/45 flex items-center justify-center">
+                  <span className="w-8 h-8 rounded-full bg-[#0284C7] text-white flex items-center justify-center shadow-sm">
+                    <ShieldCheck className="w-4 h-4" />
+                  </span>
+                </div>
+                <div className="absolute bottom-3 inset-x-3 flex items-center justify-center gap-3 text-[11px] font-bold">
+                  <span className="bg-white/95 dark:bg-black/75 px-2.5 py-1 rounded-lg border border-[#ECEEF2] dark:border-white/10 text-[#14181F] dark:text-white shadow-xs">
+                    المدرسة (350 م)
+                  </span>
+                  <span className="bg-white/95 dark:bg-black/75 px-2.5 py-1 rounded-lg border border-[#ECEEF2] dark:border-white/10 text-[#14181F] dark:text-white shadow-xs">
+                    المنزل (60 م)
+                  </span>
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {[
-                  { title: 'منطقة المنزل', desc: 'نطاق آمن 60 متراً حول المنزل يظهر تلقائياً في لوحة المتابعة.' },
-                  { title: 'منطقة المدرسة', desc: 'نطاق 350 متراً لمحيط المدرسة أو الحضانة لمتابعة وصول الطفل.' },
-                  { title: 'النادي والتدريب', desc: 'نطاق 700 متر للأنشطة الرياضية والحدائق العامة.' },
+                  { title: 'المنزل', range: '60 م', desc: 'نطاق آمن حول المنزل يظهر تلقائياً في لوحة المتابعة.', bg: 'bg-[#E8F8F5] dark:bg-teal-500/15', color: 'text-[#0D9488]' },
+                  { title: 'المدرسة', range: '350 م', desc: 'نطاق لمحيط المدرسة أو الحضانة لمتابعة وصول الطفل.', bg: 'bg-[#FFF3E8] dark:bg-orange-500/15', color: 'text-[#F27405]' },
+                  { title: 'النادي والتدريب', range: '700 م', desc: 'نطاق للأنشطة الرياضية والحدائق العامة.', bg: 'bg-[#F3EFFE] dark:bg-violet-500/15', color: 'text-[#7C3AED]' },
                 ].map((zone) => (
-                  <div key={zone.title} className="p-4 rounded-2xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-stone-900 dark:text-stone-100 text-sm">{zone.title}</span>
-                      <span className="text-[11px] text-teal-700 dark:text-teal-400 font-bold">مفعلة</span>
+                  <div key={zone.title} className="p-4 rounded-2xl bg-[#F7F8FA] dark:bg-[#111318] border border-[#ECEEF2] dark:border-white/8 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${zone.bg} ${zone.color}`}>
+                          <MapPin className="w-4 h-4" />
+                        </span>
+                        <div>
+                          <div className="font-black text-[#14181F] dark:text-white text-sm">{zone.title}</div>
+                          <div className="text-[11px] font-bold text-[#6B7280] tabular-nums">{zone.range}</div>
+                        </div>
+                      </div>
+                      <span className="text-[11px] text-[#0D9488] dark:text-teal-400 font-black">مفعلة</span>
                     </div>
-                    <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">{zone.desc}</p>
+                    <p className="text-xs text-[#6B7280] dark:text-neutral-400 leading-relaxed">{zone.desc}</p>
                   </div>
                 ))}
               </div>
             </div>
           )}
 
-          {/* TAB 4: PAIRING CODE */}
+          {/* TAB 4: PAIRING CODE & QR (Matches Mockup 2 Peach Frame) */}
           {parentTab === 'pair' && (
-            <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#1B1917] border border-stone-200 dark:border-[#2E2A27] text-center space-y-5 max-w-lg mx-auto">
+            <div className="p-6 sm:p-8 rounded-3xl mammies-soft-card text-center space-y-5 max-w-lg mx-auto">
               <div>
-                <h3 className="text-lg font-black text-stone-900 dark:text-stone-100">كود ربط هاتف الطفل</h3>
-                <p className="text-xs text-stone-600 dark:text-stone-400 mt-1">
-                  أدخلي هذا الكود في تطبيق ماميز على هاتف طفلكِ (باختيار وضع الطفل) أو امسحي رمز الـ QR لإتمام الربط:
+                <h3 className="text-lg font-black text-[#14181F] dark:text-white">كود الأسرة والـ QR</h3>
+                <p className="text-xs text-[#6B7280] dark:text-neutral-400 mt-1">
+                  امسحي رمز الـ QR أو أدخلي الكود في تطبيق ماميز على هاتف طفلكِ (بوضع هاتف الأبناء):
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border-2 border-dashed border-[#FF7900]/55 inline-block">
-                <div className="text-3xl font-black text-[#FF7900] font-mono tracking-widest" dir="ltr">
-                  {pairingCode}
-                </div>
-                <div className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">
-                  {invitePublished ? 'مفعل الآن على السحابة وجاهز للربط' : 'اضغطي بالأسفل لتفعيل الكود على السحابة'}
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => handlePublishInviteCode(false)}
-                  disabled={inviteBusy || quotaReached}
-                  className="min-h-[44px] px-5 rounded-xl bg-[#FF7900] hover:bg-[#E06800] text-white text-xs font-black transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                >
-                  <ShieldCheck className="w-4 h-4" />
-                  <span>{user ? (invitePublished ? 'تأكيد تفعيل الكود' : 'تفعيل الكود سحابياً الآن') : 'سجلي الدخول لتفعيل الكود'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigator.clipboard?.writeText(pairingCode);
-                    setCopiedCode(true);
-                    setTimeout(() => setCopiedCode(false), 2000);
-                  }}
-                  className="min-h-[42px] px-3.5 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] text-xs font-bold text-stone-700 dark:text-stone-300 flex items-center gap-1.5 cursor-pointer"
-                >
-                  {copiedCode ? <Check className="w-3.5 h-3.5 text-teal-600" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copiedCode ? 'تم النسخ' : 'نسخ الكود'}</span>
-                </button>
-
-                {user && (
-                  <button
-                    type="button"
-                    onClick={() => handlePublishInviteCode(true)}
-                    disabled={inviteBusy || quotaReached}
-                    className="min-h-[42px] px-3.5 rounded-xl bg-[#FAF8F5] dark:bg-[#12100F] border border-stone-200 dark:border-[#2E2A27] text-xs font-bold text-stone-700 dark:text-stone-300 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5" />
-                    <span>توليد كود جديد</span>
-                  </button>
-                )}
-              </div>
-
-              <div className="block">
-                <div className="inline-block p-4 bg-white rounded-2xl border border-stone-200 shadow-xs">
+              {/* Peach QR + Code Card matching Mockup 2 */}
+              <div className="p-6 rounded-3xl bg-[#FFF4EB] dark:bg-[#FF7900]/10 border border-[#FDE1C8] dark:border-[#FF7900]/30 space-y-4">
+                <div className="inline-block p-4 bg-white rounded-2xl border-2 border-[#FF7900]/35 shadow-sm">
                   <QRCodeSVG
                     value={qrValue}
-                    size={160}
+                    size={164}
                     level="H"
                     includeMargin={true}
                   />
                 </div>
+
+                <div className="space-y-1">
+                  <div className="text-[11px] font-bold text-[#7A3E0A] dark:text-[#FDBA74]">رمز الربط الخاص بأسرتكِ</div>
+                  <div className="text-3xl font-black text-[#14181F] dark:text-white font-mono tracking-widest tabular-nums" dir="ltr">
+                    {pairingCode}
+                  </div>
+                  <div className="text-[11px] font-bold text-[#6B7280] dark:text-neutral-300">
+                    {invitePublished ? 'مفعل الآن على السحابة وجاهز للربط' : 'اضغطي بالأسفل لتفعيل الكود على السحابة'}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(pairingCode);
+                      setCopiedCode(true);
+                      setTimeout(() => setCopiedCode(false), 2000);
+                    }}
+                    className="min-h-[40px] px-4 rounded-xl bg-white dark:bg-[#17191E] border border-[#FDE1C8] dark:border-white/15 text-xs font-black text-[#D95D00] dark:text-[#FF9E44] flex items-center gap-1.5 cursor-pointer shadow-xs"
+                  >
+                    {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedCode ? 'تم النسخ' : 'نسخ الكود'}</span>
+                  </button>
+
+                  {user && (
+                    <button
+                      type="button"
+                      onClick={() => handlePublishInviteCode(true)}
+                      disabled={inviteBusy || quotaReached}
+                      className="min-h-[40px] px-4 rounded-xl bg-white dark:bg-[#17191E] border border-[#ECEEF2] dark:border-white/15 text-xs font-bold text-[#374151] dark:text-neutral-200 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5 text-[#FF7900]" />
+                      <span>توليد كود جديد</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => handlePublishInviteCode(false)}
+                disabled={inviteBusy || quotaReached}
+                className="w-full min-h-[48px] px-5 rounded-2xl orange-luxury-accent hover:opacity-95 text-white text-sm font-black transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              >
+                <ShieldCheck className="w-4 h-4" />
+                <span>{user ? (invitePublished ? 'تأكيد تفعيل الكود' : 'تفعيل الكود سحابياً الآن') : 'سجّلي الدخول لتفعيل الكود'}</span>
+              </button>
+
+              {/* 3 Clear Numbered Steps matching Mockup 2 */}
+              <div className="text-start space-y-2.5 pt-2 text-xs text-[#4B5563] dark:text-neutral-300">
+                {[
+                  'افتحي تطبيق ماميز على هاتف ابنكِ واختاري «وضع هاتف الأبناء».',
+                  'امسحي رمز الـ QR أو أدخلي رمز الربط الموضح بالأعلى.',
+                  'سيتم الربط وتفعيل المتابعة وحماية الوقت فوراً.',
+                ].map((step, i) => (
+                  <div key={i} className="flex items-center gap-2.5">
+                    <span className="w-6 h-6 rounded-full bg-[#FF7900] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                      {i + 1}
+                    </span>
+                    <span className="font-bold leading-snug">{step}</span>
+                  </div>
+                ))}
               </div>
 
               {/* Developer API Readiness Card (Owner Only) */}

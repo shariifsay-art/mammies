@@ -56,6 +56,9 @@ export interface AppConfig {
   announcementTitle: string;
   announcementBody: string;
   announcementActive: boolean;
+  heroCardTitle: string;
+  heroCardBody: string;
+  heroCardActive: boolean;
   maxFreeDevices: number;
   maxProDevices: number;
   freeTrialHours: number;
@@ -87,6 +90,9 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   announcementTitle: 'أهلاً بكِ في تطبيق ماميز',
   announcementBody: 'عينكِ التي لا تنام على أسرتكِ — ابدئي تجربتكِ المجانية لمدة 3 أيام واستمتعي بكل أدوات رعاية وأمان الأبناء.',
   announcementActive: false,
+  heroCardTitle: 'شكراً ماما',
+  heroCardBody: 'شكراً لكل أم تثق في ماميز — عينكِ التي لا تنام على أسرتكِ.',
+  heroCardActive: false,
   maxFreeDevices: 2,
   maxProDevices: 10,
   freeTrialHours: 72,
@@ -229,6 +235,9 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             announcementTitle: String(data.announcementTitle ?? DEFAULT_APP_CONFIG.announcementTitle),
             announcementBody: String(data.announcementBody ?? DEFAULT_APP_CONFIG.announcementBody),
             announcementActive: Boolean(data.announcementActive),
+            heroCardTitle: String(data.heroCardTitle ?? DEFAULT_APP_CONFIG.heroCardTitle),
+            heroCardBody: String(data.heroCardBody ?? DEFAULT_APP_CONFIG.heroCardBody),
+            heroCardActive: Boolean(data.heroCardActive),
             maxFreeDevices: Number(data.maxFreeDevices ?? DEFAULT_APP_CONFIG.maxFreeDevices),
             maxProDevices: Number(data.maxProDevices ?? DEFAULT_APP_CONFIG.maxProDevices),
             freeTrialHours: Number(data.freeTrialHours ?? DEFAULT_APP_CONFIG.freeTrialHours),

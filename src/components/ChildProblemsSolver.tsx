@@ -539,8 +539,8 @@ export const ChildProblemsSolver: React.FC<ChildProblemsSolverProps> = ({
                         <MessageCircle className="w-4 h-4 text-[#FF7900]" />
                         <span>
                           {isAr
-                            ? 'اسألي د. مريم لمتابعة هذه المشكلة'
-                            : 'Ask Dr. Mariam for Guidance'}
+                            ? 'إرشادات أسرية لمتابعة هذه المشكلة'
+                            : 'Open Family Guidance'}
                         </span>
                       </button>
                     )}

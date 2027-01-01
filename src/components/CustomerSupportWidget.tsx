@@ -141,10 +141,10 @@ export const CustomerSupportWidget: React.FC<CustomerSupportWidgetProps> = ({
                     <Sparkles className="w-4 h-4 text-[#FF7900] shrink-0" />
                     <div>
                       <div className="font-bold text-[11px]">
-                        {isAr ? 'اسألي الطبيبة الذكية د. مريم' : 'Ask Dr. Mariam Smart AI'}
+                        {isAr ? 'إرشادات أسرية وتربوية' : 'Family & Parenting Guidance'}
                       </div>
                       <div className="text-[10px] text-neutral-500 dark:text-neutral-400">
-                        {isAr ? 'إرشادات عامة للتربية والرعاية (لا تغني عن الطبيب)' : 'General parenting & care guidance'}
+                        {isAr ? 'معلومات عامة للتربية والرعاية (لا تغني عن الطبيب)' : 'General parenting & care guidance'}
                       </div>
                     </div>
                   </div>

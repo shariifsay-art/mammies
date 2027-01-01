@@ -1568,7 +1568,7 @@ export const FamilyAgendaSection: React.FC<FamilyAgendaSectionProps> = ({
                             className="min-h-[38px] px-3 rounded-xl bg-[#FF7900]/10 hover:bg-[#FF7900]/20 text-[#FF7900] text-xs font-black inline-flex items-center gap-1.5 cursor-pointer transition"
                           >
                             <Stethoscope className="w-3.5 h-3.5" />
-                            <span>{isAr ? 'اسألي د. مريم عن هذا السلوك' : 'Consult Dr. Mariam'}</span>
+                            <span>{isAr ? 'إرشادات أسرية حول هذا السلوك' : 'Family Guidance'}</span>
                           </button>
                         </div>
                       )}

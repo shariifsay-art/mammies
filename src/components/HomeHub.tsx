@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   Radar,
-  Stethoscope,
   BookOpen,
   Baby,
   Download,
@@ -11,7 +10,6 @@ import {
   ArrowUpLeft,
   ArrowUpRight,
   Crown,
-  MessageCircle,
   ShieldCheck,
   Clock,
   Megaphone,
@@ -22,6 +20,8 @@ import {
   NotebookPen,
   ChevronDown,
   HelpCircle,
+  Sparkles,
+  Bell,
 } from 'lucide-react';
 import { Language, Theme } from '../utils/translations';
 import { DeviceInfo, normalizeApkDownloadUrl } from '../utils/pwa-utils';
@@ -32,7 +32,6 @@ import {
   setSavedAudienceGender,
   AudienceGender,
 } from '../utils/visitorTracking';
-import familyRadarHeroImg from '../assets/images/family_radar_hero_1795537661725.jpg';
 import appIconMark from '../assets/images/mammies_icon_mark.jpg';
 
 export type RadarSubTab = 'monitor' | 'geofence' | 'screentime' | 'pair';
@@ -74,7 +73,6 @@ export const HomeHub: React.FC<HomeHubProps> = ({
 
   const isAr = language === 'ar';
   const [copied, setCopied] = useState(false);
-  const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [audienceGender, setAudienceGender] = useState<AudienceGender>(() => getSavedAudienceGender());
   const [roleSavedFeedback, setRoleSavedFeedback] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
@@ -123,7 +121,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
     setTimeout(() => setCopied(false), 2200);
   };
 
-  // Balanced Feature Grid Cards
+  // Pastel Icon Feature Cards matching approved design mockup
   const radarCapabilityTiles: Array<{
     id: string;
     titleAr: string;
@@ -131,27 +129,43 @@ export const HomeHub: React.FC<HomeHubProps> = ({
     subAr: string;
     subEn: string;
     icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+    iconBgClass: string;
+    iconTextClass: string;
     action: () => void;
-    highlight?: boolean;
+    fullWidth?: boolean;
   }> = [
+    {
+      id: 'screentime',
+      titleAr: 'تنظيم وقت الشاشة',
+      titleEn: 'Screen Time',
+      subAr: 'تحديد ساعات الاستخدام اليومي',
+      subEn: 'Daily usage limits',
+      icon: Clock,
+      iconBgClass: 'bg-[#FFF3E8] dark:bg-orange-500/15',
+      iconTextClass: 'text-[#F27405] dark:text-orange-300',
+      action: () => openRadarAt('screentime'),
+    },
     {
       id: 'gps',
       titleAr: 'متابعة الموقع',
       titleEn: 'Location Check',
-      subAr: 'بموافقة وإذن الهاتف',
+      subAr: 'تحديد دقيق وحالة الحركة',
       subEn: 'With device permission',
       icon: MapPin,
+      iconBgClass: 'bg-[#E8F8F5] dark:bg-teal-500/15',
+      iconTextClass: 'text-[#0D9488] dark:text-teal-300',
       action: () => openRadarAt('monitor'),
-      highlight: true,
     },
     {
-      id: 'screentime',
-      titleAr: 'تنظيم وقت الشاشة',
-      titleEn: 'Screen Limits',
-      subAr: 'تحديد ساعات اليوم',
-      subEn: 'Daily usage limits',
-      icon: Clock,
-      action: () => openRadarAt('screentime'),
+      id: 'sos',
+      titleAr: 'تنبيه طوارئ SOS',
+      titleEn: 'SOS Alert',
+      subAr: 'استغاثة فورية بضغطة واحدة',
+      subEn: 'Instant emergency alert',
+      icon: BellRing,
+      iconBgClass: 'bg-[#FEECEE] dark:bg-rose-500/15',
+      iconTextClass: 'text-[#E11D48] dark:text-rose-300',
+      action: () => openRadarAt('monitor'),
     },
     {
       id: 'apps',
@@ -160,54 +174,43 @@ export const HomeHub: React.FC<HomeHubProps> = ({
       subAr: 'إدارة الألعاب والبرامج',
       subEn: 'Manage games & apps',
       icon: ShieldOff,
+      iconBgClass: 'bg-[#EEF2FF] dark:bg-indigo-500/15',
+      iconTextClass: 'text-[#4F46E5] dark:text-indigo-300',
       action: () => openRadarAt('screentime'),
-    },
-    {
-      id: 'sos',
-      titleAr: 'تنبيه طوارئ SOS',
-      titleEn: 'SOS Alert',
-      subAr: 'استغاثة من هاتف الابن',
-      subEn: 'Child emergency signal',
-      icon: BellRing,
-      action: () => openRadarAt('monitor'),
-      highlight: true,
     },
     {
       id: 'checkin',
       titleAr: 'حالة الهاتف والبطارية',
       titleEn: 'Phone & Battery',
-      subAr: 'متابعة الشحن والرنين',
+      subAr: 'متابعة الشحن والاتصال',
       subEn: 'Battery & ring alert',
       icon: Smartphone,
+      iconBgClass: 'bg-[#FFF6E5] dark:bg-amber-500/15',
+      iconTextClass: 'text-[#D97706] dark:text-amber-300',
       action: () => openRadarAt('monitor'),
     },
     {
       id: 'geofence',
       titleAr: 'المناطق الآمنة',
       titleEn: 'Safe Zones',
-      subAr: 'نطاق البيت والمدرسة',
+      subAr: 'تنبيهات الدخول والخروج',
       subEn: 'Home & school range',
       icon: ShieldCheck,
+      iconBgClass: 'bg-[#E8F8F5] dark:bg-teal-500/15',
+      iconTextClass: 'text-[#0D9488] dark:text-teal-300',
       action: () => openRadarAt('geofence'),
     },
     {
       id: 'pair',
       titleAr: 'كود الأسرة والـ QR',
       titleEn: 'Family Code & QR',
-      subAr: 'لربط هاتف الابن بسهولة',
-      subEn: 'Link child phone',
+      subAr: 'ربط سريع وسلس لهاتف ابنكِ',
+      subEn: 'Quick child phone pairing',
       icon: QrCode,
+      iconBgClass: 'bg-[#F3EFFE] dark:bg-violet-500/15',
+      iconTextClass: 'text-[#7C3AED] dark:text-violet-300',
       action: () => openRadarAt('pair'),
-      highlight: true,
-    },
-    {
-      id: 'clinic',
-      titleAr: 'الطبيبة الذكية',
-      titleEn: 'Smart Assistant',
-      subAr: 'نصائح طبية وتربوية عامة',
-      subEn: 'General care tips',
-      icon: Stethoscope,
-      action: () => onSelectTab('clinic'),
+      fullWidth: true,
     },
   ];
 
@@ -222,6 +225,8 @@ export const HomeHub: React.FC<HomeHubProps> = ({
       metaAr: string;
       metaEn: string;
       icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+      iconBgClass: string;
+      iconTextClass: string;
     }
   > = {
     radar: {
@@ -233,6 +238,8 @@ export const HomeHub: React.FC<HomeHubProps> = ({
       metaAr: 'إدارة هواتف الأبناء',
       metaEn: 'Child Phone Manager',
       icon: Radar,
+      iconBgClass: 'bg-[#FFF3E8] dark:bg-orange-500/15',
+      iconTextClass: 'text-[#F27405] dark:text-orange-300',
     },
     agenda: {
       tab: 'agenda',
@@ -243,16 +250,32 @@ export const HomeHub: React.FC<HomeHubProps> = ({
       metaAr: 'مذكرة منظمة',
       metaEn: 'Organized Notes',
       icon: NotebookPen,
+      iconBgClass: 'bg-[#F3EFFE] dark:bg-violet-500/15',
+      iconTextClass: 'text-[#7C3AED] dark:text-violet-300',
     },
-    clinic: {
-      tab: 'clinic',
-      titleAr: 'الطبيبة والاستشارات',
-      titleEn: 'Smart Clinic',
-      descAr: 'د. مريم لإرشادات الأطفال وأ. سلمى للدعم الأسري — معلومات عامة ولا تغني عن الطبيب.',
-      descEn: 'Dr. Mariam & Ms. Salma general family guidance.',
-      metaAr: 'د. مريم وأ. سلمى',
-      metaEn: 'Smart Guidance',
-      icon: Stethoscope,
+    moms: {
+      tab: 'moms',
+      titleAr: 'ركن الأمهات اليومي',
+      titleEn: 'Daily Mothers Hub',
+      descAr: 'محتوى متجدد يومياً للأمهات، قائمة يومكِ الهادئة، ونصائح عملية لتربية أهدأ.',
+      descEn: 'Daily rotating guidance, calm checklist, and practical parenting notes.',
+      metaAr: 'محتوى يومي متجدد',
+      metaEn: 'Daily Content',
+      icon: Sparkles,
+      iconBgClass: 'bg-[#FFF5EB] dark:bg-orange-500/15',
+      iconTextClass: 'text-[#E06D10] dark:text-orange-300',
+    },
+    alerts: {
+      tab: 'alerts',
+      titleAr: 'التنبيهات والنشاط',
+      titleEn: 'Alerts & Activity',
+      descAr: 'سجل لحظي لتنبيهات الطوارئ والموقع وانخفاض البطارية ووقت الشاشة.',
+      descEn: 'Live log of SOS, location, low battery, and screen time alerts.',
+      metaAr: 'متابعة لحظية',
+      metaEn: 'Live Log',
+      icon: Bell,
+      iconBgClass: 'bg-[#FDF0F2] dark:bg-rose-500/15',
+      iconTextClass: 'text-[#BE123C] dark:text-rose-300',
     },
     kids: {
       tab: 'kids',
@@ -263,6 +286,8 @@ export const HomeHub: React.FC<HomeHubProps> = ({
       metaAr: 'أدوات التربية',
       metaEn: 'Guide & Quran',
       icon: BookOpen,
+      iconBgClass: 'bg-[#ECF6FF] dark:bg-sky-500/15',
+      iconTextClass: 'text-[#0284C7] dark:text-sky-300',
     },
     baby: {
       tab: 'baby',
@@ -273,6 +298,8 @@ export const HomeHub: React.FC<HomeHubProps> = ({
       metaAr: userProfile?.babyName ? `${userProfile.babyName} · ${userProfile.babyAgeMonths ?? 7} شهور` : 'سجل يومي',
       metaEn: 'Daily Log',
       icon: Baby,
+      iconBgClass: 'bg-[#FEECEE] dark:bg-rose-500/15',
+      iconTextClass: 'text-[#E11D48] dark:text-rose-300',
     },
     quran: {
       tab: 'kids',
@@ -283,199 +310,188 @@ export const HomeHub: React.FC<HomeHubProps> = ({
       metaAr: 'تلاوة وترديد',
       metaEn: 'Audio Quran',
       icon: BookOpen,
+      iconBgClass: 'bg-[#ECF6FF] dark:bg-sky-500/15',
+      iconTextClass: 'text-[#0284C7] dark:text-sky-300',
     },
     store: {
       tab: 'store',
       titleAr: 'الباقات والأسعار',
       titleEn: 'Plans & Pricing',
-      descAr: 'تفاصيل النسخة المجانية الحالية وخطط الباقات المستقبلية المخطط لها.',
-      descEn: 'Current free version details and planned future packages.',
-      metaAr: 'مجانية حالياً',
-      metaEn: 'Currently Free',
+      descAr: 'تجربة مجانية 3 أيام ثم باقات شهرية مرنة بتفعيل تلقائي فوري.',
+      descEn: '3-day free trial followed by flexible monthly plans with instant activation.',
+      metaAr: '3 أيام مجاناً',
+      metaEn: '3-Day Free Trial',
       icon: Crown,
+      iconBgClass: 'bg-[#FFF3E8] dark:bg-orange-500/15',
+      iconTextClass: 'text-[#F27405] dark:text-orange-300',
     },
   };
 
   const configuredOrderRaw =
     appConfig.activeServicesOrder && appConfig.activeServicesOrder.length > 0
-      ? appConfig.activeServicesOrder
-      : ['radar', 'agenda', 'clinic', 'kids', 'baby'];
+      ? appConfig.activeServicesOrder.map((id) => (id === 'clinic' ? 'moms' : id))
+      : ['radar', 'moms', 'kids', 'baby', 'agenda', 'alerts'];
 
-  const configuredOrder = configuredOrderRaw.includes('agenda')
+  const configuredOrder = configuredOrderRaw.includes('moms')
     ? configuredOrderRaw
-    : ['radar', 'agenda', ...configuredOrderRaw.filter((id) => id !== 'radar')];
+    : ['radar', 'moms', ...configuredOrderRaw.filter((id) => id !== 'radar')];
 
   const quickDestinations = configuredOrder
     .map((id) => servicesMap[id])
     .filter(Boolean);
 
   return (
-    <section className="py-4 sm:py-6 px-3 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-6 overflow-x-clip">
-      {/* Owner Live Global Announcement Banner ONLY when explicitly activated by Owner */}
-      {appConfig.announcementActive && (appConfig.announcementTitle || appConfig.announcementBody) && (
-        <div className="rounded-2xl bg-[#FFF4EB] dark:bg-[#18181B] border border-[#FF7900]/45 px-4 py-3 flex items-center gap-3 shadow-xs">
-          <span className="w-8 h-8 rounded-full bg-[#FF7900] text-white flex items-center justify-center shrink-0">
-            <Megaphone className="w-4 h-4" strokeWidth={2.35} />
-          </span>
-          <div className="min-w-0 text-xs sm:text-sm leading-relaxed">
-            {appConfig.announcementTitle && (
-              <strong className="font-black text-[#FF7900] me-1.5">{appConfig.announcementTitle}:</strong>
-            )}
-            <span className="font-bold text-[#111114] dark:text-neutral-100">{appConfig.announcementBody}</span>
-          </div>
-        </div>
-      )}
-
-      {/* 1. Clean Hero Section: Logo, Short Definition, and ONE Clear Primary CTA ("ابدئي مجاناً") */}
-      <div className="rounded-3xl orange-luxury-card overflow-hidden border border-[#FF7900]/35">
-        <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
-          <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 space-y-5 text-start">
-            {/* Brand Identity Line */}
-            <div className="flex items-center gap-3">
+    <section className="py-4 sm:py-6 px-3 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-5 overflow-x-clip">
+      {/* 1. Soft Airy Gradient Hero Card + Dedicated Owner Live Announcement / Wisdom Space */}
+      <div className="rounded-3xl mammies-hero-surface overflow-hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+          <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 space-y-4 text-center lg:text-start flex flex-col justify-center">
+            <div className="flex items-center justify-center lg:justify-start gap-2.5">
               <img
                 src={appIconMark}
                 alt={isAr ? 'شعار تطبيق ماميز' : 'Mammies Logo'}
-                className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover ring-2 ring-[#FF7900] shrink-0"
+                className="w-11 h-11 rounded-2xl object-cover ring-2 ring-[#F26E1B]/40 shrink-0 shadow-xs"
                 referrerPolicy="no-referrer"
               />
-              <div>
-                <div className="text-base sm:text-lg font-black text-white leading-tight">
-                  {isAr ? 'ماميز (Mammies)' : 'Mammies'}
+              <div className="text-start">
+                <div className="text-sm sm:text-base font-black text-[#181B22] dark:text-white leading-tight">
+                  {isAr ? 'ماميز' : 'Mammies'}
                 </div>
-                <div className="text-xs sm:text-sm font-bold text-[#FF7900] mt-0.5">
-                  {isAr ? 'عينكِ التي لا تنام على أسرتكِ · 3 أيام مجاناً' : 'Always Watching Over Your Family · 3-Day Trial'}
+                <div className="text-[11px] sm:text-xs font-bold text-[#647082] dark:text-neutral-400">
+                  {isAr ? 'إدارة كاملة لهواتف الأبناء' : 'Complete family phone care'}
                 </div>
               </div>
             </div>
 
-            {/* Clear Headline & Short Definition — Radar Leads as #1 Hero Feature */}
-            <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-black text-[#FF7900]">
-                <Radar className="w-4 h-4 shrink-0" />
-                <span>{isAr ? 'الميزة الرئيسية: رادار هواتف الأبناء' : 'Flagship Feature: Child Phone Radar'}</span>
-              </div>
-              <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white leading-[1.3] [text-wrap:balance]">
+            <div className="space-y-2.5">
+              <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-[#181B22] dark:text-white leading-[1.3] [text-wrap:balance]">
                 {isAr
-                  ? 'رادار هواتف الأبناء — اطمئني على أولادكِ ونظّمي وقت الشاشة'
-                  : 'Child Phone Radar — Stay Connected & Guide Screen Time'}
+                  ? 'رادار هواتف الأبناء — اطمئني على أولادكِ'
+                  : 'Child Phone Radar — Peace of Mind for Your Family'}
               </h1>
-              <p className="text-sm sm:text-base font-semibold leading-relaxed text-neutral-200 max-w-xl">
+              <p className="text-sm sm:text-base font-semibold leading-relaxed text-[#525B6B] dark:text-neutral-300 max-w-xl mx-auto lg:mx-0">
                 {isAr
-                  ? 'اربطي هاتف طفلكِ بالكود لمتابعة الموقع عند منح الإذن، تنظيم وقت الشاشة، تقييد التطبيقات، واستقبال تنبيه الطوارئ SOS — مع أجندة الأسرة والطبيبة الذكية ويوميات الرضيع في مكان واحد.'
-                  : 'Link your child phone by code for location check with permission, screen time rules, app controls, and SOS alerts — plus Family Agenda, Smart Assistant, and Baby Tracker.'}
+                  ? 'تتبع الموقع، وقت الشاشة، وحظر التطبيقات بكل أمان وسهولة — عينكِ التي لا تنام على أسرتكِ.'
+                  : 'Location checks, screen time limits, and app controls made simple and safe.'}
               </p>
             </div>
 
-            {/* Lead CTA + Direct Radar Preview */}
-            <div className="pt-1 flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="pt-1 flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
               <button
                 type="button"
                 onClick={handlePrimaryCta}
                 disabled={authLoading}
-                className="min-h-[52px] px-7 rounded-2xl orange-luxury-accent hover:opacity-95 text-white text-base font-black transition flex items-center justify-center gap-2 cursor-pointer shadow-lg disabled:opacity-60 w-full sm:w-auto"
+                className="min-h-[48px] px-6 rounded-2xl orange-luxury-accent hover:opacity-95 text-white text-sm sm:text-base font-black transition inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
-                <Radar className="w-5 h-5 shrink-0" />
+                <Radar className="w-4 h-4 shrink-0" />
                 <span>
                   {authLoading
                     ? isAr
                       ? 'جارٍ التحميل...'
                       : 'Loading...'
-                    : user
-                    ? isAr
-                      ? 'افتحي رادار الأبناء الآن'
-                      : 'Open Child Radar'
                     : isAr
-                    ? 'ابدئي مجاناً — فعّلي الرادار'
-                    : 'Start Free — Open Radar'}
+                    ? 'ربط هاتف ابنكِ الآن ←'
+                    : 'Link Child Phone →'}
                 </span>
               </button>
 
               <button
                 type="button"
                 onClick={() => openRadarAt('monitor')}
-                className="min-h-[52px] px-5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-sm font-black transition flex items-center justify-center gap-2 cursor-pointer w-full sm:w-auto"
+                className="min-h-[48px] px-5 rounded-2xl bg-white dark:bg-white/10 hover:bg-[#FFF5EB] dark:hover:bg-white/15 border border-[#E2E6EE] dark:border-white/15 text-[#181B22] dark:text-white text-sm font-black transition inline-flex items-center justify-center gap-2 cursor-pointer shadow-xs"
               >
-                <span>{isAr ? 'معاينة الرادار الآن' : 'Preview Radar'}</span>
-                <ArrowIcon className="w-4 h-4 text-[#FF7900]" />
+                <span>{isAr ? 'تجربة الرادار' : 'Try Radar'}</span>
               </button>
             </div>
 
-            <div className="text-xs font-bold text-neutral-300">
-              {isAr
-                ? 'فترة مجانية 3 أيام للتجربة — وبعدها مش هتقدري تستغني عن ماميز لحماية أسرتكِ'
-                : '3-day free trial — peace of mind for your family every day'}
+            <div className="pt-1 flex items-center justify-center lg:justify-start gap-2 text-xs font-bold text-[#525B6B] dark:text-neutral-300">
+              <Check className="w-4 h-4 text-[#0F766E] shrink-0" strokeWidth={2.5} />
+              <span>
+                {isAr
+                  ? 'آمن ومشفر بالكامل · 3 أيام تجربة مجانية'
+                  : 'Secure & encrypted · 3-day free trial'}
+              </span>
             </div>
           </div>
 
-          {/* Clean Visual Column */}
-          <div className="lg:col-span-5 h-48 sm:h-64 lg:h-full bg-[#18181B] border-t lg:border-t-0 lg:border-s border-white/10">
-            {!heroImgFailed ? (
-              <img
-                src={familyRadarHeroImg}
-                alt={isAr ? 'تطبيق ماميز — رادار هواتف الأبناء ورعاية الأسرة' : 'Mammies Child Phone Radar overview'}
-                onError={() => setHeroImgFailed(true)}
-                className="w-full h-full object-cover block"
-                referrerPolicy="no-referrer"
-              />
-            ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center gap-2">
-                <Radar className="w-10 h-10 text-[#FF7900]" />
-                <span className="text-sm font-bold text-neutral-200">
-                  {isAr ? 'رادار هواتف الأبناء وأدوات التربية' : 'Child Phone Radar & Parenting Tools'}
+          {/* Dedicated Isolated Owner Space (Custom Note OR Bold Editorial «شكراً ماما» Poster) */}
+          <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-s border-[#E8ECF2] dark:border-white/8 flex flex-col">
+            {appConfig.heroCardActive && (appConfig.heroCardTitle || appConfig.heroCardBody) ? (
+              <div className="flex-1 min-h-[200px] sm:min-h-[240px] lg:min-h-[320px] p-6 sm:p-8 bg-gradient-to-br from-[#FFF5EB] via-[#FFFFFF] to-[#EEF4FC] dark:from-[#261B12] dark:via-[#191B22] dark:to-[#141D28] flex flex-col justify-center items-center text-center gap-3.5 relative overflow-hidden">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E05A0A] dark:text-orange-300">
+                  <Sparkles className="w-4 h-4 text-[#F26E1B]" />
+                  <span>{isAr ? 'رسالة من إدارة ماميز' : 'A Note from Mammies'}</span>
                 </span>
+
+                {appConfig.heroCardTitle && (
+                  <h2 className="text-3xl sm:text-4xl font-black text-[#181B22] dark:text-white leading-[1.2] tracking-tight [text-wrap:balance]">
+                    {appConfig.heroCardTitle}
+                  </h2>
+                )}
+
+                {appConfig.heroCardBody && (
+                  <p className="text-sm sm:text-base font-semibold text-[#525B6B] dark:text-neutral-200 leading-relaxed max-w-sm whitespace-pre-line">
+                    {appConfig.heroCardBody}
+                  </p>
+                )}
+
+                <div className="w-12 h-1 rounded-full bg-gradient-to-r from-[#F26E1B] to-[#F8B07B] mt-1" aria-hidden="true" />
+              </div>
+            ) : (
+              <div className="flex-1 min-h-[200px] sm:min-h-[240px] lg:min-h-[320px] p-7 sm:p-9 bg-gradient-to-br from-[#FFF4E8] via-[#FFFBF7] to-[#FDF0F2] dark:from-[#251A13] dark:via-[#1A1C22] dark:to-[#22171B] flex flex-col justify-center items-center text-center gap-3 relative overflow-hidden">
+                {/* Soft Decorative Poster Rings */}
+                <span
+                  aria-hidden="true"
+                  className="w-44 h-44 rounded-full bg-[#F26E1B]/8 dark:bg-[#F26E1B]/12 absolute -top-16 -end-12 pointer-events-none"
+                />
+                <span
+                  aria-hidden="true"
+                  className="w-36 h-36 rounded-full bg-[#0F766E]/6 dark:bg-teal-400/10 absolute -bottom-14 -start-10 pointer-events-none"
+                />
+
+                <span className="relative text-xs font-bold text-[#E05A0A] dark:text-orange-300 tracking-wide">
+                  {isAr ? 'رسالة تقدير' : 'With Gratitude'}
+                </span>
+
+                <div className="relative text-4xl sm:text-5xl font-black tracking-tight text-[#181B22] dark:text-white leading-[1.15]">
+                  {isAr ? 'شكراً ماما' : 'Thank You, Mom'}
+                </div>
+
+                <p className="relative text-sm sm:text-base font-semibold text-[#525B6B] dark:text-neutral-300 max-w-xs leading-relaxed">
+                  {isAr
+                    ? 'شكراً لكل أم تثق في ماميز — أنتِ الأمان الحقيقي لأسرتكِ.'
+                    : 'Thank you to every mother who trusts Mammies.'}
+                </p>
+
+                <div className="relative w-14 h-1 rounded-full bg-gradient-to-r from-[#F26E1B] to-[#E05A0A] mt-1" aria-hidden="true" />
               </div>
             )}
           </div>
         </div>
       </div>
 
-      {/* 2. Flagship Compact Child Phone Radar Shortcuts (Immediately under Hero) */}
-      <div className="rounded-3xl orange-surface-card border border-[#FF7900]/35 p-5 sm:p-6 space-y-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-base sm:text-lg font-black text-[#111114] dark:text-white flex items-center gap-2">
-              <Radar className="w-5 h-5 text-[#FF7900] shrink-0" />
-              <span>{isAr ? 'أدوات رادار هواتف الأبناء' : 'Child Phone Radar Tools'}</span>
-            </h2>
-            <p className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 mt-0.5">
-              {isAr
-                ? 'الموقع ووقت الشاشة والتنبيه الفوري — والتحكم في الخلفية وحظر التطبيقات عبر تطبيق أندرويد المرافق (APK).'
-                : 'Location, screen time, and SOS alerts — background tracking and app blocking run via the Android companion APK.'}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => openRadarAt('pair')}
-            className="min-h-[40px] px-4 rounded-xl bg-[#FF7900] hover:bg-[#e66d00] text-white text-xs sm:text-sm font-black transition cursor-pointer shrink-0"
-          >
-            {isAr ? 'ربط هاتف ابنكِ ←' : 'Pair Child Phone →'}
-          </button>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          {radarCapabilityTiles.map((tile) => {
+      {/* 2. Signature 2-Column Centered Pastel Icon Cards Grid (Exact Match to Mockup 1) */}
+      <div className="space-y-3">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+          {radarCapabilityTiles.filter((t) => !t.fullWidth).map((tile) => {
             const Icon = tile.icon;
             return (
               <button
                 key={tile.id}
                 type="button"
                 onClick={tile.action}
-                className="rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200/80 dark:border-white/10 hover:border-[#FF7900] p-3 flex items-center gap-2.5 text-start transition cursor-pointer group min-h-[60px]"
+                className="mammies-soft-card rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-center text-center gap-2.5 hover:border-[#FF7900]/45 hover:-translate-y-0.5 transition duration-150 cursor-pointer min-h-[126px]"
               >
                 <span
-                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-105 ${
-                    tile.highlight
-                      ? 'orange-luxury-accent text-white shadow-xs'
-                      : 'bg-white dark:bg-white/10 text-[#FF7900]'
-                  }`}
+                  className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${tile.iconBgClass} ${tile.iconTextClass}`}
                 >
-                  <Icon className="w-4 h-4" strokeWidth={2.25} />
+                  <Icon className="w-6 h-6" strokeWidth={2.05} />
                 </span>
-                <div className="min-w-0">
-                  <div className="text-xs sm:text-sm font-black text-[#111114] dark:text-white leading-snug truncate">
+                <div className="space-y-0.5">
+                  <div className="text-xs sm:text-sm font-black text-[#14181F] dark:text-white leading-snug">
                     {isAr ? tile.titleAr : tile.titleEn}
                   </div>
-                  <div className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 truncate">
+                  <div className="text-[11px] font-semibold text-[#6B7280] dark:text-neutral-400 leading-snug">
                     {isAr ? tile.subAr : tile.subEn}
                   </div>
                 </div>
@@ -483,6 +499,42 @@ export const HomeHub: React.FC<HomeHubProps> = ({
             );
           })}
         </div>
+
+        {/* Full-Width QR Pairing Card (Exact Match to Mockup 1) */}
+        {radarCapabilityTiles.filter((t) => t.fullWidth).map((tile) => {
+          const Icon = tile.icon;
+          return (
+            <button
+              key={tile.id}
+              type="button"
+              onClick={tile.action}
+              className="w-full mammies-soft-card rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-center text-center gap-2 hover:border-[#7C3AED]/45 hover:-translate-y-0.5 transition duration-150 cursor-pointer min-h-[104px]"
+            >
+              <span
+                className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${tile.iconBgClass} ${tile.iconTextClass}`}
+              >
+                <Icon className="w-6 h-6" strokeWidth={2.05} />
+              </span>
+              <div className="space-y-0.5">
+                <div className="text-sm sm:text-base font-black text-[#14181F] dark:text-white">
+                  {isAr ? tile.titleAr : tile.titleEn}
+                </div>
+                <div className="text-[11px] sm:text-xs font-semibold text-[#6B7280] dark:text-neutral-400">
+                  {isAr ? tile.subAr : tile.subEn}
+                </div>
+              </div>
+            </button>
+          );
+        })}
+
+        {/* Soft Peach Ease-of-Use Strip (Exact Match to Mockup 1) */}
+        <a
+          href="#setup-steps"
+          className="w-full rounded-2xl mammies-peach-strip px-4 py-3.5 flex items-center justify-center gap-2 text-xs sm:text-sm font-black transition hover:brightness-[0.98]"
+        >
+          <ShieldCheck className="w-4 h-4 text-[#FF7900] shrink-0" strokeWidth={2.3} />
+          <span>{isAr ? 'سهولة في الاستخدام والربط · ابدئي في دقيقة واحدة' : 'Easy setup & pairing in under a minute'}</span>
+        </a>
       </div>
 
       {/* 2. Interactive Instant Value Preview (Try BEFORE Signing Up) */}
@@ -626,15 +678,15 @@ export const HomeHub: React.FC<HomeHubProps> = ({
       })()}
 
       {/* 3. Honest 3-Step Onboarding Explanation */}
-      <div className="rounded-3xl orange-surface-card p-5 sm:p-6 space-y-4">
+      <div id="setup-steps" className="rounded-3xl mammies-soft-card p-5 sm:p-6 space-y-4">
         <div className="space-y-1">
-          <h2 className="text-lg sm:text-xl font-black text-[#111114] dark:text-white">
+          <h2 className="text-lg sm:text-xl font-black text-[#14181F] dark:text-white">
             {isAr ? 'إزاي تبدئي وتربطي هاتف طفلكِ في 3 خطوات واضحة؟' : 'How to Start in 3 Clear Steps'}
           </h2>
-          <p className="text-xs sm:text-sm font-semibold text-neutral-600 dark:text-neutral-300">
+          <p className="text-xs sm:text-sm font-semibold text-[#5A6270] dark:text-neutral-300">
             {isAr
-              ? 'التسجيل بالبريد الإلكتروني أو حساب Google (ورقم الواتساب اختياري للمساعدة فقط).'
-              : 'Sign up with Email or Google (WhatsApp is optional for support only).'}
+              ? 'التسجيل الفوري بالبريد الإلكتروني أو حساب Google.'
+              : 'Instant sign up with Email or your Google account.'}
           </p>
         </div>
 
@@ -712,7 +764,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
               {isAr ? 'الباقات والأسعار' : 'Plans & Pricing'}
             </div>
             <div className="text-xs font-bold text-[#FF7900] truncate">
-              {isAr ? 'النسخة الحالية مجانية' : 'Currently free'}
+              {isAr ? '3 أيام مجاناً · باقات شهرية' : '3-day free trial · Plans'}
             </div>
           </div>
         </button>
@@ -758,17 +810,17 @@ export const HomeHub: React.FC<HomeHubProps> = ({
 
       {/* Dedicated Android App Strip (Only when APK link configured) */}
       {validApkUrl && (
-        <div className="rounded-2xl bg-[#111114] text-white border border-[#FF7900]/35 p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="rounded-2xl mammies-soft-card border-[#FDE1C8] dark:border-[#FF7900]/30 p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="w-10 h-10 rounded-xl bg-[#FF7900]/15 text-[#FF7900] flex items-center justify-center shrink-0">
-              <Smartphone className="w-5 h-5" strokeWidth={2.25} />
+            <span className="w-11 h-11 rounded-2xl bg-[#FFF3E8] dark:bg-[#FF7900]/15 text-[#FF7900] flex items-center justify-center shrink-0">
+              <Smartphone className="w-5 h-5" strokeWidth={2.2} />
             </span>
             <div className="min-w-0">
-              <div className="text-sm font-black text-white">
+              <div className="text-sm font-black text-[#14181F] dark:text-white">
                 {isAr ? 'تطبيق ماميز للأندرويد متاح للتنزيل المباشر' : 'Mammies Android App Available'}
               </div>
-              <div className="text-xs text-neutral-400">
-                {isAr ? 'حمّلي التطبيق على هاتفكِ أو هاتف طفلكِ مجاناً' : 'Download on Android phones'}
+              <div className="text-xs text-[#6B7280] dark:text-neutral-400">
+                {isAr ? 'حمّلي التطبيق على هاتفكِ أو هاتف طفلكِ مباشرة' : 'Download on Android phones'}
               </div>
             </div>
           </div>
@@ -806,10 +858,10 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                 className="group text-start p-5 rounded-2xl orange-surface-card hover:border-[#FF7900] transition duration-200 flex flex-col justify-between gap-3 cursor-pointer h-full min-h-[164px]"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <span className="w-11 h-11 rounded-xl bg-[#FF7900]/12 text-[#FF7900] flex items-center justify-center shrink-0">
-                    <Icon className="w-5 h-5" strokeWidth={2.25} />
+                  <span className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${item.iconBgClass} ${item.iconTextClass}`}>
+                    <Icon className="w-5 h-5" strokeWidth={2.15} />
                   </span>
-                  <ArrowIcon className="w-5 h-5 text-neutral-400 group-hover:text-[#FF7900] transition shrink-0" strokeWidth={2.25} />
+                  <ArrowIcon className="w-5 h-5 text-neutral-400 group-hover:text-[#FF7900] transition shrink-0" strokeWidth={2.2} />
                 </div>
 
                 <div className="space-y-1.5">
@@ -898,10 +950,10 @@ export const HomeHub: React.FC<HomeHubProps> = ({
               aEn: 'Family Agenda gives each member a separate box for parenting notes and memories, saved locally or in your Firebase account.',
             },
             {
-              qAr: 'هل استشارات د. مريم وأ. سلمى تغني عن زيارة الدكتور؟',
-              qEn: 'Does Smart Clinic replace visiting a real doctor?',
-              aAr: 'لأ، الإجابات في تبويب «الطبيبة» هي إرشادات عامة ذكية للتثقيف والدعم التربوي والأسري فقط، ولا تغني أبداً عن زيارة الطبيب أو التوجه للطوارئ عند اللزوم.',
-              aEn: 'No, Smart Clinic responses provide general informational guidance only and never replace real medical or emergency care.',
+              qAr: 'أين أجد الإرشادات الأسرية وركن الأمهات اليومي؟',
+              qEn: 'Where can I find daily mother tips and family guidance?',
+              aAr: 'يمكنكِ فتح «ركن الأمهات اليومي» لمحتوى متجدد يومياً وقائمة يومكِ الهادئة، كما تتوفر صفحة «إرشادات أسرية وتربوية» داخل تبويب الحساب للتثقيف العام فقط ولا تغني عن استشارة الطبيب المختص.',
+              aEn: 'Open Daily Mothers Hub for rotating daily guidance and checklists. General family guidance is also available inside the Account tab and never replaces professional medical care.',
             },
           ].map((faq, idx) => {
             const isOpen = openFaqIndex === idx;

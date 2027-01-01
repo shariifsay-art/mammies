@@ -136,13 +136,13 @@ export const MammiesStore: React.FC<MammiesStoreProps> = ({
         'ربط هاتف ابن واحد بحساب الأم',
         'متابعة الموقع عند تفعيل إذن GPS',
         'تنظيم وقت الشاشة وتنبيه الطوارئ SOS',
-        'أجندة الأسرة، الطبيبة الذكية، ويوميات الرضيع',
+        'أجندة الأسرة، ركن الأمهات اليومي، ويوميات الرضيع',
       ],
       featuresEn: [
         'Link 1 child device to parent account',
         'GPS location with device permission',
         'Screen time controls & SOS alerts',
-        'Family Agenda, Smart Clinic & Baby Tracker',
+        'Family Agenda, Daily Mothers Hub & Baby Tracker',
       ],
     },
     {

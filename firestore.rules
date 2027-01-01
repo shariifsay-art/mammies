@@ -77,6 +77,9 @@ service cloud.firestore {
           'announcementTitle',
           'announcementBody',
           'announcementActive',
+          'heroCardTitle',
+          'heroCardBody',
+          'heroCardActive',
           'maxFreeDevices',
           'maxProDevices',
           'proMonthlyPriceEgp',
@@ -108,6 +111,9 @@ service cloud.firestore {
         && data.announcementTitle is string && data.announcementTitle.size() <= 120
         && data.announcementBody is string && data.announcementBody.size() <= 600
         && data.announcementActive is bool
+        && (!('heroCardTitle' in data) || (data.heroCardTitle is string && data.heroCardTitle.size() <= 120))
+        && (!('heroCardBody' in data) || (data.heroCardBody is string && data.heroCardBody.size() <= 600))
+        && (!('heroCardActive' in data) || data.heroCardActive is bool)
         && data.maxFreeDevices is int && data.maxFreeDevices >= 1 && data.maxFreeDevices <= 20
         && data.maxProDevices is int && data.maxProDevices >= 1 && data.maxProDevices <= 100
         && data.proMonthlyPriceEgp is number && data.proMonthlyPriceEgp >= 0 && data.proMonthlyPriceEgp <= 10000
