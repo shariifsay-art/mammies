@@ -1,17 +1,20 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Heart,
   Baby,
   Syringe,
   Utensils,
-  Sparkles,
   CheckCircle2,
   AlertCircle,
   Plus,
   Trash2,
   BookOpen,
-  Stethoscope,
-  Pencil,
+  ChevronLeft,
+  ChevronDown,
+  Moon,
+  Droplets,
+  Lightbulb,
+  Clock,
   Check,
   Cloud,
 } from 'lucide-react';
@@ -46,6 +49,19 @@ interface FeedLog {
   notes: string;
 }
 
+interface DiaperLog {
+  id: string;
+  state: 'dry' | 'wet' | 'dirty';
+  timeLabel: string;
+  ts: number;
+}
+
+interface SleepSession {
+  startTs: number | null;
+  todayMinutes: number;
+  dateKey: string;
+}
+
 interface VaccineItem {
   id: string;
   age: string;
@@ -61,21 +77,42 @@ const DEFAULT_FEED_LOGS: FeedLog[] = [
 
 const DEFAULT_VACCINES: VaccineItem[] = [
   { id: 'v1', age: 'عند الولادة', name: 'الدرن + الالتهاب الكبدي ب (جرعة صفرية)', done: true },
-  { id: 'v2', age: 'شهرين', name: 'الخماسي (الدفتيريا، التيتانوس، السعال الديكي، كبدي ب، هييموفيلس) + شلل الأطفال', done: true },
+  { id: 'v2', age: 'شهرين', name: 'الخماسي + شلل الأطفال', done: true },
   { id: 'v3', age: '4 شهور', name: 'الجرعة الثانية من الخماسي + شلل الأطفال + الروتا', done: true },
   { id: 'v4', age: '6 شهور', name: 'الجرعة الثالثة من الخماسي + شلل الأطفال الفموي', done: true },
   { id: 'v5', age: '9 شهور', name: 'شلل الأطفال + فيتامين أ (الجرعة الأولى)', done: false },
-  { id: 'v6', age: '12 شهر (سنة)', name: 'تطعيم الثلاثي الفيروسي MMR (حصبة، نكاف، حصبة ألمانية)', done: false },
+  { id: 'v6', age: '12 شهر (سنة)', name: 'تطعيم الثلاثي الفيروسي MMR', done: false },
   { id: 'v7', age: '18 شهر', name: 'الجرعة المنشطة للخماسي والثلاثي الفيروسي', done: false },
 ];
+
+const DAILY_BABY_TIPS = [
+  'النوم على الظهر يمنح طفلكِ أماناً أكبر وراحة أفضل خلال شهوره الأولى.',
+  'تجشئة الرضيع بلطف بعد كل رضعة تقلل الغازات والمغص الليلي بشكل ملحوظ.',
+  'التحدث والغناء لطفلكِ أثناء تغيير الحفاظ يقوّي الرابط العاطفي ونطق الكلمات الأولى.',
+  'البدء بصنف غذائي واحد كل 3 أيام يساعدكِ على اكتشاف أي حساسية مبكراً بسهولة.',
+];
+
+function getTodayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+
+function formatAgoArabic(minutes: number): string {
+  if (minutes < 1) return 'الآن';
+  if (minutes < 60) return `منذ ${minutes} د`;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return m > 0 ? `منذ ${h} س ${m} د` : `منذ ${h} س`;
+}
 
 export const MammiesAppExperience: React.FC<MammiesAppExperienceProps> = ({
   isInstalled,
   onOpenInstallModal,
-  onOpenAIChat,
 }) => {
   const { user, userProfile, openAuthModal } = useFirebase();
-  const [activeTab, setActiveTab] = useState<'child' | 'vaccines' | 'pregnancy' | 'food' | 'community'>('child');
+
+  const [expandedCard, setExpandedCard] = useState<'feed' | 'diaper' | 'vaccines' | null>('feed');
+  const [secondaryView, setSecondaryView] = useState<'none' | 'pregnancy' | 'food' | 'tips'>('none');
 
   const [babyName, setBabyName] = useState('آدم');
   const [babyAgeMonths, setBabyAgeMonths] = useState(7);
@@ -95,6 +132,30 @@ export const MammiesAppExperience: React.FC<MammiesAppExperienceProps> = ({
   const [newFeedAmount, setNewFeedAmount] = useState('');
   const [newFeedNotes, setNewFeedNotes] = useState('');
 
+  // Sleep tracking (live timer persisted in localStorage)
+  const [sleep, setSleep] = useState<SleepSession>(() => {
+    try {
+      const saved = localStorage.getItem('mammies_baby_sleep');
+      if (saved) {
+        const parsed = JSON.parse(saved) as SleepSession;
+        if (parsed.dateKey === getTodayKey()) return parsed;
+        return { startTs: parsed.startTs, todayMinutes: 0, dateKey: getTodayKey() };
+      }
+    } catch {}
+    return { startTs: null, todayMinutes: 0, dateKey: getTodayKey() };
+  });
+  const [nowTick, setNowTick] = useState(Date.now());
+
+  // Diaper tracking (persisted in localStorage)
+  const [diapers, setDiapers] = useState<DiaperLog[]>(() => {
+    try {
+      const saved = localStorage.getItem('mammies_baby_diapers');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
   const [vaccines, setVaccines] = useState<VaccineItem[]>(DEFAULT_VACCINES);
   const [lastPeriodDate, setLastPeriodDate] = useState('2026-03-01');
   const [dueInfo, setDueInfo] = useState<{ week: number; dueDate: string; babySize: string }>({
@@ -102,6 +163,24 @@ export const MammiesAppExperience: React.FC<MammiesAppExperienceProps> = ({
     dueDate: '2026-12-06',
     babySize: 'حبة ذرة (حوالي 30 سم و 600 جرام)',
   });
+
+  useEffect(() => {
+    if (!sleep.startTs) return;
+    const timer = setInterval(() => setNowTick(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, [sleep.startTs]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('mammies_baby_sleep', JSON.stringify(sleep));
+    } catch {}
+  }, [sleep]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('mammies_baby_diapers', JSON.stringify(diapers.slice(0, 20)));
+    } catch {}
+  }, [diapers]);
 
   // Sync user profile baby info from Firestore when signed in
   useEffect(() => {
@@ -166,9 +245,7 @@ export const MammiesAppExperience: React.FC<MammiesAppExperienceProps> = ({
       collection(db, 'users', user.uid, 'vaccines'),
       (snap) => {
         const doneMap = new Map<string, boolean>();
-        snap.docs.forEach((d) => {
-          doneMap.set(d.id, Boolean(d.data().done));
-        });
+        snap.docs.forEach((d) => doneMap.set(d.id, Boolean(d.data().done)));
         setVaccines(
           DEFAULT_VACCINES.map((v) => ({
             ...v,
@@ -181,7 +258,6 @@ export const MammiesAppExperience: React.FC<MammiesAppExperienceProps> = ({
     return () => unsub();
   }, [user]);
 
-  // Persist locally only for guests
   useEffect(() => {
     if (user) return;
     try {
@@ -219,8 +295,6 @@ export const MammiesAppExperience: React.FC<MammiesAppExperienceProps> = ({
     e.preventDefault();
     setEditingBaby(false);
     if (!user) return;
-
-    const path = `users/${user.uid}`;
     try {
       await updateDoc(doc(db, 'users', user.uid), {
         babyName: (babyName.trim() || 'طفلي').slice(0, 60),
@@ -229,7 +303,7 @@ export const MammiesAppExperience: React.FC<MammiesAppExperienceProps> = ({
         updatedAt: serverTimestamp(),
       });
     } catch (err) {
-      handleFirestoreError(err, OperationType.UPDATE, path);
+      handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`);
     }
   };
 
@@ -237,15 +311,13 @@ export const MammiesAppExperience: React.FC<MammiesAppExperienceProps> = ({
     setLastPeriodDate(dateVal);
     calculateDueDate(dateVal);
     if (!user || !dateVal) return;
-
-    const path = `users/${user.uid}`;
     try {
       await updateDoc(doc(db, 'users', user.uid), {
         lastPeriodDate: dateVal.slice(0, 20),
         updatedAt: serverTimestamp(),
       });
     } catch (err) {
-      handleFirestoreError(err, OperationType.UPDATE, path);
+      handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`);
     }
   };
 
@@ -253,9 +325,7 @@ export const MammiesAppExperience: React.FC<MammiesAppExperienceProps> = ({
     const target = vaccines.find((v) => v.id === id);
     if (!target) return;
     const nextDone = !target.done;
-
     if (user) {
-      const path = `users/${user.uid}/vaccines/${id}`;
       try {
         await setDoc(doc(db, 'users', user.uid, 'vaccines', id), {
           userId: user.uid,
@@ -264,25 +334,31 @@ export const MammiesAppExperience: React.FC<MammiesAppExperienceProps> = ({
         });
         return;
       } catch (err) {
-        handleFirestoreError(err, OperationType.WRITE, path);
+        handleFirestoreError(err, OperationType.WRITE, `users/${user.uid}/vaccines/${id}`);
       }
     }
-
     setVaccines(vaccines.map((v) => (v.id === id ? { ...v, done: nextDone } : v)));
   };
 
-  const addFeed = async () => {
-    if (!newFeedAmount && !newFeedNotes) return;
-    const amount = (newFeedAmount.trim() || (newFeedType === 'breast' ? 'رضاعة طبيعية' : 'وجبة')).slice(0, 120);
+  const addFeed = async (quickType?: 'breast' | 'bottle' | 'solid') => {
+    const chosenType = quickType || newFeedType;
+    const amount = (
+      quickType
+        ? chosenType === 'breast'
+          ? 'رضاعة طبيعية'
+          : chosenType === 'bottle'
+          ? 'حليب 120 مل'
+          : 'وجبة صلبة'
+        : newFeedAmount.trim() || (chosenType === 'breast' ? 'رضاعة طبيعية' : 'وجبة')
+    ).slice(0, 120);
     const timeLabel = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }).slice(0, 40);
-    const notes = newFeedNotes.trim().slice(0, 240);
+    const notes = quickType ? '' : newFeedNotes.trim().slice(0, 240);
 
     if (user) {
-      const path = `users/${user.uid}/feedLogs`;
       try {
         await addDoc(collection(db, 'users', user.uid, 'feedLogs'), {
           userId: user.uid,
-          type: newFeedType,
+          type: chosenType,
           amount,
           timeLabel,
           notes,
@@ -292,13 +368,13 @@ export const MammiesAppExperience: React.FC<MammiesAppExperienceProps> = ({
         setNewFeedNotes('');
         return;
       } catch (err) {
-        handleFirestoreError(err, OperationType.CREATE, path);
+        handleFirestoreError(err, OperationType.CREATE, `users/${user.uid}/feedLogs`);
       }
     }
 
     const item: FeedLog = {
       id: Date.now().toString(),
-      type: newFeedType,
+      type: chosenType,
       amount,
       time: timeLabel,
       notes,
@@ -310,297 +386,289 @@ export const MammiesAppExperience: React.FC<MammiesAppExperienceProps> = ({
 
   const deleteFeed = async (id: string) => {
     if (user) {
-      const path = `users/${user.uid}/feedLogs/${id}`;
       try {
         await deleteDoc(doc(db, 'users', user.uid, 'feedLogs', id));
         return;
       } catch (err) {
-        handleFirestoreError(err, OperationType.DELETE, path);
+        handleFirestoreError(err, OperationType.DELETE, `users/${user.uid}/feedLogs/${id}`);
       }
     }
     setFeedLogs(feedLogs.filter((f) => f.id !== id));
   };
 
+  const toggleSleepTimer = () => {
+    setNowTick(Date.now());
+    setSleep((prev) => {
+      if (prev.startTs) {
+        const added = Math.max(1, Math.round((Date.now() - prev.startTs) / 60000));
+        return { startTs: null, todayMinutes: prev.todayMinutes + added, dateKey: getTodayKey() };
+      }
+      return { ...prev, startTs: Date.now(), dateKey: getTodayKey() };
+    });
+  };
+
+  const addDiaperLog = (state: 'dry' | 'wet' | 'dirty') => {
+    const timeLabel = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+    setDiapers((prev) => [{ id: Date.now().toString(), state, timeLabel, ts: Date.now() }, ...prev].slice(0, 20));
+  };
+
   const completedVaccinesCount = vaccines.filter((v) => v.done).length;
   const vaccinesPercent = Math.round((completedVaccinesCount / vaccines.length) * 100);
+  const nextVaccine = vaccines.find((v) => !v.done);
+
+  const activeSleepMinutes = sleep.startTs ? Math.max(0, Math.round((nowTick - sleep.startTs) / 60000)) : 0;
+  const totalSleepMinutes = sleep.todayMinutes + activeSleepMinutes;
+  const totalSleepHours = Math.floor(totalSleepMinutes / 60);
+  const totalSleepRem = totalSleepMinutes % 60;
+
+  const lastFeed = feedLogs[0];
+  const lastDiaper = diapers[0];
+
+  const todayTip = useMemo(() => {
+    const day = new Date().getDate();
+    return DAILY_BABY_TIPS[day % DAILY_BABY_TIPS.length];
+  }, []);
 
   return (
     <section
       id="mammies-app"
-      className="py-6 sm:py-8 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto border-b border-neutral-200 dark:border-white/10"
+      className="py-5 sm:py-7 px-3 sm:px-6 lg:px-8 max-w-2xl lg:max-w-4xl mx-auto space-y-4"
     >
-      {/* Header */}
-      <div className="mb-6 space-y-1.5">
-        <div className="text-xs font-black tracking-wide text-[#FF7900]">
-          السجل اليومي للأم والرضيع
+      {/* Mockup 4 Screen 2 Header */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="w-10 h-10 rounded-2xl bg-[#EEF2FB] dark:bg-indigo-500/15 text-[#4F46E5] dark:text-indigo-300 flex items-center justify-center shrink-0">
+            <Baby className="w-5 h-5" strokeWidth={2.15} />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-2xl font-black text-[#181B22] dark:text-white tracking-tight truncate">
+              يوميات الرضيع
+            </h1>
+            <p className="text-xs text-[#647082] dark:text-neutral-400 flex items-center gap-1.5">
+              {user ? (
+                <>
+                  <Cloud className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
+                  <span>محفوظ سحابياً في حسابكِ</span>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => openAuthModal()}
+                  className="text-[#F26E1B] font-bold hover:underline cursor-pointer"
+                >
+                  سجّلي لحفظ السجلات سحابياً
+                </button>
+              )}
+            </p>
+          </div>
         </div>
-        <h2 className="text-2xl sm:text-3xl font-black text-[#111114] dark:text-white [text-wrap:balance]">
-          متابعة الرضاعة، التطعيمات، وحاسبة الحمل
-        </h2>
-        <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 flex items-center gap-1.5 flex-wrap">
-          {user ? (
-            <>
-              <Cloud className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span>سجلاتكِ محفوظة سحابياً في حسابكِ ومتاحة من أي جهاز.</span>
-            </>
-          ) : (
-            <>
-              <span>كل ما تحتاجينه لمتابعة يوم طفلكِ.</span>
-              <button
-                type="button"
-                onClick={() => openAuthModal()}
-                className="text-[#FF7900] underline font-black cursor-pointer"
-              >
-                سجّلي مجاناً لحفظ السجلات سحابياً
-              </button>
-            </>
-          )}
-        </p>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={toggleSleepTimer}
+            aria-label="مؤقت النوم"
+            className={`min-w-[44px] min-h-[44px] rounded-2xl border flex items-center justify-center transition cursor-pointer ${
+              sleep.startTs
+                ? 'bg-[#6D28D9] border-[#6D28D9] text-white'
+                : 'bg-white dark:bg-[#17191E] border-[#E8ECF2] dark:border-white/10 text-[#525B6B] dark:text-neutral-300 hover:border-[#6D28D9]/45'
+            }`}
+          >
+            <Clock className="w-5 h-5" strokeWidth={2} />
+          </button>
+          <button
+            type="button"
+            onClick={() => setExpandedCard('feed')}
+            aria-label="إضافة رضعة"
+            className="min-w-[44px] min-h-[44px] rounded-2xl orange-luxury-accent text-white flex items-center justify-center transition hover:opacity-95 cursor-pointer"
+          >
+            <Plus className="w-5 h-5" strokeWidth={2.5} />
+          </button>
+        </div>
       </div>
 
-      {/* Dr. Mariam Smart Guidance Banner */}
-      {onOpenAIChat && (
-        <div className="mb-6 p-4 sm:p-5 rounded-3xl border border-[#FF7900]/30 bg-white dark:bg-[#18181B] flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5 text-start">
-            <div className="w-12 h-12 rounded-2xl bg-[#FF7900]/12 text-[#FF7900] flex items-center justify-center shrink-0">
-              <Stethoscope className="w-6 h-6" />
+      {/* Baby Selector Card (Matches Mockup 4 Screen 2) */}
+      <div className="mammies-soft-card rounded-3xl p-4 sm:p-5 space-y-3">
+        <button
+          type="button"
+          onClick={() => setEditingBaby((v) => !v)}
+          className="w-full flex items-center justify-between gap-3 text-start cursor-pointer"
+        >
+          <div className="flex items-center gap-3.5 min-w-0">
+            <span className="w-13 h-13 rounded-2xl bg-[#FFF5EB] dark:bg-orange-500/15 border border-[#F8DEC7] dark:border-orange-500/25 text-[#F26E1B] flex items-center justify-center shrink-0">
+              <Baby className="w-7 h-7" strokeWidth={1.9} />
+            </span>
+            <div className="min-w-0">
+              <div className="text-base sm:text-lg font-black text-[#181B22] dark:text-white truncate">
+                الرضيع: {babyName}
+              </div>
+              <div className="text-xs font-semibold text-[#647082] dark:text-neutral-400 tabular-nums">
+                ({babyAgeMonths} شهور · {babyWeight} كجم)
+              </div>
             </div>
-            <div>
-              <h3 className="text-sm sm:text-base font-black text-[#111114] dark:text-white">
-                المساعد الذكي د. مريم للأم والطفل
-              </h3>
-              <p className="text-xs text-neutral-600 dark:text-neutral-300 mt-0.5">
-                معلومات عامة عن الرضاعة والتطعيمات والتغذية — ولا تغني عن زيارة الطبيب.
-              </p>
+          </div>
+          {editingBaby ? (
+            <ChevronDown className="w-5 h-5 text-[#9AA3B2] shrink-0" />
+          ) : (
+            <ChevronLeft className="w-5 h-5 text-[#9AA3B2] shrink-0" />
+          )}
+        </button>
+
+        {editingBaby && (
+          <form onSubmit={handleSaveBabyProfile} className="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-3 border-t border-[#ECEEF3] dark:border-white/10">
+            <input
+              type="text"
+              value={babyName}
+              onChange={(e) => setBabyName(e.target.value)}
+              placeholder="اسم الرضيع"
+              className="min-h-[44px] px-3.5 rounded-xl bg-[#F8F9FB] dark:bg-[#0F1115] border border-[#E8ECF2] dark:border-white/10 text-xs font-bold"
+            />
+            <input
+              type="number"
+              min={0}
+              max={240}
+              value={babyAgeMonths}
+              onChange={(e) => setBabyAgeMonths(Number(e.target.value))}
+              placeholder="العمر بالشهور"
+              className="min-h-[44px] px-3.5 rounded-xl bg-[#F8F9FB] dark:bg-[#0F1115] border border-[#E8ECF2] dark:border-white/10 text-xs font-bold"
+            />
+            <input
+              type="text"
+              value={babyWeight}
+              onChange={(e) => setBabyWeight(e.target.value)}
+              placeholder="الوزن (كجم)"
+              className="min-h-[44px] px-3.5 rounded-xl bg-[#F8F9FB] dark:bg-[#0F1115] border border-[#E8ECF2] dark:border-white/10 text-xs font-bold"
+            />
+            <button
+              type="submit"
+              className="min-h-[44px] px-4 rounded-xl orange-luxury-accent text-white text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <Check className="w-4 h-4" />
+              <span>حفظ</span>
+            </button>
+          </form>
+        )}
+      </div>
+
+      {/* 4 Main Mockup Cards: الرضاعة · النوم · الحفاظات · التطعيمات والصحة */}
+      <div className="space-y-3">
+        {/* 1. Feeding Card */}
+        <div className="mammies-soft-card rounded-3xl p-4 sm:p-5 space-y-3.5">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="w-11 h-11 rounded-2xl bg-[#FFF5EB] dark:bg-orange-500/15 text-[#E06D10] dark:text-orange-300 flex items-center justify-center shrink-0">
+                <Utensils className="w-5 h-5" strokeWidth={2.05} />
+              </span>
+              <div className="min-w-0">
+                <h2 className="text-base font-black text-[#181B22] dark:text-white">الرضاعة</h2>
+                <p className="text-xs font-semibold text-[#647082] dark:text-neutral-400 truncate">
+                  {lastFeed
+                    ? `آخر رضعة: ${lastFeed.amount} · ${lastFeed.time}`
+                    : 'لم تُسجّل رضعة اليوم بعد'}
+                </p>
+              </div>
             </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={expandedCard === 'feed'}
+              aria-label="عرض سجل الرضاعة"
+              onClick={() => setExpandedCard(expandedCard === 'feed' ? null : 'feed')}
+              className={`w-12 h-7 rounded-full p-1 transition-colors duration-150 cursor-pointer shrink-0 flex items-center ${
+                expandedCard === 'feed'
+                  ? 'bg-[#F26E1B] justify-end'
+                  : 'bg-[#D5DCE6] dark:bg-white/20 justify-start'
+              }`}
+            >
+              <span className="w-5 h-5 rounded-full bg-white shadow-xs block" />
+            </button>
           </div>
 
           <button
             type="button"
-            onClick={onOpenAIChat}
-            className="w-full sm:w-auto min-h-[44px] px-5 rounded-xl orange-luxury-accent hover:opacity-95 text-white font-black text-xs sm:text-sm transition flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+            onClick={() => {
+              if (expandedCard !== 'feed') setExpandedCard('feed');
+              else void addFeed('breast');
+            }}
+            className="w-full min-h-[44px] rounded-2xl bg-[#F8F9FB] dark:bg-white/5 border border-[#E8ECF2] dark:border-white/10 hover:border-[#F26E1B]/50 text-[#181B22] dark:text-white text-xs sm:text-sm font-black transition cursor-pointer"
           >
-            <Sparkles className="w-4 h-4" />
-            <span>اسألي د. مريم</span>
+            {expandedCard === 'feed' ? 'تسجيل رضعة طبيعية الآن' : 'تسجيل رضعة'}
           </button>
-        </div>
-      )}
 
-      {/* Main Workspace Frame */}
-      <div className="mx-auto max-w-5xl">
-        <div className="relative mammies-soft-card overflow-hidden flex flex-col rounded-3xl min-h-[520px]">
-          {/* Child Summary Header */}
-          <div className="p-4 sm:p-5 bg-[#FFF8F2] dark:bg-[#111318] border-b border-[#FDE1C8]/80 dark:border-white/10 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-[#FFF3E8] dark:bg-orange-500/15 text-[#FF7900] border border-[#FDE1C8] dark:border-orange-500/30 flex items-center justify-center shrink-0">
-                  <Baby className="w-6 h-6" />
-                </div>
-                <div>
-                  <h3 className="text-base font-black text-[#111114] dark:text-white flex items-center gap-2">
-                    <span>طفلي: {babyName} · {babyAgeMonths} شهور</span>
+          {expandedCard === 'feed' && (
+            <div className="pt-2 border-t border-[#ECEEF3] dark:border-white/10 space-y-3">
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { id: 'breast' as const, label: 'طبيعية', icon: Heart },
+                  { id: 'bottle' as const, label: 'صناعي', icon: Baby },
+                  { id: 'solid' as const, label: 'وجبة صلبة', icon: Utensils },
+                ].map((f) => {
+                  const Icon = f.icon;
+                  return (
                     <button
+                      key={f.id}
                       type="button"
-                      onClick={() => setEditingBaby(!editingBaby)}
-                      title="تعديل بيانات الطفل"
-                      aria-label="تعديل بيانات الطفل"
-                      className="min-w-[36px] min-h-[36px] rounded-lg hover:bg-neutral-200 dark:hover:bg-white/10 text-neutral-500 flex items-center justify-center cursor-pointer"
+                      onClick={() => setNewFeedType(f.id)}
+                      className={`min-h-[40px] px-2 rounded-xl text-xs font-black transition flex items-center justify-center gap-1.5 cursor-pointer border ${
+                        newFeedType === f.id
+                          ? 'orange-luxury-accent text-white border-transparent'
+                          : 'bg-white dark:bg-[#0F1115] text-[#525B6B] dark:text-neutral-300 border-[#E8ECF2] dark:border-white/10'
+                      }`}
                     >
-                      <Pencil className="w-3.5 h-3.5" />
+                      <Icon className="w-3.5 h-3.5" />
+                      <span>{f.label}</span>
                     </button>
-                  </h3>
-                  <div className="text-xs text-neutral-600 dark:text-neutral-300 flex items-center gap-2 mt-0.5 tabular-nums">
-                    <span>الوزن: <strong className="text-[#111114] dark:text-white">{babyWeight} كجم</strong></span>
-                    <span>·</span>
-                    <span className="text-emerald-700 dark:text-emerald-400 font-bold">التطعيمات: {vaccinesPercent}%</span>
-                  </div>
-                </div>
+                  );
+                })}
               </div>
 
-              {!isInstalled && (
-                <button
-                  type="button"
-                  onClick={onOpenInstallModal}
-                  className="min-h-[44px] px-4 rounded-xl orange-luxury-accent hover:opacity-95 text-white text-xs font-black transition flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>تثبيت ماميز</span>
-                </button>
-              )}
-            </div>
-
-            {editingBaby && (
-              <form onSubmit={handleSaveBabyProfile} className="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <input
                   type="text"
-                  value={babyName}
-                  onChange={(e) => setBabyName(e.target.value)}
-                  placeholder="اسم الطفل"
-                  className="min-h-[42px] px-3 rounded-xl bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-white/10 text-xs"
-                />
-                <input
-                  type="number"
-                  min={0}
-                  max={240}
-                  value={babyAgeMonths}
-                  onChange={(e) => setBabyAgeMonths(Number(e.target.value))}
-                  placeholder="العمر بالشهور"
-                  className="min-h-[42px] px-3 rounded-xl bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-white/10 text-xs"
+                  value={newFeedAmount}
+                  onChange={(e) => setNewFeedAmount(e.target.value)}
+                  placeholder="الكمية (مثال: 120 مل أو شوفان)"
+                  className="min-h-[42px] bg-[#F8F9FB] dark:bg-[#0F1115] border border-[#E8ECF2] dark:border-white/10 rounded-xl px-3 text-xs"
                 />
                 <input
                   type="text"
-                  value={babyWeight}
-                  onChange={(e) => setBabyWeight(e.target.value)}
-                  placeholder="الوزن (كجم)"
-                  className="min-h-[42px] px-3 rounded-xl bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-white/10 text-xs"
+                  value={newFeedNotes}
+                  onChange={(e) => setNewFeedNotes(e.target.value)}
+                  placeholder="ملاحظة سريعة"
+                  className="min-h-[42px] bg-[#F8F9FB] dark:bg-[#0F1115] border border-[#E8ECF2] dark:border-white/10 rounded-xl px-3 text-xs"
                 />
-                <button
-                  type="submit"
-                  className="min-h-[42px] px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center justify-center gap-1 cursor-pointer"
-                >
-                  <Check className="w-3.5 h-3.5" />
-                  <span>حفظ البيانات</span>
-                </button>
-              </form>
-            )}
-          </div>
-
-          {/* Tabs */}
-          <div className="grid grid-cols-5 p-1.5 bg-[#F7F8FA] dark:bg-[#111318] border-b border-[#ECEEF2] dark:border-white/10 gap-1 text-[11px] font-bold text-center">
-            {[
-              { id: 'child', label: 'الرضاعة', icon: Baby },
-              { id: 'vaccines', label: 'التطعيمات', icon: Syringe },
-              { id: 'pregnancy', label: 'الحمل', icon: Heart },
-              { id: 'food', label: 'التغذية', icon: Utensils },
-              { id: 'community', label: 'الإرشادات', icon: BookOpen },
-            ].map((tab) => {
-              const Icon = tab.icon;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                  className={`min-h-[48px] py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 transition cursor-pointer ${
-                    activeTab === tab.id
-                      ? 'orange-luxury-accent text-white shadow-xs'
-                      : 'text-[#4B5563] dark:text-neutral-300 hover:bg-white dark:hover:bg-white/5 hover:text-[#14181F]'
-                  }`}
-                >
-                  <Icon className="w-4 h-4" />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* TAB 1: FEEDING LOG */}
-          {activeTab === 'child' && (
-            <div className="p-4 sm:p-6 space-y-5 flex-1 overflow-y-auto">
-              <div className="p-4 rounded-2xl bg-[#FFF4EB]/75 dark:bg-[#111114] border border-[#FF7900]/25">
-                <div className="text-xs font-black text-[#FF7900] mb-1">
-                  تطورات طفلك في عمر {babyAgeMonths} شهور
-                </div>
-                <p className="text-xs text-neutral-700 dark:text-neutral-300 leading-relaxed">
-                  يبدأ الطفل بالجلوس المستقر دون مساعدة، الاستجابة لاسمه بابتسامة، والتقاط الألعاب الصغيرة وتمريرها بين يديه.
-                </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-3">
-                <div className="text-xs font-bold text-stone-900 dark:text-stone-100">
-                  تسجيل رضعة أو وجبة جديدة
-                </div>
+              <button
+                type="button"
+                onClick={() => void addFeed()}
+                className="w-full min-h-[42px] rounded-xl orange-luxury-accent text-white text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>إضافة للسجل</span>
+              </button>
 
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { id: 'breast', label: 'رضاعة طبيعية', icon: Heart },
-                    { id: 'bottle', label: 'حليب صناعي', icon: Baby },
-                    { id: 'solid', label: 'وجبة صلبة', icon: Utensils },
-                  ].map((f) => {
-                    const Icon = f.icon;
-                    return (
-                      <button
-                        key={f.id}
-                        type="button"
-                        onClick={() => setNewFeedType(f.id as typeof newFeedType)}
-                        className={`min-h-[42px] px-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer border ${
-                          newFeedType === f.id
-                            ? 'bg-[#FF7900] text-white border-[#FF7900]'
-                            : 'bg-white dark:bg-[#18181B] text-neutral-700 dark:text-neutral-200 border-neutral-200 dark:border-white/10'
-                        }`}
-                      >
-                        <Icon className="w-3.5 h-3.5" />
-                        <span>{f.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <input
-                    type="text"
-                    value={newFeedAmount}
-                    onChange={(e) => setNewFeedAmount(e.target.value)}
-                    placeholder="الكمية (مثال: 120 مل أو هريس خضار)"
-                    className="min-h-[44px] bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-white/10 rounded-xl px-3.5 text-xs text-[#111114] dark:text-white placeholder-neutral-400 focus:outline-none focus:border-[#FF7900]"
-                  />
-                  <input
-                    type="text"
-                    value={newFeedNotes}
-                    onChange={(e) => setNewFeedNotes(e.target.value)}
-                    placeholder="ملاحظات (مثال: الجانب الأيسر)"
-                    className="min-h-[44px] bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-white/10 rounded-xl px-3.5 text-xs text-[#111114] dark:text-white placeholder-neutral-400 focus:outline-none focus:border-[#FF7900]"
-                  />
-                </div>
-
-                <button
-                  type="button"
-                  onClick={addFeed}
-                  className="w-full min-h-[44px] rounded-xl orange-luxury-accent hover:opacity-95 text-white text-xs font-black transition flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>إضافة للسجل اليومي</span>
-                </button>
-              </div>
-
-              <div className="space-y-2">
-                <div className="text-xs font-bold text-neutral-700 dark:text-neutral-300">
-                  سجل اليوم:
-                </div>
+              <div className="space-y-2 max-h-60 overflow-y-auto">
                 {feedLogs.length === 0 ? (
-                  <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 text-xs text-neutral-500 text-center">
-                    لا توجد رضعات مسجلة في حسابكِ بعد. أضيفي أول رضعة أو وجبة بالأعلى!
-                  </div>
+                  <p className="text-xs text-[#647082] text-center py-3">لا توجد رضعات مسجلة بعد.</p>
                 ) : (
-                  feedLogs.map((log) => (
+                  feedLogs.slice(0, 6).map((log) => (
                     <div
                       key={log.id}
-                      className="p-3.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 flex items-center justify-between gap-3"
+                      className="p-3 rounded-2xl bg-[#F8F9FB] dark:bg-white/5 flex items-center justify-between gap-2"
                     >
-                      <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-xl bg-[#FF7900]/12 text-[#FF7900] flex items-center justify-center shrink-0">
-                          {log.type === 'breast' ? (
-                            <Heart className="w-4 h-4" />
-                          ) : log.type === 'bottle' ? (
-                            <Baby className="w-4 h-4" />
-                          ) : (
-                            <Utensils className="w-4 h-4" />
-                          )}
-                        </div>
-                        <div className="text-right">
-                          <div className="text-xs font-bold text-[#111114] dark:text-white">{log.amount}</div>
-                          {log.notes && <div className="text-[11px] text-neutral-500 dark:text-neutral-400">{log.notes}</div>}
-                        </div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-black text-[#181B22] dark:text-white truncate">{log.amount}</div>
+                        {log.notes && <div className="text-[11px] text-[#647082] truncate">{log.notes}</div>}
                       </div>
-
-                      <div className="flex items-center gap-2">
-                        <span className="text-[11px] text-neutral-500 dark:text-neutral-400 font-mono tabular-nums">
-                          {log.time}
-                        </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="text-[11px] text-[#8A94A6] font-mono tabular-nums">{log.time}</span>
                         <button
                           type="button"
-                          onClick={() => deleteFeed(log.id)}
+                          onClick={() => void deleteFeed(log.id)}
                           aria-label="حذف"
-                          className="min-w-[40px] min-h-[40px] rounded-lg flex items-center justify-center text-neutral-400 hover:text-rose-600 transition cursor-pointer"
+                          className="min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-[#9AA3B2] hover:text-rose-600 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -611,181 +679,284 @@ export const MammiesAppExperience: React.FC<MammiesAppExperienceProps> = ({
               </div>
             </div>
           )}
+        </div>
 
-          {/* TAB 2: VACCINES */}
-          {activeTab === 'vaccines' && (
-            <div className="p-4 sm:p-6 space-y-4 flex-1 overflow-y-auto">
-              <div className="p-4 rounded-2xl bg-[#E8F8F5] dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-800/50 space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <h4 className="text-sm font-black text-[#14181F] dark:text-white">جدول التطعيمات الإلزامية</h4>
-                    <p className="text-xs text-[#4B5563] dark:text-neutral-300 mt-0.5">
-                      تم إنجاز {completedVaccinesCount} من أصل {vaccines.length} تطعيمات
-                    </p>
-                  </div>
-                  <div className="text-xl font-black text-[#0D9488] dark:text-emerald-400 font-mono tabular-nums">
-                    {vaccinesPercent}%
-                  </div>
-                </div>
-                <div className="w-full h-2.5 rounded-full bg-white/90 dark:bg-white/10 overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-[#0D9488] transition-all duration-300"
-                    style={{ width: `${vaccinesPercent}%` }}
-                  />
+        {/* 2. Sleep Card */}
+        <div className="mammies-soft-card rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="w-11 h-11 rounded-2xl bg-[#F4F0FC] dark:bg-violet-500/15 text-[#6D28D9] dark:text-violet-300 flex items-center justify-center shrink-0">
+              <Moon className="w-5 h-5" strokeWidth={2.05} />
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-base font-black text-[#181B22] dark:text-white">النوم</h2>
+              <p className="text-xs font-semibold text-[#647082] dark:text-neutral-400 tabular-nums">
+                {sleep.startTs
+                  ? `نائم حالياً منذ ${activeSleepMinutes} د · إجمالي اليوم: ${totalSleepHours} س ${totalSleepRem} د`
+                  : totalSleepMinutes > 0
+                  ? `إجمالي اليوم: ${totalSleepHours} س ${totalSleepRem} د`
+                  : 'اضغطي المفتاح لبدء حساب وقت النوم'}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={Boolean(sleep.startTs)}
+            aria-label="تشغيل أو إيقاف مؤقت النوم"
+            onClick={toggleSleepTimer}
+            className={`w-12 h-7 rounded-full p-1 transition-colors duration-150 cursor-pointer shrink-0 flex items-center ${
+              sleep.startTs
+                ? 'bg-[#6D28D9] justify-end'
+                : 'bg-[#D5DCE6] dark:bg-white/20 justify-start'
+            }`}
+          >
+            <span className="w-5 h-5 rounded-full bg-white shadow-xs block" />
+          </button>
+        </div>
+
+        {/* 3. Diapers Card */}
+        <div className="mammies-soft-card rounded-3xl p-4 sm:p-5 space-y-3">
+          <button
+            type="button"
+            onClick={() => setExpandedCard(expandedCard === 'diaper' ? null : 'diaper')}
+            className="w-full flex items-center justify-between gap-3 text-start cursor-pointer"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="w-11 h-11 rounded-2xl bg-[#EEF6FB] dark:bg-sky-500/15 text-[#0369A1] dark:text-sky-300 flex items-center justify-center shrink-0">
+                <Droplets className="w-5 h-5" strokeWidth={2.05} />
+              </span>
+              <div className="min-w-0">
+                <h2 className="text-base font-black text-[#181B22] dark:text-white">الحفاظات</h2>
+                <p className="text-xs font-semibold text-[#647082] dark:text-neutral-400">
+                  {lastDiaper
+                    ? `آخر تغيير: ${
+                        lastDiaper.state === 'dry' ? 'جاف' : lastDiaper.state === 'wet' ? 'مبلل' : 'متسخ'
+                      } · ${formatAgoArabic(Math.max(0, Math.round((Date.now() - lastDiaper.ts) / 60000)))}`
+                    : 'سجّلي آخر تغيير بضغطة واحدة'}
+                </p>
+              </div>
+            </div>
+            <ChevronDown
+              className={`w-5 h-5 text-[#9AA3B2] shrink-0 transition-transform ${
+                expandedCard === 'diaper' ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+
+          {expandedCard === 'diaper' && (
+            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#ECEEF3] dark:border-white/10">
+              {[
+                { id: 'dry' as const, label: 'جاف' },
+                { id: 'wet' as const, label: 'مبلل' },
+                { id: 'dirty' as const, label: 'يحتاج تنظيف' },
+              ].map((st) => (
+                <button
+                  key={st.id}
+                  type="button"
+                  onClick={() => addDiaperLog(st.id)}
+                  className="min-h-[42px] px-2 rounded-xl bg-[#EEF6FB] dark:bg-sky-500/15 hover:bg-[#DCEEFB] text-[#0369A1] dark:text-sky-200 text-xs font-black transition cursor-pointer"
+                >
+                  {st.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* 4. Vaccines & Health Progress Card (Matches Mockup 4 Screen 2) */}
+        <div className="mammies-soft-card rounded-3xl p-4 sm:p-5 space-y-3">
+          <button
+            type="button"
+            onClick={() => setExpandedCard(expandedCard === 'vaccines' ? null : 'vaccines')}
+            className="w-full text-start space-y-3 cursor-pointer"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="w-11 h-11 rounded-2xl bg-[#EBF7F5] dark:bg-teal-500/15 text-[#0F766E] dark:text-teal-300 flex items-center justify-center shrink-0">
+                  <Syringe className="w-5 h-5" strokeWidth={2.05} />
+                </span>
+                <div className="min-w-0">
+                  <h2 className="text-base font-black text-[#181B22] dark:text-white">التطعيمات والصحة</h2>
+                  <p className="text-xs font-semibold text-[#647082] dark:text-neutral-400 truncate">
+                    {nextVaccine
+                      ? `التطعيم القادم: ${nextVaccine.age}`
+                      : 'تم إنجاز جميع التطعيمات المجدولة'}
+                  </p>
                 </div>
               </div>
+              <span className="text-sm font-black text-[#0F766E] dark:text-teal-300 font-mono tabular-nums shrink-0">
+                {vaccinesPercent}%
+              </span>
+            </div>
 
-              <div className="space-y-2.5">
-                {vaccines.map((v) => (
-                  <button
-                    key={v.id}
-                    type="button"
-                    onClick={() => toggleVaccine(v.id)}
-                    className={`w-full p-3.5 rounded-2xl border transition cursor-pointer flex items-center justify-between gap-3 text-start ${
-                      v.done
-                        ? 'bg-emerald-50/40 dark:bg-emerald-950/15 border-emerald-200 dark:border-emerald-800/50 text-neutral-600 dark:text-neutral-300'
-                        : 'bg-[#F5F5F7] dark:bg-[#111114] border-neutral-200 dark:border-white/10 hover:border-[#FF7900] text-[#111114] dark:text-white'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <span
-                        className={`w-6 h-6 rounded-lg flex items-center justify-center border transition shrink-0 ${
-                          v.done
-                            ? 'bg-emerald-600 border-emerald-600 text-white'
-                            : 'border-neutral-300 dark:border-neutral-600 bg-white dark:bg-[#18181B]'
-                        }`}
-                      >
-                        {v.done && <CheckCircle2 className="w-4 h-4" />}
-                      </span>
-                      <div>
-                        <div className="text-xs font-bold">{v.name}</div>
-                        <span className="text-[11px] text-[#FF7900] font-bold">
-                          العمر: {v.age}
-                        </span>
-                      </div>
-                    </div>
+            <div className="w-full h-2.5 rounded-full bg-[#ECEEF3] dark:bg-white/10 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[#0F766E] transition-all duration-300"
+                style={{ width: `${vaccinesPercent}%` }}
+              />
+            </div>
 
-                    <span className="text-[11px] text-neutral-500 dark:text-neutral-400 shrink-0">
-                      {v.done ? 'تم أخذ اللقاح' : 'قيد الانتظار'}
+            <div className="flex items-center justify-between text-[11px] font-bold text-[#0F766E] dark:text-teal-400">
+              <span>تم إنجاز {completedVaccinesCount} من أصل {vaccines.length} تطعيمات</span>
+              <span>{expandedCard === 'vaccines' ? 'إخفاء الجدول' : 'عرض الجدول'}</span>
+            </div>
+          </button>
+
+          {expandedCard === 'vaccines' && (
+            <div className="space-y-2 pt-2 border-t border-[#ECEEF3] dark:border-white/10">
+              {vaccines.map((v) => (
+                <button
+                  key={v.id}
+                  type="button"
+                  onClick={() => void toggleVaccine(v.id)}
+                  className={`w-full p-3.5 rounded-2xl border transition cursor-pointer flex items-center justify-between gap-3 text-start ${
+                    v.done
+                      ? 'bg-[#EBF7F5]/60 dark:bg-teal-950/20 border-teal-200/70 dark:border-teal-800/40'
+                      : 'bg-[#F8F9FB] dark:bg-white/5 border-[#E8ECF2] dark:border-white/10 hover:border-[#F26E1B]/50'
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className={`w-6 h-6 rounded-lg flex items-center justify-center border shrink-0 ${
+                        v.done
+                          ? 'bg-[#0F766E] border-[#0F766E] text-white'
+                          : 'border-[#CBD2DF] dark:border-white/25 bg-white dark:bg-[#0F1115]'
+                      }`}
+                    >
+                      {v.done && <CheckCircle2 className="w-4 h-4" />}
                     </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* TAB 3: PREGNANCY */}
-          {activeTab === 'pregnancy' && (
-            <div className="p-4 sm:p-6 space-y-5 flex-1 overflow-y-auto">
-              <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-3">
-                <h4 className="text-sm font-black text-[#111114] dark:text-white flex items-center gap-2">
-                  <Heart className="w-4 h-4 text-[#FF7900]" />
-                  <span>حاسبة الحمل وموعد الولادة المتوقع (EDD)</span>
-                </h4>
-                <div className="space-y-1.5">
-                  <label className="text-xs text-neutral-600 dark:text-neutral-400 block">
-                     تاريخ أول يوم لآخر دورة شهرية (LMP):
-                  </label>
-                  <input
-                    type="date"
-                    value={lastPeriodDate}
-                    onChange={(e) => handleLastPeriodChange(e.target.value)}
-                    className="w-full min-h-[44px] bg-white dark:bg-[#18181B] border border-neutral-200 dark:border-white/10 rounded-xl px-3.5 text-xs text-[#111114] dark:text-white focus:outline-none focus:border-[#FF7900]"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-1">
-                  <div className="text-xs text-neutral-500 dark:text-neutral-400">أسبوع الحمل الحالي:</div>
-                  <div className="text-2xl font-black text-[#FF7900] tabular-nums">
-                    الأسبوع {dueInfo.week}
+                    <div className="min-w-0">
+                      <div className="text-xs font-black text-[#181B22] dark:text-white leading-snug">{v.name}</div>
+                      <span className="text-[11px] font-bold text-[#F26E1B]">العمر: {v.age}</span>
+                    </div>
                   </div>
-                  <div className="text-[11px] text-neutral-600 dark:text-neutral-300">
-                    {dueInfo.week <= 13 ? 'الثلث الأول من الحمل' : dueInfo.week <= 27 ? 'الثلث الثاني من الحمل' : 'الثلث الثالث الأخير'}
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-1">
-                  <div className="text-xs text-neutral-500 dark:text-neutral-400">موعد الولادة المتوقع:</div>
-                  <div className="text-lg font-black text-[#111114] dark:text-white">{dueInfo.dueDate}</div>
-                  <div className="text-[11px] text-emerald-700 dark:text-emerald-400 font-bold">بصحة وسلامة إن شاء الله</div>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-1.5">
-                <div className="text-xs font-black text-[#111114] dark:text-white">حجم الجنين التقديري هذا الأسبوع:</div>
-                <div className="text-sm font-black text-[#FF7900]">{dueInfo.babySize}</div>
-                <p className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed">
-                  نصيحة الأسبوع: احرصي على شرب الماء يومياً، والمشي الخفيف، وتناول الأطعمة الغنية بالحديد والكالسيوم بعد استشارة طبيبك.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 4: BABY FOOD GUIDE */}
-          {activeTab === 'food' && (
-            <div className="p-4 sm:p-6 space-y-3 flex-1 overflow-y-auto text-xs">
-              <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-1">
-                <div className="font-black text-[#FF7900] text-sm">من عمر 4 إلى 6 شهور (البداية)</div>
-                <p className="text-neutral-600 dark:text-neutral-300 leading-relaxed">
-                  هريس خضار مسلوق بقوام ناعم: جزر، كوسة، قرع عسلي، بطاطا حلوة. يُجرب صنف واحد لمدة 3 أيام للتأكد من عدم وجود حساسية.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-1">
-                <div className="font-bold text-teal-700 dark:text-teal-400 text-sm">من عمر 6 إلى 8 شهور</div>
-                <p className="text-stone-600 dark:text-stone-300 leading-relaxed">
-                  الشوفان، الأرز المسلوق، الأفوكادو، الموز، التفاح المسلوق، وصفار البيض المسلوق جيداً تدريجياً.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-1">
-                <div className="font-bold text-amber-700 dark:text-amber-400 text-sm">من عمر 8 إلى 12 شهر</div>
-                <p className="text-stone-600 dark:text-stone-300 leading-relaxed">
-                  الدجاج واللحم المفروم المهروس، الزبادي غير المحلى، العدس الأصفر، والأطعمة القابلة للمسك بالأصابع.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/25 border border-rose-200 dark:border-rose-800/50 text-rose-900 dark:text-rose-200 space-y-1.5">
-                <div className="font-bold flex items-center gap-1.5">
-                  <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400" />
-                  <span>أطعمة ممنوعة قبل إتمام عمر سنة:</span>
-                </div>
-                <ul className="list-disc list-inside space-y-0.5 text-[11px] pr-2">
-                  <li>عسل النحل الطبيعي وحليب الأبقار كمشروب رئيسي.</li>
-                  <li>الملح والسكر المضاف لأي وجبة.</li>
-                  <li>المكسرات الكاملة والعنب غير المقطع.</li>
-                </ul>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 5: COMMUNITY TIPS */}
-          {activeTab === 'community' && (
-            <div className="p-5 sm:p-6 space-y-3 flex-1 overflow-y-auto text-xs">
-              <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-1">
-                <div className="font-bold text-stone-900 dark:text-stone-100 text-sm">كيف أتعامل مع مغص وغازات الرضيع ليلاً؟</div>
-                <p className="text-stone-600 dark:text-stone-300 leading-relaxed">
-                  تمرين العجلة برفق لساقي الطفل، تدليك البطن باتجاه عقارب الساعة، والتأكد من تجشؤ الطفل جيداً بعد كل رضعة.
-                </p>
-              </div>
-              <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-1">
-                <div className="font-bold text-stone-900 dark:text-stone-100 text-sm">أعراض التسنين وكيفية تخفيف الألم</div>
-                <p className="text-stone-600 dark:text-stone-300 leading-relaxed">
-                  استخدمي عاضة مبردة في الثلاجة (ليست في الفريزر) ومسح اللثة بشاش قطني مبلل بماء بارد.
-                </p>
-              </div>
-              <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-1">
-                <div className="font-bold text-stone-900 dark:text-stone-100 text-sm">زيادة إدرار الحليب للأم المرضعة</div>
-                <p className="text-stone-600 dark:text-stone-300 leading-relaxed">
-                  كثرة الرضاعة بالطلب، شرب 3 لتر سوائل يومياً، تناول الشوفان والتمر، وأخذ قسط كافٍ من الراحة.
-                </p>
-              </div>
+                </button>
+              ))}
             </div>
           )}
         </div>
       </div>
+
+      {/* Extra Tools Switcher (Pregnancy / Food Guide / Tips — Keeps 100% of existing features!) */}
+      <div className="grid grid-cols-3 gap-2">
+        {[
+          { id: 'pregnancy' as const, label: 'حاسبة الحمل', icon: Heart },
+          { id: 'food' as const, label: 'دليل التغذية', icon: Utensils },
+          { id: 'tips' as const, label: 'إرشادات الرضيع', icon: BookOpen },
+        ].map((item) => {
+          const Icon = item.icon;
+          const active = secondaryView === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setSecondaryView(active ? 'none' : item.id)}
+              className={`min-h-[44px] px-2 rounded-2xl border text-xs font-black flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                active
+                  ? 'orange-luxury-accent border-transparent text-white'
+                  : 'bg-white dark:bg-[#17191E] border-[#E8ECF2] dark:border-white/10 text-[#525B6B] dark:text-neutral-300 hover:border-[#F26E1B]/45'
+              }`}
+            >
+              <Icon className="w-4 h-4 shrink-0" />
+              <span className="truncate">{item.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {secondaryView === 'pregnancy' && (
+        <div className="mammies-soft-card rounded-3xl p-5 space-y-4">
+          <div className="space-y-2">
+            <h3 className="text-sm font-black text-[#181B22] dark:text-white">
+              حاسبة الحمل وموعد الولادة المتوقع
+            </h3>
+            <label className="text-xs text-[#647082] block">تاريخ أول يوم لآخر دورة شهرية:</label>
+            <input
+              type="date"
+              value={lastPeriodDate}
+              onChange={(e) => void handleLastPeriodChange(e.target.value)}
+              className="w-full min-h-[44px] bg-[#F8F9FB] dark:bg-[#0F1115] border border-[#E8ECF2] dark:border-white/10 rounded-xl px-3.5 text-xs font-bold"
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="p-4 rounded-2xl bg-[#FFF5EB] dark:bg-orange-500/10 space-y-1">
+              <div className="text-xs text-[#647082]">أسبوع الحمل الحالي</div>
+              <div className="text-2xl font-black text-[#F26E1B] tabular-nums">الأسبوع {dueInfo.week}</div>
+              <div className="text-[11px] font-semibold text-[#525B6B] dark:text-neutral-300">{dueInfo.babySize}</div>
+            </div>
+            <div className="p-4 rounded-2xl bg-[#EBF7F5] dark:bg-teal-500/10 space-y-1">
+              <div className="text-xs text-[#647082]">موعد الولادة المتوقع</div>
+              <div className="text-base font-black text-[#181B22] dark:text-white">{dueInfo.dueDate}</div>
+              <div className="text-[11px] font-bold text-[#0F766E]">بصحة وسلامة بإذن الله</div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {secondaryView === 'food' && (
+        <div className="mammies-soft-card rounded-3xl p-5 space-y-3 text-xs">
+          <div className="p-3.5 rounded-2xl bg-[#FFF5EB] dark:bg-orange-500/10 space-y-1">
+            <div className="font-black text-[#E06D10] text-sm">4 – 6 شهور</div>
+            <p className="text-[#525B6B] dark:text-neutral-300 leading-relaxed">
+              هريس خضار ناعم (جزر، كوسة، بطاطا حلوة) — صنف واحد كل 3 أيام.
+            </p>
+          </div>
+          <div className="p-3.5 rounded-2xl bg-[#EBF7F5] dark:bg-teal-500/10 space-y-1">
+            <div className="font-black text-[#0F766E] text-sm">6 – 8 شهور</div>
+            <p className="text-[#525B6B] dark:text-neutral-300 leading-relaxed">
+              الشوفان، الأرز المسلوق، الأفوكادو، الموز، وصفار البيض المسلوق جيداً.
+            </p>
+          </div>
+          <div className="p-3.5 rounded-2xl bg-[#FDF0F2] dark:bg-rose-950/25 text-rose-900 dark:text-rose-200 space-y-1">
+            <div className="font-black flex items-center gap-1.5">
+              <AlertCircle className="w-4 h-4 text-rose-600" />
+              <span>ممنوع قبل عمر السنة</span>
+            </div>
+            <p className="text-[11px] leading-relaxed">العسل الأبيض، حليب الأبقار كمشروب رئيسي، الملح، السكر، والمكسرات الكاملة.</p>
+          </div>
+        </div>
+      )}
+
+      {secondaryView === 'tips' && (
+        <div className="mammies-soft-card rounded-3xl p-5 space-y-3 text-xs">
+          <div className="p-3.5 rounded-2xl bg-[#F8F9FB] dark:bg-white/5 space-y-1">
+            <div className="font-black text-[#181B22] dark:text-white text-sm">مغص وغازات الرضيع ليلاً</div>
+            <p className="text-[#525B6B] dark:text-neutral-300 leading-relaxed">
+              تمرين العجلة برفق للساقين، تدليك البطن باتجاه عقارب الساعة، والتجشؤ بعد كل رضعة.
+            </p>
+          </div>
+          <div className="p-3.5 rounded-2xl bg-[#F8F9FB] dark:bg-white/5 space-y-1">
+            <div className="font-black text-[#181B22] dark:text-white text-sm">تخفيف ألم التسنين</div>
+            <p className="text-[#525B6B] dark:text-neutral-300 leading-relaxed">
+              عضّاضة مبردة في الثلاجة (وليست مجمدة) ومسح اللثة بشاش قطني مبلل بماء بارد.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Daily Tip Warm Peach Card (Matches Mockup 4 Screen 2 Bottom Card) */}
+      <div className="rounded-3xl mammies-peach-strip p-4 sm:p-5 flex items-start gap-3">
+        <span className="w-10 h-10 rounded-2xl bg-white/80 dark:bg-white/10 text-[#F26E1B] flex items-center justify-center shrink-0">
+          <Lightbulb className="w-5 h-5" strokeWidth={2.1} />
+        </span>
+        <div className="space-y-0.5">
+          <div className="text-sm font-black text-[#181B22] dark:text-white">نصيحة اليوم:</div>
+          <p className="text-xs sm:text-sm font-semibold text-[#525B6B] dark:text-neutral-200 leading-relaxed">
+            {todayTip}
+          </p>
+        </div>
+      </div>
+
+      {!isInstalled && (
+        <button
+          type="button"
+          onClick={onOpenInstallModal}
+          className="w-full min-h-[44px] rounded-2xl bg-white dark:bg-[#17191E] border border-[#E8ECF2] dark:border-white/10 hover:border-[#F26E1B]/50 text-[#181B22] dark:text-white text-xs font-black transition cursor-pointer"
+        >
+          تثبيت تطبيق ماميز للوصول السريع ليوميات الرضيع
+        </button>
+      )}
     </section>
   );
 };

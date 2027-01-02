@@ -34,7 +34,7 @@ import {
 } from '../utils/visitorTracking';
 import appIconMark from '../assets/images/mammies_icon_mark.jpg';
 
-export type RadarSubTab = 'monitor' | 'geofence' | 'screentime' | 'pair';
+export type RadarSubTab = 'monitor' | 'geofence' | 'screentime' | 'apps' | 'sos' | 'battery' | 'pair';
 
 interface HomeHubProps {
   language: Language;
@@ -165,7 +165,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
       icon: BellRing,
       iconBgClass: 'bg-[#FEECEE] dark:bg-rose-500/15',
       iconTextClass: 'text-[#E11D48] dark:text-rose-300',
-      action: () => openRadarAt('monitor'),
+      action: () => openRadarAt('sos'),
     },
     {
       id: 'apps',
@@ -176,7 +176,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
       icon: ShieldOff,
       iconBgClass: 'bg-[#EEF2FF] dark:bg-indigo-500/15',
       iconTextClass: 'text-[#4F46E5] dark:text-indigo-300',
-      action: () => openRadarAt('screentime'),
+      action: () => openRadarAt('apps'),
     },
     {
       id: 'checkin',
@@ -187,7 +187,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
       icon: Smartphone,
       iconBgClass: 'bg-[#FFF6E5] dark:bg-amber-500/15',
       iconTextClass: 'text-[#D97706] dark:text-amber-300',
-      action: () => openRadarAt('monitor'),
+      action: () => openRadarAt('battery'),
     },
     {
       id: 'geofence',

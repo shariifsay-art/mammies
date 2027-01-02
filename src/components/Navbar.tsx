@@ -110,9 +110,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   const navItems: Array<{ id: AppTab; ar: string; en: string }> = [
     { id: 'home', ar: 'الرئيسية', en: 'Home' },
     { id: 'radar', ar: 'رادار الأسرة', en: 'Radar' },
-    { id: 'kids', ar: 'الأطفال', en: 'Kids' },
+    { id: 'kids', ar: 'الأبناء', en: 'Kids' },
     { id: 'baby', ar: 'الرضيع', en: 'Baby' },
-    { id: 'moms', ar: 'يوميات الأم', en: 'Daily' },
+    { id: 'moms', ar: 'الأم', en: 'Mom' },
     { id: 'account', ar: 'الحساب', en: 'Account' },
   ];
 

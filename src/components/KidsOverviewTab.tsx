@@ -15,7 +15,7 @@ import { Language } from '../utils/translations';
 
 interface KidsOverviewTabProps {
   language: Language;
-  onOpenRadar: (subTab: 'monitor' | 'geofence' | 'screentime' | 'pair') => void;
+  onOpenRadar: (subTab: 'monitor' | 'geofence' | 'screentime' | 'apps' | 'sos' | 'battery' | 'pair') => void;
 }
 
 interface ChildSummary {
@@ -92,11 +92,11 @@ export const KidsOverviewTab: React.FC<KidsOverviewTabProps> = ({
             <Smartphone className="w-7 h-7" />
           </div>
           <h3 className="text-base font-black text-[#181B22] dark:text-white">
-            {isAr ? 'سجّلي الدخول لعرض بطاقات أطفالكِ' : 'Sign in to view your children'}
+            {isAr ? 'سجّلي الدخول لعرض بطاقات أبنائكِ' : 'Sign in to view your children'}
           </h3>
           <p className="text-xs text-[#647082] dark:text-neutral-400 max-w-md mx-auto leading-relaxed">
             {isAr
-              ? 'بعد التسجيل وربط هاتف طفلكِ بالكود ستظهر هنا بطاقة متكاملة لكل طفل (البطارية، وقت الشاشة، الموقع، والتطبيقات المقيدة).'
+              ? 'بعد التسجيل وربط هاتف ابنكِ بالكود ستظهر هنا بطاقة متكاملة لكل ابن (البطارية، وقت الشاشة، الموقع، والتطبيقات المقيدة).'
               : 'Link your child phone to see a live card with battery, screen time, location, and restricted apps.'}
           </p>
           <button
@@ -109,7 +109,7 @@ export const KidsOverviewTab: React.FC<KidsOverviewTabProps> = ({
         </div>
       ) : loading ? (
         <div className="mammies-soft-card rounded-3xl p-8 text-center text-xs font-bold text-[#647082]">
-          {isAr ? 'جارٍ تحميل بيانات الأطفال...' : 'Loading children...'}
+          {isAr ? 'جارٍ تحميل بيانات الأبناء...' : 'Loading children...'}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -192,11 +192,11 @@ export const KidsOverviewTab: React.FC<KidsOverviewTabProps> = ({
 
               <button
                 type="button"
-                onClick={() => onOpenRadar('screentime')}
+                onClick={() => onOpenRadar('apps')}
                 className="w-full min-h-[42px] rounded-2xl bg-white dark:bg-white/5 border border-[#E8ECF2] dark:border-white/10 hover:border-[#F26E1B]/50 text-[#181B22] dark:text-white text-xs font-black flex items-center justify-center gap-2 transition cursor-pointer"
               >
                 <Settings2 className="w-4 h-4 text-[#F26E1B]" />
-                <span>{isAr ? 'تعديل الملف والإعدادات' : 'Edit Profile & Controls'}</span>
+                <span>{isAr ? 'تعديل الملف وإدارة التطبيقات' : 'Edit Profile & Controls'}</span>
               </button>
             </div>
           ))}
@@ -211,7 +211,7 @@ export const KidsOverviewTab: React.FC<KidsOverviewTabProps> = ({
               <Plus className="w-6 h-6" />
             </span>
             <div className="text-sm font-black text-[#181B22] dark:text-white">
-              {isAr ? '+ إضافة طفل جديد للرادار' : '+ Add New Child to Radar'}
+              {isAr ? 'إضافة ابن جديد للرادار' : 'Add New Child to Radar'}
             </div>
             <div className="text-xs text-[#647082] dark:text-neutral-400">
               {isAr ? 'اربطي هاتفاً جديداً باستخدام كود الأسرة أو الـ QR' : 'Pair using Family Code or QR'}

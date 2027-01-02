@@ -184,7 +184,7 @@ function AppContent() {
       ? resolveComplianceRoute(window.location.pathname, window.location.search)
       : null
   );
-  const [radarSubTab, setRadarSubTab] = useState<'monitor' | 'geofence' | 'screentime' | 'pair'>('monitor');
+  const [radarSubTab, setRadarSubTab] = useState<'monitor' | 'geofence' | 'screentime' | 'apps' | 'sos' | 'battery' | 'pair'>('monitor');
   const [isAdminView, setIsAdminView] = useState<boolean>(initialRoute.admin);
   const [kidsSubTab, setKidsSubTab] = useState<'overview' | 'problems' | 'agenda' | 'quran'>('overview');
   const [babySubTab, setBabySubTab] = useState<'tracker' | 'install'>('tracker');
@@ -670,18 +670,18 @@ function AppContent() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h2 className="text-lg sm:text-xl font-black text-[#181B22] dark:text-white">
-                    {isAr ? 'الأطفال والتربية' : 'Kids & Parenting'}
+                    {isAr ? 'الأبناء والتربية' : 'Sons & Parenting'}
                   </h2>
                   <p className="text-xs text-[#647082] dark:text-neutral-400">
                     {isAr
-                      ? 'بطاقات أطفالكِ، دليل التربية، أجندة الأسرة، أو القرآن الكريم'
-                      : 'Linked kids cards, parenting guide, agenda & Quran'}
+                      ? 'بطاقات أبنائكِ، دليل التربية، أجندة الأسرة، أو القرآن الكريم'
+                      : 'Linked children cards, parenting guide, agenda & Quran'}
                   </p>
                 </div>
 
                 <div
                   role="tablist"
-                  aria-label={isAr ? 'أقسام الأطفال' : 'Kids Sections'}
+                  aria-label={isAr ? 'أقسام الأبناء' : 'Children Sections'}
                   className="inline-flex flex-wrap p-1 rounded-2xl bg-white dark:bg-[#17191E] border border-[#E8ECF2] dark:border-white/10 gap-1 shadow-xs"
                 >
                   <button
@@ -696,7 +696,7 @@ function AppContent() {
                     }`}
                   >
                     <Users className="w-3.5 h-3.5 shrink-0" />
-                    <span>{isAr ? 'أطفالي' : 'My Kids'}</span>
+                    <span>{isAr ? 'أبنائي' : 'My Sons'}</span>
                   </button>
                   <button
                     type="button"
