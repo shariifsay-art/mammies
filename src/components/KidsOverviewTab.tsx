@@ -87,16 +87,16 @@ export const KidsOverviewTab: React.FC<KidsOverviewTabProps> = ({
   return (
     <div className="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 space-y-4">
       {!user ? (
-        <div className="mammies-soft-card rounded-3xl p-8 text-center space-y-3">
-          <div className="w-14 h-14 rounded-2xl bg-[#FFF5EB] dark:bg-orange-500/15 text-[#E06D10] flex items-center justify-center mx-auto">
+        <div className="mammies-soft-card mammies-frame-orange rounded-3xl p-8 text-center space-y-3">
+          <div className="w-14 h-14 rounded-2xl bg-[#FFF5EB] dark:bg-orange-500/15 border border-[#F3CFAF] dark:border-orange-500/30 text-[#E06D10] flex items-center justify-center mx-auto">
             <Smartphone className="w-7 h-7" />
           </div>
           <h3 className="text-base font-black text-[#181B22] dark:text-white">
-            {isAr ? 'سجّلي الدخول لعرض بطاقات أبنائكِ' : 'Sign in to view your children'}
+            {isAr ? 'سجّل الدخول لعرض بطاقات أبنائك' : 'Sign in to view your children'}
           </h3>
           <p className="text-xs text-[#647082] dark:text-neutral-400 max-w-md mx-auto leading-relaxed">
             {isAr
-              ? 'بعد التسجيل وربط هاتف ابنكِ بالكود ستظهر هنا بطاقة متكاملة لكل ابن (البطارية، وقت الشاشة، الموقع، والتطبيقات المقيدة).'
+              ? 'بعد التسجيل وربط هاتف ابنك بالكود ستظهر هنا بطاقة متكاملة لكل ابن (البطارية، وقت الشاشة، الموقع، والتطبيقات المقيدة).'
               : 'Link your child phone to see a live card with battery, screen time, location, and restricted apps.'}
           </p>
           <button
@@ -104,7 +104,7 @@ export const KidsOverviewTab: React.FC<KidsOverviewTabProps> = ({
             onClick={() => openAuthModal()}
             className="min-h-[44px] px-6 rounded-2xl orange-luxury-accent text-white text-xs font-black cursor-pointer"
           >
-            {isAr ? 'ابدئي الآن — 3 أيام مجاناً' : 'Start 3-Day Free Trial'}
+            {isAr ? 'ابدأ الآن — 3 أيام مجاناً' : 'Start 3-Day Free Trial'}
           </button>
         </div>
       ) : loading ? (
@@ -114,7 +114,7 @@ export const KidsOverviewTab: React.FC<KidsOverviewTabProps> = ({
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {children.map((child) => (
-            <div key={child.id} className="mammies-soft-card rounded-3xl p-5 space-y-4">
+            <div key={child.id} className="mammies-soft-card mammies-frame-orange rounded-3xl p-5 space-y-4 transition">
               {/* Header */}
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">

@@ -84,10 +84,10 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const handleShareApp = async () => {
     const shareData = {
-      title: 'ماميز (Mammies) — رعاية الأم والأسرة',
+      title: 'ماميز (Mammies) — رادار الأسرة وإدارة هواتف الأبناء',
       text: isAr
-        ? 'جرّبي تطبيق ماميز (Mammies) لمتابعة الأسرة والتربية وأدوات الرضيع.'
-        : 'Check out Mammies for family care, parenting guides & AI support!',
+        ? 'جرّب تطبيق ماميز (Mammies) لإدارة هواتف الأبناء، رادار الأسرة، وقت الشاشة، وأدوات التربية للآباء والأمهات.'
+        : 'Check out Mammies — Family Radar, child phone controls, screen time & parenting tools!',
       url: window.location.href,
     };
     try {

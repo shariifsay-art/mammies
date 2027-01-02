@@ -219,7 +219,7 @@ export const RadarAppsControlView: React.FC<{
   return (
     <div className="max-w-2xl mx-auto space-y-4">
       {/* Header Summary Card */}
-      <div className="mammies-soft-card rounded-3xl p-5 space-y-4">
+      <div className="mammies-soft-card mammies-frame-indigo rounded-3xl p-5 space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div>
             <h3 className="text-base font-black text-[#181B22] dark:text-white">
@@ -350,7 +350,7 @@ export const RadarAppsControlView: React.FC<{
                   >
                     <span className="w-5 h-5 rounded-full bg-white shadow-xs block" />
                   </button>
-                  <span className="text-[10px] font-bold text-[#647082]">
+                  <span className="text-xs font-bold text-[#647082]">
                     {isBlocked ? 'محظور' : 'مسموح'}
                   </span>
                 </div>
@@ -416,7 +416,7 @@ export const RadarScreenTimeView: React.FC<{
 
   return (
     <div className="max-w-2xl mx-auto space-y-4">
-      <div className="mammies-soft-card rounded-3xl p-6 text-center space-y-4">
+      <div className="mammies-soft-card mammies-frame-orange rounded-3xl p-6 text-center space-y-4">
         <div className="flex items-center justify-between text-xs font-black text-[#647082]">
           <span>الحد اليومي: {formatMinutesAr(child.allowedMinutes)}</span>
           <span className="text-[#F26E1B] flex items-center gap-1">
@@ -606,7 +606,7 @@ export const RadarSosView: React.FC<{
       )}
 
       {/* Last SOS Status */}
-      <div className="mammies-soft-card rounded-3xl p-4 flex items-center gap-3">
+      <div className="mammies-soft-card mammies-frame-rose rounded-3xl p-4 flex items-center gap-3">
         <span className="w-11 h-11 rounded-2xl bg-[#FDF0F2] dark:bg-rose-500/15 text-[#BE123C] flex items-center justify-center shrink-0">
           <ShieldAlert className="w-5 h-5" />
         </span>
@@ -621,7 +621,7 @@ export const RadarSosView: React.FC<{
       </div>
 
       {/* Emergency Contacts */}
-      <div className="mammies-soft-card rounded-3xl p-5 space-y-3">
+      <div className="mammies-soft-card mammies-frame-orange rounded-3xl p-5 space-y-3">
         <div className="text-sm font-black text-[#181B22] dark:text-white">جهات اتصال الطوارئ</div>
         {contacts.map((c) => (
           <div key={c.id} className="p-3 rounded-2xl bg-[#F8F9FB] dark:bg-white/5 flex items-center justify-between gap-3">
@@ -745,7 +745,7 @@ export const RadarSafeZonesView: React.FC<{
   return (
     <div className="max-w-2xl mx-auto space-y-4">
       {/* Stylized Safe Zone Radar Visual Map (No fake map claims) */}
-      <div className="mammies-soft-card rounded-3xl overflow-hidden">
+      <div className="mammies-soft-card mammies-frame-teal rounded-3xl overflow-hidden">
         <div className="relative h-52 bg-[#F1F5F9] dark:bg-[#11151D] flex items-center justify-center overflow-hidden">
           <svg className="absolute inset-0 w-full h-full opacity-35 dark:opacity-20" viewBox="0 0 400 200" preserveAspectRatio="none">
             <path d="M0 40 H400 M0 95 H400 M0 150 H400 M70 0 V200 M160 0 V200 M260 0 V200 M340 0 V200" stroke="#94A3B8" strokeWidth="1" fill="none" />
@@ -905,7 +905,7 @@ export const RadarBatteryHealthView: React.FC<{
   return (
     <div className="max-w-2xl mx-auto space-y-4">
       {/* Battery Hero Card */}
-      <div className="mammies-soft-card rounded-3xl p-6 text-center space-y-4">
+      <div className="mammies-soft-card mammies-frame-amber rounded-3xl p-6 text-center space-y-4">
         <div className="flex items-center justify-center gap-2 text-xs font-bold text-[#647082]">
           <Smartphone className="w-4 h-4 text-[#F26E1B]" />
           <span>{child.name} · {child.deviceName}</span>
@@ -1089,7 +1089,7 @@ export const RadarPairingQrView: React.FC<{
       </div>
 
       {/* 3 Numbered Steps matching Mockup 3 Screen 5 */}
-      <div className="mammies-soft-card rounded-3xl p-5 space-y-3">
+      <div className="mammies-soft-card mammies-frame-violet rounded-3xl p-5 space-y-3">
         <div className="text-sm font-black text-[#181B22] dark:text-white">التعليمات على هاتف الابن:</div>
         {[
           'افتح تطبيق ماميز على هاتف الابن واختر «وضع هاتف الأبناء».',

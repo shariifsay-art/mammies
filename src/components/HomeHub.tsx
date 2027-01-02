@@ -33,6 +33,7 @@ import {
   AudienceGender,
 } from '../utils/visitorTracking';
 import appIconMark from '../assets/images/mammies_icon_mark.jpg';
+import heroFamilyRadarImg from '../assets/images/hero_family_radar_1798904398632.jpg';
 
 export type RadarSubTab = 'monitor' | 'geofence' | 'screentime' | 'apps' | 'sos' | 'battery' | 'pair';
 
@@ -121,7 +122,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
     setTimeout(() => setCopied(false), 2200);
   };
 
-  // Pastel Icon Feature Cards matching approved design mockup
+  // Pastel Icon Feature Cards with Crisp Attractive Tonal Frames
   const radarCapabilityTiles: Array<{
     id: string;
     titleAr: string;
@@ -131,6 +132,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
     icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
     iconBgClass: string;
     iconTextClass: string;
+    frameClass: string;
     action: () => void;
     fullWidth?: boolean;
   }> = [
@@ -141,8 +143,9 @@ export const HomeHub: React.FC<HomeHubProps> = ({
       subAr: 'تحديد ساعات الاستخدام اليومي',
       subEn: 'Daily usage limits',
       icon: Clock,
-      iconBgClass: 'bg-[#FFF3E8] dark:bg-orange-500/15',
+      iconBgClass: 'bg-[#FFF3E8] dark:bg-orange-500/15 border border-[#F3CFAF] dark:border-orange-500/30',
       iconTextClass: 'text-[#F27405] dark:text-orange-300',
+      frameClass: 'mammies-frame-orange',
       action: () => openRadarAt('screentime'),
     },
     {
@@ -152,8 +155,9 @@ export const HomeHub: React.FC<HomeHubProps> = ({
       subAr: 'تحديد دقيق وحالة الحركة',
       subEn: 'With device permission',
       icon: MapPin,
-      iconBgClass: 'bg-[#E8F8F5] dark:bg-teal-500/15',
+      iconBgClass: 'bg-[#E8F8F5] dark:bg-teal-500/15 border border-[#A7DDD5] dark:border-teal-500/30',
       iconTextClass: 'text-[#0D9488] dark:text-teal-300',
+      frameClass: 'mammies-frame-teal',
       action: () => openRadarAt('monitor'),
     },
     {
@@ -163,8 +167,9 @@ export const HomeHub: React.FC<HomeHubProps> = ({
       subAr: 'استغاثة فورية بضغطة واحدة',
       subEn: 'Instant emergency alert',
       icon: BellRing,
-      iconBgClass: 'bg-[#FEECEE] dark:bg-rose-500/15',
+      iconBgClass: 'bg-[#FEECEE] dark:bg-rose-500/15 border border-[#F6BCC5] dark:border-rose-500/30',
       iconTextClass: 'text-[#E11D48] dark:text-rose-300',
+      frameClass: 'mammies-frame-rose',
       action: () => openRadarAt('sos'),
     },
     {
@@ -174,8 +179,9 @@ export const HomeHub: React.FC<HomeHubProps> = ({
       subAr: 'إدارة الألعاب والبرامج',
       subEn: 'Manage games & apps',
       icon: ShieldOff,
-      iconBgClass: 'bg-[#EEF2FF] dark:bg-indigo-500/15',
+      iconBgClass: 'bg-[#EEF2FF] dark:bg-indigo-500/15 border border-[#C7D2FE] dark:border-indigo-500/30',
       iconTextClass: 'text-[#4F46E5] dark:text-indigo-300',
+      frameClass: 'mammies-frame-indigo',
       action: () => openRadarAt('apps'),
     },
     {
@@ -185,8 +191,9 @@ export const HomeHub: React.FC<HomeHubProps> = ({
       subAr: 'متابعة الشحن والاتصال',
       subEn: 'Battery & ring alert',
       icon: Smartphone,
-      iconBgClass: 'bg-[#FFF6E5] dark:bg-amber-500/15',
+      iconBgClass: 'bg-[#FFF6E5] dark:bg-amber-500/15 border border-[#F5D89B] dark:border-amber-500/30',
       iconTextClass: 'text-[#D97706] dark:text-amber-300',
+      frameClass: 'mammies-frame-amber',
       action: () => openRadarAt('battery'),
     },
     {
@@ -196,19 +203,21 @@ export const HomeHub: React.FC<HomeHubProps> = ({
       subAr: 'تنبيهات الدخول والخروج',
       subEn: 'Home & school range',
       icon: ShieldCheck,
-      iconBgClass: 'bg-[#E8F8F5] dark:bg-teal-500/15',
+      iconBgClass: 'bg-[#E8F8F5] dark:bg-teal-500/15 border border-[#A7DDD5] dark:border-teal-500/30',
       iconTextClass: 'text-[#0D9488] dark:text-teal-300',
+      frameClass: 'mammies-frame-teal',
       action: () => openRadarAt('geofence'),
     },
     {
       id: 'pair',
       titleAr: 'كود الأسرة والـ QR',
       titleEn: 'Family Code & QR',
-      subAr: 'ربط سريع وسلس لهاتف ابنكِ',
+      subAr: 'ربط سريع وآمن لهاتف ابنك في دقيقة',
       subEn: 'Quick child phone pairing',
       icon: QrCode,
-      iconBgClass: 'bg-[#F3EFFE] dark:bg-violet-500/15',
+      iconBgClass: 'bg-[#F3EFFE] dark:bg-violet-500/15 border border-[#D4C3FB] dark:border-violet-500/30',
       iconTextClass: 'text-[#7C3AED] dark:text-violet-300',
+      frameClass: 'mammies-frame-violet',
       action: () => openRadarAt('pair'),
       fullWidth: true,
     },
@@ -233,7 +242,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
       tab: 'radar',
       titleAr: 'رادار الأسرة',
       titleEn: 'Family Radar',
-      descAr: 'تابعي هاتف ابنكِ بعد الربط بالكود: الموقع، وقت الشاشة، تقييد التطبيقات، وزر الطوارئ.',
+      descAr: 'تابع هاتف ابنك بعد الربط بالكود: الموقع، وقت الشاشة، تقييد التطبيقات، وزر الطوارئ.',
       descEn: 'Follow your linked child phone: location, screen time, app controls, and SOS.',
       metaAr: 'إدارة هواتف الأبناء',
       metaEn: 'Child Phone Manager',
@@ -366,13 +375,13 @@ export const HomeHub: React.FC<HomeHubProps> = ({
             <div className="space-y-2.5">
               <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-[#181B22] dark:text-white leading-[1.3] [text-wrap:balance]">
                 {isAr
-                  ? 'رادار هواتف الأبناء — اطمئني على أولادكِ'
-                  : 'Child Phone Radar — Peace of Mind for Your Family'}
+                  ? 'رادار هواتف الأبناء — تحكم وأمان لأسرتك'
+                  : 'Family Phone Radar — Smart Control & Peace of Mind'}
               </h1>
               <p className="text-sm sm:text-base font-semibold leading-relaxed text-[#525B6B] dark:text-neutral-300 max-w-xl mx-auto lg:mx-0">
                 {isAr
-                  ? 'تتبع الموقع، وقت الشاشة، وحظر التطبيقات بكل أمان وسهولة — عينكِ التي لا تنام على أسرتكِ.'
-                  : 'Location checks, screen time limits, and app controls made simple and safe.'}
+                  ? 'تابع الموقع، نظّم وقت الشاشة، قيّد التطبيقات والألعاب، واستقبل نداءات SOS فوراً — منصة متكاملة للآباء والأمهات.'
+                  : 'Location checks, screen time limits, app controls, and instant SOS — built for both dads and moms.'}
               </p>
             </div>
 
@@ -390,7 +399,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                       ? 'جارٍ التحميل...'
                       : 'Loading...'
                     : isAr
-                    ? 'ربط هاتف ابنكِ الآن ←'
+                    ? 'اربط هاتف ابنك الآن ←'
                     : 'Link Child Phone →'}
                 </span>
               </button>
@@ -398,7 +407,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
               <button
                 type="button"
                 onClick={() => openRadarAt('monitor')}
-                className="min-h-[48px] px-5 rounded-2xl bg-white dark:bg-white/10 hover:bg-[#FFF5EB] dark:hover:bg-white/15 border border-[#E2E6EE] dark:border-white/15 text-[#181B22] dark:text-white text-sm font-black transition inline-flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                className="min-h-[48px] px-5 rounded-2xl bg-white dark:bg-white/10 hover:bg-[#FFF5EB] dark:hover:bg-white/15 border-2 border-[#CBD5E1] dark:border-white/20 text-[#181B22] dark:text-white text-sm font-black transition inline-flex items-center justify-center gap-2 cursor-pointer shadow-xs"
               >
                 <span>{isAr ? 'تجربة الرادار' : 'Try Radar'}</span>
               </button>
@@ -408,14 +417,14 @@ export const HomeHub: React.FC<HomeHubProps> = ({
               <Check className="w-4 h-4 text-[#0F766E] shrink-0" strokeWidth={2.5} />
               <span>
                 {isAr
-                  ? 'آمن ومشفر بالكامل · 3 أيام تجربة مجانية'
+                  ? 'آمن ومشفر بالكامل · 3 أيام تجربة مجانية للأسرة'
                   : 'Secure & encrypted · 3-day free trial'}
               </span>
             </div>
           </div>
 
-          {/* Dedicated Isolated Owner Space (Custom Note OR Bold Editorial «شكراً ماما» Poster) */}
-          <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-s border-[#E8ECF2] dark:border-white/8 flex flex-col">
+          {/* Dedicated Isolated Owner Space (Custom Note OR Bold Family Phone-Safety Poster) */}
+          <div className="lg:col-span-5 border-t-[1.5px] lg:border-t-0 lg:border-s-[1.5px] border-[#E2D4C6] dark:border-white/12 flex flex-col">
             {appConfig.heroCardActive && (appConfig.heroCardTitle || appConfig.heroCardBody) ? (
               <div className="flex-1 min-h-[200px] sm:min-h-[240px] lg:min-h-[320px] p-6 sm:p-8 bg-gradient-to-br from-[#FFF5EB] via-[#FFFFFF] to-[#EEF4FC] dark:from-[#261B12] dark:via-[#191B22] dark:to-[#141D28] flex flex-col justify-center items-center text-center gap-3.5 relative overflow-hidden">
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E05A0A] dark:text-orange-300">
@@ -438,39 +447,40 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                 <div className="w-12 h-1 rounded-full bg-gradient-to-r from-[#F26E1B] to-[#F8B07B] mt-1" aria-hidden="true" />
               </div>
             ) : (
-              <div className="flex-1 min-h-[200px] sm:min-h-[240px] lg:min-h-[320px] p-7 sm:p-9 bg-gradient-to-br from-[#FFF4E8] via-[#FFFBF7] to-[#FDF0F2] dark:from-[#251A13] dark:via-[#1A1C22] dark:to-[#22171B] flex flex-col justify-center items-center text-center gap-3 relative overflow-hidden">
-                {/* Soft Decorative Poster Rings */}
-                <span
-                  aria-hidden="true"
-                  className="w-44 h-44 rounded-full bg-[#F26E1B]/8 dark:bg-[#F26E1B]/12 absolute -top-16 -end-12 pointer-events-none"
+              <div className="flex-1 min-h-[250px] sm:min-h-[300px] lg:min-h-[340px] relative overflow-hidden bg-[#ECEEF2] dark:bg-[#17191E]">
+                <img
+                  src={heroFamilyRadarImg}
+                  alt={
+                    isAr
+                      ? 'أم تحمل هاتفها وتتابع رادار أمان ابنها بسهولة'
+                      : 'Mother holding smartphone showing family safety radar map'
+                  }
+                  className="absolute inset-0 w-full h-full object-cover object-[50%_22%]"
                 />
-                <span
+                <div
                   aria-hidden="true"
-                  className="w-36 h-36 rounded-full bg-[#0F766E]/6 dark:bg-teal-400/10 absolute -bottom-14 -start-10 pointer-events-none"
+                  className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#111827]/85 via-[#111827]/35 to-transparent pointer-events-none"
                 />
-
-                <span className="relative text-xs font-bold text-[#E05A0A] dark:text-orange-300 tracking-wide">
-                  {isAr ? 'رسالة تقدير' : 'With Gratitude'}
-                </span>
-
-                <div className="relative text-4xl sm:text-5xl font-black tracking-tight text-[#181B22] dark:text-white leading-[1.15]">
-                  {isAr ? 'شكراً ماما' : 'Thank You, Mom'}
+                <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-2 text-white">
+                  <div className="min-w-0">
+                    <div className="text-sm sm:text-base font-black leading-tight drop-shadow-sm">
+                      {isAr ? 'أمان أسرتك في جيبك' : 'Family Safety in Your Pocket'}
+                    </div>
+                    <div className="text-xs font-semibold text-white/90 leading-snug drop-shadow-sm">
+                      {isAr ? 'رادار الموقع · وقت الشاشة · حظر التطبيقات' : 'Location Radar · Screen Time · App Controls'}
+                    </div>
+                  </div>
+                  <span className="w-10 h-10 rounded-xl bg-[#F26E1B] text-white flex items-center justify-center shrink-0 shadow-md">
+                    <Radar className="w-5 h-5" />
+                  </span>
                 </div>
-
-                <p className="relative text-sm sm:text-base font-semibold text-[#525B6B] dark:text-neutral-300 max-w-xs leading-relaxed">
-                  {isAr
-                    ? 'شكراً لكل أم تثق في ماميز — أنتِ الأمان الحقيقي لأسرتكِ.'
-                    : 'Thank you to every mother who trusts Mammies.'}
-                </p>
-
-                <div className="relative w-14 h-1 rounded-full bg-gradient-to-r from-[#F26E1B] to-[#E05A0A] mt-1" aria-hidden="true" />
               </div>
             )}
           </div>
         </div>
       </div>
 
-      {/* 2. Signature 2-Column Centered Pastel Icon Cards Grid (Exact Match to Mockup 1) */}
+      {/* 2. Signature 2-Column Framed Pastel Icon Cards Grid */}
       <div className="space-y-3">
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           {radarCapabilityTiles.filter((t) => !t.fullWidth).map((tile) => {
@@ -480,18 +490,18 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                 key={tile.id}
                 type="button"
                 onClick={tile.action}
-                className="mammies-soft-card rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-center text-center gap-2.5 hover:border-[#FF7900]/45 hover:-translate-y-0.5 transition duration-150 cursor-pointer min-h-[126px]"
+                className={`mammies-soft-card ${tile.frameClass} rounded-2xl p-3.5 sm:p-5 flex flex-col items-center justify-center text-center gap-2.5 hover:-translate-y-0.5 transition duration-150 cursor-pointer min-h-[142px]`}
               >
                 <span
                   className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${tile.iconBgClass} ${tile.iconTextClass}`}
                 >
                   <Icon className="w-6 h-6" strokeWidth={2.05} />
                 </span>
-                <div className="space-y-0.5">
-                  <div className="text-xs sm:text-sm font-black text-[#14181F] dark:text-white leading-snug">
+                <div className="space-y-1">
+                  <div className="text-sm sm:text-base font-black text-[#14181F] dark:text-white leading-snug">
                     {isAr ? tile.titleAr : tile.titleEn}
                   </div>
-                  <div className="text-[11px] font-semibold text-[#6B7280] dark:text-neutral-400 leading-snug">
+                  <div className="text-xs font-semibold text-[#647082] dark:text-neutral-400 leading-snug">
                     {isAr ? tile.subAr : tile.subEn}
                   </div>
                 </div>
@@ -500,7 +510,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
           })}
         </div>
 
-        {/* Full-Width QR Pairing Card (Exact Match to Mockup 1) */}
+        {/* Full-Width QR Pairing Card */}
         {radarCapabilityTiles.filter((t) => t.fullWidth).map((tile) => {
           const Icon = tile.icon;
           return (
@@ -508,7 +518,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
               key={tile.id}
               type="button"
               onClick={tile.action}
-              className="w-full mammies-soft-card rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-center text-center gap-2 hover:border-[#7C3AED]/45 hover:-translate-y-0.5 transition duration-150 cursor-pointer min-h-[104px]"
+              className={`w-full mammies-soft-card ${tile.frameClass} rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-center text-center gap-2 hover:-translate-y-0.5 transition duration-150 cursor-pointer min-h-[112px]`}
             >
               <span
                 className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${tile.iconBgClass} ${tile.iconTextClass}`}
@@ -519,7 +529,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                 <div className="text-sm sm:text-base font-black text-[#14181F] dark:text-white">
                   {isAr ? tile.titleAr : tile.titleEn}
                 </div>
-                <div className="text-[11px] sm:text-xs font-semibold text-[#6B7280] dark:text-neutral-400">
+                <div className="text-xs font-semibold text-[#647082] dark:text-neutral-400">
                   {isAr ? tile.subAr : tile.subEn}
                 </div>
               </div>
@@ -678,51 +688,51 @@ export const HomeHub: React.FC<HomeHubProps> = ({
       })()}
 
       {/* 3. Honest 3-Step Onboarding Explanation */}
-      <div id="setup-steps" className="rounded-3xl mammies-soft-card p-5 sm:p-6 space-y-4">
+      <div id="setup-steps" className="rounded-3xl mammies-soft-card mammies-frame-orange p-5 sm:p-6 space-y-4">
         <div className="space-y-1">
           <h2 className="text-lg sm:text-xl font-black text-[#14181F] dark:text-white">
-            {isAr ? 'إزاي تبدئي وتربطي هاتف طفلكِ في 3 خطوات واضحة؟' : 'How to Start in 3 Clear Steps'}
+            {isAr ? 'إزاي تبدأ وتربط هاتف ابنك في 3 خطوات واضحة؟' : 'How to Start in 3 Clear Steps'}
           </h2>
           <p className="text-xs sm:text-sm font-semibold text-[#5A6270] dark:text-neutral-300">
             {isAr
-              ? 'التسجيل الفوري بالبريد الإلكتروني أو حساب Google.'
-              : 'Instant sign up with Email or your Google account.'}
+              ? 'التسجيل الفوري بالبريد الإلكتروني أو حساب Google لكل ولي أمر.'
+              : 'Instant sign up with Email or Google for any parent.'}
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-          <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-1.5">
+          <div className="p-4 rounded-2xl bg-[#F8FAFC] dark:bg-[#111318] border-[1.5px] border-[#CBD5E1] dark:border-white/15 space-y-1.5">
             <div className="flex items-center gap-2 text-sm sm:text-base font-black text-[#111114] dark:text-white">
               <span className="w-7 h-7 rounded-xl bg-[#FF7900] text-white flex items-center justify-center text-xs font-mono shrink-0">1</span>
-              <span>{isAr ? 'أنشئي حساب ولي الأمر' : 'Create Parent Account'}</span>
+              <span>{isAr ? 'أنشئ حساب ولي الأمر' : 'Create Parent Account'}</span>
             </div>
             <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
               {isAr
-                ? 'اضغطي «ابدئي مجاناً» وسجّلي بالبريد الإلكتروني وكلمة المرور أو بحساب Google.'
+                ? 'اضغط «ابدأ مجاناً» وسجّل بالبريد الإلكتروني وكلمة المرور أو بحساب Google.'
                 : 'Tap Start Free and sign in using Email & Password or your Google account.'}
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-1.5">
+          <div className="p-4 rounded-2xl bg-[#F8FAFC] dark:bg-[#111318] border-[1.5px] border-[#CBD5E1] dark:border-white/15 space-y-1.5">
             <div className="flex items-center gap-2 text-sm sm:text-base font-black text-[#111114] dark:text-white">
               <span className="w-7 h-7 rounded-xl bg-[#FF7900] text-white flex items-center justify-center text-xs font-mono shrink-0">2</span>
-              <span>{isAr ? 'خدي كود الأسرة' : 'Get Your Family Code'}</span>
+              <span>{isAr ? 'خذ كود الأسرة' : 'Get Your Family Code'}</span>
             </div>
             <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
               {isAr
-                ? 'بعد دخولك، افتحي «رادار الأسرة» ← «كود الربط والـ QR» ليظهر كود الأسرة الخاص بكِ.'
+                ? 'بعد الدخول، افتح «رادار الأسرة» ← «كود الربط والـ QR» ليظهر كود الأسرة الخاص بك.'
                 : 'After signing in, open Family Radar -> Pairing Code & QR to view your family code.'}
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#F5F5F7] dark:bg-[#111114] border border-neutral-200 dark:border-white/10 space-y-1.5">
+          <div className="p-4 rounded-2xl bg-[#F8FAFC] dark:bg-[#111318] border-[1.5px] border-[#CBD5E1] dark:border-white/15 space-y-1.5">
             <div className="flex items-center gap-2 text-sm sm:text-base font-black text-[#111114] dark:text-white">
               <span className="w-7 h-7 rounded-xl bg-[#FF7900] text-white flex items-center justify-center text-xs font-mono shrink-0">3</span>
-              <span>{isAr ? 'اربطي هاتف طفلكِ' : 'Link Child Phone'}</span>
+              <span>{isAr ? 'اربط هاتف ابنك' : 'Link Child Phone'}</span>
             </div>
             <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
               {isAr
-                ? 'افتحي التطبيق على هاتف الطفل، اختاري «وضع هاتف الأبناء»، وأدخلي الكود للتفعيل.'
+                ? 'افتح التطبيق على هاتف ابنك، اختر «وضع هاتف الأبناء»، وأدخل الكود للتفعيل.'
                 : 'Open Mammies on your child phone, switch to Child Mode, and enter the code.'}
             </p>
           </div>
@@ -850,15 +860,29 @@ export const HomeHub: React.FC<HomeHubProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {quickDestinations.map((item) => {
             const Icon = item.icon;
+            const frameTone =
+              item.tab === 'radar'
+                ? 'mammies-frame-orange'
+                : item.tab === 'agenda'
+                ? 'mammies-frame-violet'
+                : item.tab === 'moms'
+                ? 'mammies-frame-amber'
+                : item.tab === 'alerts'
+                ? 'mammies-frame-rose'
+                : item.tab === 'kids'
+                ? 'mammies-frame-indigo'
+                : item.tab === 'baby'
+                ? 'mammies-frame-teal'
+                : 'mammies-frame-orange';
             return (
               <button
                 key={`${item.tab}-${item.titleEn}`}
                 type="button"
                 onClick={() => onSelectTab(item.tab)}
-                className="group text-start p-5 rounded-2xl orange-surface-card hover:border-[#FF7900] transition duration-200 flex flex-col justify-between gap-3 cursor-pointer h-full min-h-[164px]"
+                className={`group text-start p-5 rounded-2xl orange-surface-card ${frameTone} transition duration-200 flex flex-col justify-between gap-3 cursor-pointer h-full min-h-[168px] hover:-translate-y-0.5`}
               >
                 <div className="flex items-start justify-between gap-3">
-                  <span className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${item.iconBgClass} ${item.iconTextClass}`}>
+                  <span className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border border-black/5 dark:border-white/10 ${item.iconBgClass} ${item.iconTextClass}`}>
                     <Icon className="w-5 h-5" strokeWidth={2.15} />
                   </span>
                   <ArrowIcon className="w-5 h-5 text-neutral-400 group-hover:text-[#FF7900] transition shrink-0" strokeWidth={2.2} />
@@ -882,20 +906,20 @@ export const HomeHub: React.FC<HomeHubProps> = ({
       </div>
 
       {/* 6. Established Trial & Plans Banner */}
-      <div className="rounded-3xl orange-surface-card p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="rounded-3xl orange-surface-card mammies-frame-orange p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1.5 max-w-2xl">
           <div className="text-xs sm:text-sm font-black text-[#FF7900]">
             {isAr ? 'فترة مجانية 3 أيام · باقات مرنة للأسرة' : '3-Day Free Trial · Flexible Family Plans'}
           </div>
           <h2 className="text-base sm:text-lg font-black text-[#111114] dark:text-white leading-snug">
             {isAr
-              ? 'جرّبي ماميز 3 أيام مجاناً — ده عينكِ اللي مش هتنام عن أسرتكِ'
-              : 'Try Mammies Free for 3 Days — Complete Peace of Mind for Your Family'}
+              ? 'جرّب ماميز 3 أيام مجاناً — راحة بال لكل أب وأم'
+              : 'Try Mammies Free for 3 Days — Peace of Mind for Every Parent'}
           </h2>
           <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
             {isAr
-              ? 'استمتعي بكل مزايا رادار الأسرة وأدوات الرعاية لمدة 3 أيام كاملة، وبعدها اختاري الباقة المناسبة لعدد هواتف أبنائكِ بتفعيل تلقائي فوري.'
-              : 'Experience Family Radar and all parenting tools free for 3 days, then choose a plan for your child devices with instant automatic activation.'}
+              ? 'استمتع بكل مزايا رادار الأسرة وإدارة الهواتف لمدة 3 أيام كاملة، وبعدها اختر الباقة المناسبة لعدد هواتف أبنائك بتفعيل تلقائي فوري.'
+              : 'Experience Family Radar and all phone tools free for 3 days, then choose a plan for your child devices with instant automatic activation.'}
           </p>
         </div>
 
@@ -934,26 +958,26 @@ export const HomeHub: React.FC<HomeHubProps> = ({
             {
               qAr: 'إزاي أسجّل وأربط هاتف ابني؟',
               qEn: 'How do I sign up and link my child phone?',
-              aAr: 'اضغطي على «ابدئي مجاناً» وسجّلي بالبريد الإلكتروني وكلمة المرور أو بحساب Google. بعد تسجيل الدخول، افتحي تبويب «رادار الأسرة» ← «كود الربط والـ QR» للحصول على كود الأسرة، ثم افتحي التطبيق على هاتف ابنكِ واختاري «وضع هاتف الأبناء» وأدخلي الكود.',
+              aAr: 'اضغط على «ابدأ مجاناً» وسجّل بالبريد الإلكتروني وكلمة المرور أو بحساب Google. بعد تسجيل الدخول، افتح تبويب «رادار الأسرة» ← «كود الربط والـ QR» للحصول على كود الأسرة، ثم افتح التطبيق على هاتف ابنك واختر «وضع هاتف الأبناء» وأدخل الكود.',
               aEn: 'Tap Start Free and sign in with Email & Password or Google. Then open Family Radar -> Pairing Code & QR to get your Family Code, open Mammies on your child phone in Child Mode, and enter the code.',
             },
             {
               qAr: 'كيف تعمل فترة التجربة والاشتراك في ماميز؟',
               qEn: 'How does the free trial and subscription work?',
-              aAr: 'تحصلين على تجربة مجانية كاملة لمدة 3 أيام عند التسجيل، وبعدها يمكنكِ اختيار الباقة المناسبة لعدد هواتف أبنائكِ بدفع إلكتروني آمن وتفعيل تلقائي فوري بدون أي تجديد خفي.',
+              aAr: 'تحصل على تجربة مجانية كاملة لمدة 3 أيام عند التسجيل، وبعدها يمكنك اختيار الباقة المناسبة لعدد هواتف أبنائك بدفع إلكتروني آمن وتفعيل تلقائي فوري بدون أي تجديد خفي.',
               aEn: 'You get a full 3-day free trial upon sign-up, and afterwards you can pick a monthly plan matching your child devices with secure checkout and instant automatic activation.',
             },
             {
               qAr: 'إيه هي أجندة ومذكرة الأسرة؟ وبياناتي بتتحفظ فين؟',
               qEn: 'What is Family Agenda and where is my data saved?',
-              aAr: 'أجندة الأسرة بتديكي صندوق منفصل لكل طفل أو فرد لتسجيل مواقف التربية والكلام الحلو والأحداث اليومية. البيانات بتتحفظ محلياً على جهازك أو في حسابك على Google Firebase حسب صلاحيات كل حساب.',
+              aAr: 'أجندة الأسرة تمنحك صندوقاً منفصلاً لكل طفل أو فرد لتسجيل مواقف التربية والكلام الحلو والأحداث اليومية. البيانات تُحفظ محلياً على جهازك أو في حسابك على Google Firebase حسب صلاحيات كل حساب.',
               aEn: 'Family Agenda gives each member a separate box for parenting notes and memories, saved locally or in your Firebase account.',
             },
             {
-              qAr: 'أين أجد الإرشادات الأسرية وركن الأمهات اليومي؟',
-              qEn: 'Where can I find daily mother tips and family guidance?',
-              aAr: 'يمكنكِ فتح «ركن الأمهات اليومي» لمحتوى متجدد يومياً وقائمة يومكِ الهادئة، كما تتوفر صفحة «إرشادات أسرية وتربوية» داخل تبويب الحساب للتثقيف العام فقط ولا تغني عن استشارة الطبيب المختص.',
-              aEn: 'Open Daily Mothers Hub for rotating daily guidance and checklists. General family guidance is also available inside the Account tab and never replaces professional medical care.',
+              qAr: 'أين أجد تبويبات الرضيع والأم والإرشادات؟',
+              qEn: 'Where can I find Baby, Mom, and family guidance tabs?',
+              aAr: 'كل التبويبات موجودة مباشرة في الشريط السفلي: «الرضيع» ليوميات الرضاعة والنوم والتطعيمات، و«الأم» لمحتوى الأمهات اليومي، و«الحساب» للإرشادات الأسرية العامة.',
+              aEn: 'All tabs live in the bottom bar: Baby for feeding/sleep/vaccines, Mom for daily guidance, and Account for general family tips.',
             },
           ].map((faq, idx) => {
             const isOpen = openFaqIndex === idx;
@@ -1001,7 +1025,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
             <>
               <div className="text-xs sm:text-sm font-bold text-[#111114] dark:text-neutral-100">
                 {isAr
-                  ? 'عشان نعرضلك نصائح مناسبة، بتستخدمي التطبيق بصفتك:'
+                  ? 'لتخصيص النصائح، تستخدم التطبيق بصفتك:'
                   : 'Are you using the app as:'}
               </div>
               <div className="flex items-center gap-2 shrink-0">

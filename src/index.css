@@ -1,19 +1,30 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --text-xs: 0.88rem;
+  --text-xs--line-height: 1.55;
+  --text-sm: 0.96rem;
+  --text-sm--line-height: 1.62;
+  --text-base: 1.05rem;
+  --text-base--line-height: 1.68;
+  --text-lg: 1.18rem;
+  --text-lg--line-height: 1.52;
+}
+
 @layer base {
   html {
-    font-size: clamp(17.5px, 0.4vw + 16.8px, 19px);
+    font-size: clamp(18.5px, 0.45vw + 17.4px, 20px);
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
     overflow-x: clip;
   }
 
   body {
-    font-family: 'IBM Plex Sans Arabic', 'Cairo', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Cairo', 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-size: 1rem;
     line-height: 1.66;
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: 0;
     font-feature-settings: "kern" 1, "liga" 1;
     -webkit-font-smoothing: antialiased;
@@ -30,7 +41,7 @@
   }
 
   h1, h2, h3, h4 {
-    font-weight: 700;
+    font-weight: 800;
     letter-spacing: -0.008em;
     text-wrap: balance;
   }
@@ -40,26 +51,45 @@
   }
 }
 
-/* Comfortable Mobile Readability Floors (Orange-style clear Arabic scale) */
+/* Comfortable Mobile Readability Floors (Clear Bold Arabic Scale across all viewports) */
 @layer utilities {
   .text-\[10px\] {
-    font-size: 0.69rem;
-    line-height: 1.35;
+    font-size: 0.78rem;
+    line-height: 1.4;
   }
 
   .text-\[11px\] {
-    font-size: 0.77rem;
-    line-height: 1.44;
+    font-size: 0.84rem;
+    line-height: 1.48;
   }
 
   .text-xs {
-    font-size: 0.84rem;
-    line-height: 1.52;
+    font-size: 0.88rem;
+    line-height: 1.55;
   }
 
   .text-sm {
-    font-size: 0.94rem;
-    line-height: 1.58;
+    font-size: 0.96rem;
+    line-height: 1.62;
+  }
+}
+
+@media (width >= 40rem) {
+  .sm\:text-\[11px\] {
+    font-size: 0.86rem;
+    line-height: 1.48;
+  }
+}
+
+/* Crisp readable 6-tab bottom bar label immune to shrinking */
+.mammies-nav-label {
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+@media (width >= 40rem) {
+  .mammies-nav-label {
+    font-size: 13px;
   }
 }
 
@@ -75,74 +105,170 @@
   border-color: #FF7900;
 }
 
-/* Refined Mammies Porcelain & Warm Orange (#F26E1B) Surface System */
+/* Refined Mammies Framed Porcelain & Warm Orange (#F26E1B) Surface System */
 .mammies-hero-surface {
-  background: linear-gradient(135deg, #FFF5EC 0%, #FFFFFF 52%, #F1F5FC 100%);
-  border: 1px solid #E8ECF2;
+  background: linear-gradient(135deg, #FFF5EC 0%, #FFFFFF 48%, #EEF4FC 100%);
+  border: 1.5px solid rgba(242, 110, 27, 0.34);
   color: #181B22;
-  box-shadow: 0 14px 36px -22px rgba(24, 27, 34, 0.14), 0 4px 14px -8px rgba(242, 110, 27, 0.10);
+  box-shadow:
+    0 0 0 4px rgba(242, 110, 27, 0.06),
+    0 18px 40px -22px rgba(24, 27, 34, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .dark .mammies-hero-surface {
-  background: linear-gradient(135deg, #211812 0%, #17191E 54%, #151B25 100%);
-  border: 1px solid rgba(242, 110, 27, 0.24);
+  background: linear-gradient(135deg, #211812 0%, #17191E 54%, #141C28 100%);
+  border: 1.5px solid rgba(242, 110, 27, 0.42);
   color: #F4F5F7;
-  box-shadow: 0 18px 36px -18px rgba(0, 0, 0, 0.55);
+  box-shadow:
+    0 0 0 4px rgba(242, 110, 27, 0.09),
+    0 18px 40px -18px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .mammies-soft-card {
   background-color: #FFFFFF;
-  border: 1px solid #E8ECF2;
+  border: 1.5px solid #D6DCE6;
   color: #181B22;
-  box-shadow: 0 6px 22px -14px rgba(24, 27, 34, 0.08);
+  box-shadow:
+    0 8px 24px -16px rgba(24, 27, 34, 0.14),
+    0 1px 2px rgba(24, 27, 34, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .dark .mammies-soft-card {
   background-color: #17191E;
-  border-color: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
   color: #F4F5F7;
-  box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.55);
+  box-shadow:
+    0 10px 28px -16px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Attractive Tonal Card Frames (crisp tinted border + refined top rim) */
+.mammies-frame-orange {
+  border-color: rgba(242, 110, 27, 0.34);
+  border-top-width: 3px;
+  border-top-color: #F26E1B;
+}
+.mammies-frame-orange:hover {
+  border-color: rgba(242, 110, 27, 0.68);
+  box-shadow: 0 12px 28px -16px rgba(242, 110, 27, 0.28);
+}
+.dark .mammies-frame-orange {
+  border-color: rgba(242, 110, 27, 0.36);
+  border-top-color: #F97316;
+}
+
+.mammies-frame-teal {
+  border-color: rgba(15, 118, 110, 0.3);
+  border-top-width: 3px;
+  border-top-color: #0D9488;
+}
+.mammies-frame-teal:hover {
+  border-color: rgba(13, 148, 136, 0.65);
+  box-shadow: 0 12px 28px -16px rgba(13, 148, 136, 0.26);
+}
+.dark .mammies-frame-teal {
+  border-color: rgba(45, 212, 191, 0.28);
+  border-top-color: #14B8A6;
+}
+
+.mammies-frame-rose {
+  border-color: rgba(225, 29, 72, 0.28);
+  border-top-width: 3px;
+  border-top-color: #E11D48;
+}
+.mammies-frame-rose:hover {
+  border-color: rgba(225, 29, 72, 0.6);
+  box-shadow: 0 12px 28px -16px rgba(225, 29, 72, 0.24);
+}
+.dark .mammies-frame-rose {
+  border-color: rgba(251, 113, 133, 0.3);
+  border-top-color: #F43F5E;
+}
+
+.mammies-frame-indigo {
+  border-color: rgba(79, 70, 229, 0.28);
+  border-top-width: 3px;
+  border-top-color: #4F46E5;
+}
+.mammies-frame-indigo:hover {
+  border-color: rgba(79, 70, 229, 0.62);
+  box-shadow: 0 12px 28px -16px rgba(79, 70, 229, 0.24);
+}
+.dark .mammies-frame-indigo {
+  border-color: rgba(129, 140, 248, 0.3);
+  border-top-color: #6366F1;
+}
+
+.mammies-frame-amber {
+  border-color: rgba(217, 119, 6, 0.32);
+  border-top-width: 3px;
+  border-top-color: #D97706;
+}
+.mammies-frame-amber:hover {
+  border-color: rgba(217, 119, 6, 0.65);
+  box-shadow: 0 12px 28px -16px rgba(217, 119, 6, 0.26);
+}
+.dark .mammies-frame-amber {
+  border-color: rgba(251, 191, 36, 0.3);
+  border-top-color: #F59E0B;
+}
+
+.mammies-frame-violet {
+  border-color: rgba(124, 58, 237, 0.3);
+  border-top-width: 3px;
+  border-top-color: #7C3AED;
+}
+.mammies-frame-violet:hover {
+  border-color: rgba(124, 58, 237, 0.62);
+  box-shadow: 0 12px 28px -16px rgba(124, 58, 237, 0.25);
+}
+.dark .mammies-frame-violet {
+  border-color: rgba(167, 139, 250, 0.3);
+  border-top-color: #8B5CF6;
 }
 
 .orange-luxury-card {
   background: linear-gradient(135deg, #FFF5EC 0%, #FFFFFF 55%, #F2F6FF 100%);
-  border: 1px solid rgba(255, 121, 0, 0.22);
+  border: 1.5px solid rgba(255, 121, 0, 0.34);
   color: #14181F;
   letter-spacing: 0.002em;
-  box-shadow: 0 14px 32px -20px rgba(20, 24, 31, 0.12);
+  box-shadow: 0 14px 32px -20px rgba(20, 24, 31, 0.16);
 }
 
 .dark .orange-luxury-card {
   background: linear-gradient(135deg, #16181E 0%, #1B1D24 62%, #29180B 100%);
-  border: 1px solid rgba(255, 121, 0, 0.32);
+  border: 1.5px solid rgba(255, 121, 0, 0.42);
   color: #FFFFFF;
-  box-shadow: 0 18px 36px -18px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 18px 36px -18px rgba(0, 0, 0, 0.6);
 }
 
 .orange-luxury-card:hover {
-  border-color: rgba(255, 121, 0, 0.5);
+  border-color: rgba(255, 121, 0, 0.65);
 }
 
 .orange-luxury-subcard {
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid #ECEEF2;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid #D6DCE6;
   color: #14181F;
 }
 
 .dark .orange-luxury-subcard {
   background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
   color: #FFFFFF;
 }
 
 .orange-luxury-subcard:hover {
   background: #FFF5EC;
-  border-color: rgba(255, 121, 0, 0.45);
+  border-color: rgba(255, 121, 0, 0.55);
 }
 
 .dark .orange-luxury-subcard:hover {
   background: rgba(255, 121, 0, 0.14);
-  border-color: rgba(255, 121, 0, 0.65);
+  border-color: rgba(255, 121, 0, 0.7);
 }
 
 .orange-luxury-accent {
@@ -153,27 +279,33 @@
 
 .orange-surface-card {
   background-color: #FFFFFF;
-  border: 1px solid #E8ECF2;
+  border: 1.5px solid #D6DCE6;
   color: #181B22;
-  box-shadow: 0 6px 22px -16px rgba(24, 27, 34, 0.08);
+  box-shadow:
+    0 8px 24px -16px rgba(24, 27, 34, 0.13),
+    0 1px 2px rgba(24, 27, 34, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .dark .orange-surface-card {
   background-color: #17191E;
-  border-color: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
   color: #F4F5F7;
-  box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.55);
+  box-shadow:
+    0 10px 28px -16px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .mammies-peach-strip {
   background-color: #FFF5EB;
-  border: 1px solid #F8DEC7;
+  border: 1.5px solid #F3CFAF;
   color: #8A440C;
+  box-shadow: 0 6px 18px -14px rgba(224, 90, 10, 0.25);
 }
 
 .dark .mammies-peach-strip {
-  background-color: rgba(255, 121, 0, 0.12);
-  border-color: rgba(255, 121, 0, 0.28);
+  background-color: rgba(255, 121, 0, 0.13);
+  border: 1.5px solid rgba(255, 121, 0, 0.36);
   color: #FDBA74;
 }
 

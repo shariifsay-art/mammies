@@ -63,7 +63,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
       aria-label={isAr ? 'شريط التنقل السفلي' : 'Bottom App Navigation'}
       className="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#17191E]/95 backdrop-blur-md border-t border-[#E8ECF2] dark:border-white/10 pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_-16px_rgba(24,27,34,0.12)]"
     >
-      <div className="max-w-2xl mx-auto px-1 h-16 grid grid-cols-6 items-center">
+      <div className="max-w-2xl mx-auto px-1 h-[68px] grid grid-cols-6 items-center">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = resolvedActive === tab.id;
@@ -76,21 +76,21 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
               onClick={() => onSelectTab(tab.id)}
               aria-label={label}
               aria-current={isActive ? 'page' : undefined}
-              className={`relative min-h-[48px] flex flex-col items-center justify-center gap-0.5 transition-colors duration-150 cursor-pointer select-none px-0.5 ${
+              className={`relative min-h-[52px] flex flex-col items-center justify-center gap-0.5 transition-colors duration-150 cursor-pointer select-none px-0 ${
                 isActive
                   ? 'text-[#F26E1B]'
                   : 'text-[#647082] dark:text-neutral-400 hover:text-[#181B22] dark:hover:text-white'
               }`}
             >
               <div className="relative flex items-center justify-center">
-                <Icon className="w-[20px] h-[20px]" strokeWidth={isActive ? 2.35 : 1.9} />
+                <Icon className="w-[21px] h-[21px]" strokeWidth={isActive ? 2.4 : 2} />
                 {tab.id === 'radar' && hasSosAlert && (
                   <span className="absolute -top-1 -end-1.5 w-2.5 h-2.5 rounded-full bg-[#BE123C] ring-2 ring-white dark:ring-[#17191E]" />
                 )}
               </div>
               <span
-                className={`text-[10px] sm:text-[11px] tracking-tight whitespace-nowrap leading-tight mt-0.5 ${
-                  isActive ? 'font-bold' : 'font-semibold'
+                className={`mammies-nav-label tracking-tight whitespace-nowrap mt-0.5 ${
+                  isActive ? 'font-extrabold' : 'font-bold'
                 }`}
               >
                 {isAr ? (

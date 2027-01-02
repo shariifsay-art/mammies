@@ -488,7 +488,7 @@ export const MammiesAppExperience: React.FC<MammiesAppExperienceProps> = ({
       </div>
 
       {/* Baby Selector Card (Matches Mockup 4 Screen 2) */}
-      <div className="mammies-soft-card rounded-3xl p-4 sm:p-5 space-y-3">
+      <div className="mammies-soft-card mammies-frame-orange rounded-3xl p-4 sm:p-5 space-y-3">
         <button
           type="button"
           onClick={() => setEditingBaby((v) => !v)}
@@ -553,7 +553,7 @@ export const MammiesAppExperience: React.FC<MammiesAppExperienceProps> = ({
       {/* 4 Main Mockup Cards: الرضاعة · النوم · الحفاظات · التطعيمات والصحة */}
       <div className="space-y-3">
         {/* 1. Feeding Card */}
-        <div className="mammies-soft-card rounded-3xl p-4 sm:p-5 space-y-3.5">
+        <div className="mammies-soft-card mammies-frame-orange rounded-3xl p-4 sm:p-5 space-y-3.5">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <span className="w-11 h-11 rounded-2xl bg-[#FFF5EB] dark:bg-orange-500/15 text-[#E06D10] dark:text-orange-300 flex items-center justify-center shrink-0">
@@ -682,7 +682,7 @@ export const MammiesAppExperience: React.FC<MammiesAppExperienceProps> = ({
         </div>
 
         {/* 2. Sleep Card */}
-        <div className="mammies-soft-card rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-3">
+        <div className="mammies-soft-card mammies-frame-violet rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <span className="w-11 h-11 rounded-2xl bg-[#F4F0FC] dark:bg-violet-500/15 text-[#6D28D9] dark:text-violet-300 flex items-center justify-center shrink-0">
               <Moon className="w-5 h-5" strokeWidth={2.05} />
@@ -716,7 +716,7 @@ export const MammiesAppExperience: React.FC<MammiesAppExperienceProps> = ({
         </div>
 
         {/* 3. Diapers Card */}
-        <div className="mammies-soft-card rounded-3xl p-4 sm:p-5 space-y-3">
+        <div className="mammies-soft-card mammies-frame-teal rounded-3xl p-4 sm:p-5 space-y-3">
           <button
             type="button"
             onClick={() => setExpandedCard(expandedCard === 'diaper' ? null : 'diaper')}
@@ -765,7 +765,7 @@ export const MammiesAppExperience: React.FC<MammiesAppExperienceProps> = ({
         </div>
 
         {/* 4. Vaccines & Health Progress Card (Matches Mockup 4 Screen 2) */}
-        <div className="mammies-soft-card rounded-3xl p-4 sm:p-5 space-y-3">
+        <div className="mammies-soft-card mammies-frame-rose rounded-3xl p-4 sm:p-5 space-y-3">
           <button
             type="button"
             onClick={() => setExpandedCard(expandedCard === 'vaccines' ? null : 'vaccines')}
